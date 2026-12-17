@@ -45,6 +45,7 @@ function tryPlay(video: HTMLVideoElement | null) {
   // Calling play() before src is on the element rejects silently.
   // Guard so we only ever start playback when the element actually has a source.
   if (!video.currentSrc && !video.src) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const p = video.play();
   if (p && typeof p.catch === "function") p.catch(() => {});
 }

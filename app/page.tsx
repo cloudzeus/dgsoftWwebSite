@@ -48,6 +48,8 @@ export const metadata: Metadata = {
 };
 import nextDynamic from "next/dynamic";
 import Hero from "./sections/Hero";
+import AiSkillsBanner from "./components/AiSkillsBanner";
+import { AI_SKILLS_DEADLINE } from "@/lib/ai-skills-content";
 import Customers from "./sections/Customers";
 import Solutions from "./sections/Solutions";
 import Work from "./sections/Work";
@@ -106,6 +108,7 @@ export default async function Home() {
         contentEL={homeContent.contentEL}
         contentEN={homeContent.contentEN}
       />
+      {Date.now() < AI_SKILLS_DEADLINE.getTime() && <AiSkillsBanner />}
       <Customers data={carouselCustomers} />
       <Solutions services={services.slice(0, 4)} />
       <Work initialWorks={works} />

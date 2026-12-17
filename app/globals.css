@@ -204,6 +204,11 @@ article li {
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    /* Fluid type: phone 360px to desktop 1280px */
+    --fs-14: clamp(0.875rem, 0.962rem - 0.109vw, 0.9375rem);
+    --fs-22: clamp(1.0725rem, 0.954rem + 0.526vw, 1.375rem);
+    --fs-28: clamp(1.365rem, 1.214rem + 0.67vw, 1.75rem);
+    --fs-40: clamp(1.95rem, 1.735rem + 0.957vw, 2.5rem);
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -332,4 +337,16 @@ article li {
 }
 @media (prefers-reduced-motion: reduce) {
   .hq-pulse { animation: none; opacity: 0.25; }
+}
+
+/* AI SKILLS: scan line, voice waveform and delivery route. Still when motion is reduced. */
+@keyframes ais-scan { from { transform: translateY(-100%); } to { transform: translateY(24rem); } }
+@keyframes ais-wave { 50% { transform: scaleY(0.35); } }
+@keyframes ais-route { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.ais-scan { animation: ais-scan 2.4s linear infinite; }
+.ais-wave { animation: ais-wave 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ais-route { offset-path: path("M70 195V130H165V60H260V130H345"); animation: ais-route 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ais-scan { display: none; }
+  .ais-wave, .ais-route { animation: none; }
 }

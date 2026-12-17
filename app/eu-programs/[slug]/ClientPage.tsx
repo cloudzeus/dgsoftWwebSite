@@ -20,8 +20,8 @@ export default function ClientPage({ slug }: { slug: string }) {
 
             {/* Hero Section */}
             <section className="relative pt-48 pb-32 overflow-hidden flex-grow border-b border-white/10">
-                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#0A3D73]/10 rounded-full blur-[150px] -translate-y-1/2" />
-                <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-[#FFD700]/5 rounded-full blur-[150px] translate-y-1/3 -translate-x-1/3" />
+                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-monks-red-dark/10 rounded-full blur-[150px] -translate-y-1/2" />
+                <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-monks-accent/5 rounded-full blur-[150px] translate-y-1/3 -translate-x-1/3" />
 
                 <div className="max-w-[1200px] mx-auto px-6 md:px-12 relative z-10">
                     <Link href="/eu-programs" className="inline-flex items-center gap-2 text-monks-light hover:text-white transition-colors mb-8 group">
@@ -36,7 +36,7 @@ export default function ClientPage({ slug }: { slug: string }) {
                         className="grid lg:grid-cols-2 gap-16"
                     >
                         <div>
-                            <div className="mb-4 text-sm font-medium text-[#FFD700] tracking-wider">
+                            <div className="mb-4 text-sm font-medium text-monks-red-light tracking-wider">
                                 {locale === "el" ? "ΕΠΙΔΟΤΟΥΜΕΝΟ ΠΡΟΓΡΑΜΜΑ" : "FUNDED PROGRAM"}
                             </div>
                             <h1 className="text-5xl md:text-6xl font-bold text-white mb-8 leading-[1.1] capitalize">
@@ -48,7 +48,7 @@ export default function ClientPage({ slug }: { slug: string }) {
 
                             <div className="flex flex-col gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md mb-8">
                                 <div className="flex items-start gap-4">
-                                    <Target className="w-6 h-6 text-[#FFD700] mt-1" />
+                                    <Target className="w-6 h-6 text-monks-red-light mt-1" />
                                     <div>
                                         <h4 className="text-white font-bold mb-1">{locale === "el" ? "Ποσοστό Επιδότησης" : "Funding Rate"}</h4>
                                         <p className="text-monks-light">{locale === "el" ? "Έως 50% ή 70% του συνολικού εγκεκριμένου προϋπολογισμού (ανάλογα την περιοχή και το μέγεθος της επιχείρησης)." : "Up to 50% or 70% of total approved budget (depending on region and company size)."}</p>
@@ -56,7 +56,7 @@ export default function ClientPage({ slug }: { slug: string }) {
                                 </div>
                                 <div className="w-full h-px bg-white/10" />
                                 <div className="flex items-start gap-4">
-                                    <Percent className="w-6 h-6 text-[#FFD700] mt-1" />
+                                    <Percent className="w-6 h-6 text-monks-red-light mt-1" />
                                     <div>
                                         <h4 className="text-white font-bold mb-1">{locale === "el" ? "Status Αιτήσεων" : "Application Status"}</h4>
                                         <p className="text-green-400">{locale === "el" ? "Ενεργό — Υποβολή αιτήσεων έως εξαντλήσεως προϋπολογισμού." : "Active — Applications open until budget is exhausted."}</p>
@@ -70,7 +70,7 @@ export default function ClientPage({ slug }: { slug: string }) {
                                     : ['Feasibility study & Planning', 'Full application package preparation', 'Project progress monitoring', 'Progress report submission']
                                 ).map((benefit, i) => (
                                     <div key={i} className="flex items-center gap-3 text-white">
-                                        <CheckCircle className="w-5 h-5 text-[#FFD700] flex-shrink-0" />
+                                        <CheckCircle className="w-5 h-5 text-monks-red-light flex-shrink-0" />
                                         <span className="text-left">{benefit}</span>
                                     </div>
                                 ))}
@@ -83,7 +83,7 @@ export default function ClientPage({ slug }: { slug: string }) {
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 download
-                                                className="inline-flex flex-wrap items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-[#FFD700] to-[#E3AA00] text-monks-black font-semibold rounded-full shadow-lg hover:shadow-[0_0_25px_rgba(255,215,0,0.5)] transition-all duration-300 transform hover:-translate-y-1"
+                                                className="inline-flex flex-wrap items-center justify-center gap-3 px-8 py-4 bg-monks-accent text-white hover:bg-monks-red-dark font-semibold rounded-full shadow-lg transition-all duration-300 transform hover:-translate-y-1"
                                             >
                                                 <Download className="w-5 h-5 flex-shrink-0" />
                                                 <span>{locale === "el" ? "Κατεβάστε το Αρχείο με τις Λεπτομέρειες" : "Download Details File"}</span>
@@ -94,12 +94,12 @@ export default function ClientPage({ slug }: { slug: string }) {
                         </div>
 
                         <div className="hidden lg:block relative">
-                            <div className="absolute inset-0 bg-gradient-to-tr from-[#111318] to-monks-black rounded-[3rem] border border-[#FFD700]/10 overflow-hidden shadow-2xl flex items-center justify-center">
-                                <div className="w-[100%] h-[100%] absolute border-[1px] border-[#0A3D73]/40 rounded-full animate-[spin_30s_linear_infinite]" />
-                                <div className="w-[80%] h-[80%] absolute border-[1px] border-[#FFD700]/20 rounded-full animate-[spin_20s_linear_reverse_infinite]" />
+                            <div className="absolute inset-0 bg-gradient-to-tr from-monks-dark to-monks-black rounded-[3rem] border border-monks-accent/10 overflow-hidden shadow-2xl flex items-center justify-center">
+                                <div className="w-[100%] h-[100%] absolute border-[1px] border-monks-red-dark/40 rounded-full animate-[spin_30s_linear_infinite]" />
+                                <div className="w-[80%] h-[80%] absolute border-[1px] border-monks-accent/20 rounded-full animate-[spin_20s_linear_reverse_infinite]" />
 
                                 <div className="text-center z-10">
-                                    <div className="w-24 h-24 bg-[#FFD700]/10 backdrop-blur-md rounded-2xl shadow-[0_0_50px_rgba(255,215,0,0.1)] flex items-center justify-center mx-auto mb-6 text-[#FFD700]">
+                                    <div className="w-24 h-24 bg-monks-accent/10 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-6 text-monks-red-light">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10" aria-hidden="true" focusable="false">
                                             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                                         </svg>

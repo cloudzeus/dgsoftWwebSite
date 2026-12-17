@@ -74,14 +74,14 @@ export function clientIp(req: Request): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
-function rateLimited(ip: string): boolean {
+export function rateLimited(ip: string, max = MAX_PER_WINDOW): boolean {
   if (ip === "unknown") return false;
   const now = Date.now();
   pruneAttempts(now);
   const recent = (attempts.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
   recent.push(now);
   attempts.set(ip, recent);
-  return recent.length > MAX_PER_WINDOW;
+  return recent.length > max;
 }
 
 export type GuardInput = {

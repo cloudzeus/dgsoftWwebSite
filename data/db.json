@@ -341,6 +341,23 @@
     ],
     "euPrograms": [
         {
+            "slug": "ai-skills",
+            "icon": "GraduationCap",
+            "officialUrl": "http://www.antagonistikotita.gr",
+            "el": {
+                "title": "AI SKILLS",
+                "category": "ΕΣΠΑ 2021–2027, Πρόγραμμα «Ανταγωνιστικότητα»",
+                "amount": "12.000–200.000 €",
+                "desc": "Επιδότηση έως 70% για να εκπαιδεύσετε την ομάδα σας στην τεχνητή νοημοσύνη και να την εφαρμόσετε σε πραγματικά προβλήματα της επιχείρησης. Υποβολές 14 Ιανουαρίου έως 25 Φεβρουαρίου 2027."
+            },
+            "en": {
+                "title": "AI SKILLS",
+                "category": "ESPA 2021–2027, “Competitiveness” Programme",
+                "amount": "€12,000–200,000",
+                "desc": "Up to 70% funding to train your team in artificial intelligence and apply it to real business problems. Applications from 14 January to 25 February 2027."
+            }
+        },
+        {
             "slug": "digital-tools",
             "icon": "Smartphone",
             "fileUrl": "/assets/digital-tools.pdf",

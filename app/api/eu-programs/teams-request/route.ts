@@ -162,25 +162,25 @@ export async function POST(req: Request) {
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #f5f5f5;">
-  <div style="background: #0a0f18; border-radius: 16px; padding: 32px; color: #fff;">
+  <div style="background: #0a0a0a; border-radius: 16px; padding: 32px; color: #fff;">
     <h1 style="color: #fff; font-size: 22px; margin-bottom: 8px;">Η συνάντησή σας για Ευρωπαϊκά Προγράμματα έχει οριστεί</h1>
-    <p style="color: #a0aec0; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
+    <p style="color: #b3b3b3; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
       Οι λεπτομέρειες της Microsoft Teams συνάντησης:
     </p>
     <table style="width: 100%; border-collapse: collapse;">
-      <tr><td style="padding: 8px 0; color: #718096; font-size: 13px;">Θέμα</td></tr>
+      <tr><td style="padding: 8px 0; color: #8f8f8f; font-size: 13px;">Θέμα</td></tr>
       <tr><td style="padding: 0 0 16px; color: #fff; font-size: 15px;">${meetingTitle}</td></tr>
-      <tr><td style="padding: 8px 0; color: #718096; font-size: 13px;">Ημερομηνία & ώρα</td></tr>
+      <tr><td style="padding: 8px 0; color: #8f8f8f; font-size: 13px;">Ημερομηνία & ώρα</td></tr>
       <tr><td style="padding: 0 0 16px; color: #fff; font-size: 15px;">${formatDateTime(result.start)}</td></tr>
-      <tr><td style="padding: 8px 0; color: #718096; font-size: 13px;">Σύνδεσμος Teams</td></tr>
-      <tr><td style="padding: 0 0 24px;"><a href="${result.joinUrl}" style="color: #FFD700; text-decoration: none; font-weight: 600; word-break: break-all;">${result.joinUrl}</a></td></tr>
+      <tr><td style="padding: 8px 0; color: #8f8f8f; font-size: 13px;">Σύνδεσμος Teams</td></tr>
+      <tr><td style="padding: 0 0 24px;"><a href="${result.joinUrl}" style="color: #ff4d4d; text-decoration: none; font-weight: 600; word-break: break-all;">${result.joinUrl}</a></td></tr>
     </table>
-    <p style="color: #718096; font-size: 13px; margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px;">
+    <p style="color: #8f8f8f; font-size: 13px; margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px;">
       Μπορείτε να συμμετάσχετε κάνοντας κλικ στον σύνδεσμο παραπάνω.
     </p>
-    <p style="color: #718096; font-size: 13px; margin-top: 16px;">
+    <p style="color: #8f8f8f; font-size: 13px; margin-top: 16px;">
       Με εκτίμηση,<br/><strong style="color: #fff;">Ομάδα DGSMART — DGSOFT</strong><br/>
-      <a href="${siteUrl}" style="color: #FFD700; text-decoration: none;">${siteUrl}</a>
+      <a href="${siteUrl}" style="color: #ff4d4d; text-decoration: none;">${siteUrl}</a>
     </p>
   </div>
 </body>

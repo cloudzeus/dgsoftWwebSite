@@ -5,17 +5,20 @@ import { trackConversion } from "@/lib/conversions";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, TrendingUp, HandCoins, Building2, Globe2, Smartphone, X, Search, Loader2, Video, CheckCircle } from "lucide-react";
+import { ArrowUpRight, GraduationCap, TrendingUp, HandCoins, Building2, Globe2, Smartphone, X, Search, Loader2, Video, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useLocale } from "../context/LocaleContext";
 import db from "../../data/db.json";
 import Faq from "../components/Faq";
+import AiSkillsBanner from "../components/AiSkillsBanner";
+import { submitContactForm } from "@/app/lib/actions/contact";
 
 const iconMap: Record<string, typeof Smartphone> = {
     Smartphone,
     HandCoins,
     TrendingUp,
     Building2,
+    GraduationCap,
 };
 
 export default function EUProgramsPage() {
@@ -105,6 +108,38 @@ export default function EUProgramsPage() {
             }
             return;
         }
+        if (!email.trim()) {
+            setSubmitError(locale === "el" ? "Συμπληρώστε το email σας για να σας απαντήσουμε." : "Enter your email so we can reply.");
+            return;
+        }
+        if (!phone.trim()) {
+            setSubmitError(locale === "el" ? "Συμπληρώστε το τηλέφωνό σας για να σας καλέσουμε." : "Enter your phone number so we can call you.");
+            return;
+        }
+        setIsLoading(true);
+        const res = await submitContactForm({
+            name: companyName.trim() || email.trim(),
+            email: email.trim(),
+            company: companyName.trim(),
+            message: [
+                "Αίτημα ελέγχου επιλεξιμότητας (Ευρωπαϊκά Προγράμματα)",
+                `ΑΦΜ: ${vat || "—"}`,
+                `Τηλέφωνο: ${phone}`,
+                `Διεύθυνση: ${address || "—"} ${zipCode}`,
+                `Εργαζόμενοι: ${employees || "—"}`,
+                `Κλεισμένες χρήσεις: ${closedYears || "—"}`,
+                `Μέσος κύκλος εργασιών: ${avgTurnover || "—"}`,
+                `Ώρα επικοινωνίας: ${contactTime}`,
+            ].join("\n"),
+            website: honeypot,
+            elapsedMs: Date.now() - mountedAt.current,
+        }).catch(() => ({ success: false, error: undefined }));
+        setIsLoading(false);
+        if (!res.success) {
+            setSubmitError(res.error ?? (locale === "el" ? "Δεν στάλθηκε. Δοκιμάστε ξανά ή καλέστε στο 210 5711581." : "Not sent. Try again or call +30 210 5711581."));
+            return;
+        }
+        trackConversion("euProgramRequest");
         setIsModalOpen(false);
         alert(locale === "el" ? "Το αίτημά σας καταχωρήθηκε! Θα επικοινωνήσουμε μαζί σας σύντομα." : "Your request has been submitted! We will contact you soon.");
     };
@@ -113,8 +148,8 @@ export default function EUProgramsPage() {
         <main className="min-h-screen bg-monks-black flex flex-col relative">
             <Navigation />
             {teamsResult && (
-                <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[90] max-w-md mx-4 bg-monks-gray border border-[#FFD700]/30 rounded-xl p-4 shadow-xl flex items-start gap-3">
-                    <CheckCircle className="h-6 w-6 text-[#FFD700] shrink-0 mt-0.5" />
+                <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[90] max-w-md mx-4 bg-monks-gray border border-monks-accent/30 rounded-xl p-4 shadow-xl flex items-start gap-3">
+                    <CheckCircle className="h-6 w-6 text-monks-red-light shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
                         <p className="text-white font-medium mb-1">{locale === "el" ? "Η συνάντηση ορίστηκε" : "Meeting scheduled"}</p>
                         <p className="text-monks-light text-sm mb-2">{teamsResult.subject}</p>
@@ -123,7 +158,7 @@ export default function EUProgramsPage() {
                             href={teamsResult.joinUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 bg-[#FFD700] text-monks-black font-semibold px-4 py-2 rounded-lg hover:bg-[#E3AA00] transition-colors text-sm"
+                            className="inline-flex items-center gap-2 bg-monks-accent text-white font-semibold px-4 py-2 rounded-lg hover:bg-monks-red-dark transition-colors text-sm"
                         >
                             <Video className="h-4 w-4" />
                             {locale === "el" ? "Άνοιγμα Teams" : "Open Teams"}
@@ -140,10 +175,12 @@ export default function EUProgramsPage() {
                 </div>
             )}
 
+            <AiSkillsBanner underNav />
+
             {/* Hero Section */}
-            <section className="relative pt-48 pb-24 overflow-hidden">
-                <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-[#0A3D73]/30 rounded-full blur-[150px] -translate-y-1/2" />
-                <div className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-[#FFD700]/10 rounded-full blur-[150px] translate-y-1/3 translate-x-1/3" />
+            <section className="relative pt-24 pb-12 overflow-hidden">
+                <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-monks-red-dark/30 rounded-full blur-[150px] -translate-y-1/2" />
+                <div className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-monks-accent/10 rounded-full blur-[150px] translate-y-1/3 translate-x-1/3" />
 
                 <div className="max-w-[1800px] mx-auto px-6 md:px-12 relative z-10">
                     <motion.div
@@ -152,7 +189,7 @@ export default function EUProgramsPage() {
                         transition={{ duration: 0.8, ease: "easeOut" }}
                     >
                         <h1 className="text-display-sm md:text-display-md font-bold text-white mb-6 leading-[1.1]">
-                            {locale === "el" ? <>Ευρωπαϊκά <span className="bg-gradient-to-r from-[#FFD700] to-[#E3AA00] text-transparent bg-clip-text">Προγράμματα</span></> : <>European <span className="bg-gradient-to-r from-[#FFD700] to-[#E3AA00] text-transparent bg-clip-text">Programs</span></>}
+                            {locale === "el" ? <>Ευρωπαϊκά <span className="gradient-text">Προγράμματα</span></> : <>European <span className="gradient-text">Programs</span></>}
                         </h1>
                         <p className="text-xl text-monks-light max-w-3xl leading-relaxed mb-8">
                             {locale === "el"
@@ -163,13 +200,13 @@ export default function EUProgramsPage() {
                         <div className="flex flex-wrap gap-3">
                             <button
                                 onClick={() => setIsModalOpen(true)}
-                                className="bg-gradient-to-r from-[#FFD700] to-[#E3AA00] text-monks-black font-semibold px-8 py-4 rounded-full hover:shadow-[0_0_20px_rgba(255,215,0,0.4)] transition-all duration-300"
+                                className="bg-monks-accent text-white hover:bg-monks-red-dark font-semibold px-8 py-4 rounded-full transition-all duration-300"
                             >
                                 {locale === "el" ? "Ελέγξτε την Επιλεξιμότητά σας" : "Check Your Eligibility"}
                             </button>
                             <Link
                                 href="/espa-ylopoiisi"
-                                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-8 py-4 font-semibold text-white transition-colors hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
+                                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-8 py-4 font-semibold text-white transition-colors hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-monks-accent"
                             >
                                 {locale === "el" ? "Πώς λειτουργεί η διαδικασία" : "How the process works"}
                             </Link>
@@ -179,7 +216,7 @@ export default function EUProgramsPage() {
             </section>
 
             {/* Programs Grid */}
-            <section className="py-24 relative flex-grow">
+            <section className="pt-12 pb-24 relative flex-grow">
                 <div className="max-w-[1800px] mx-auto px-6 md:px-12">
                     <div className="grid md:grid-cols-2 gap-8">
                         {programs.map((program: any, index: number) => {
@@ -194,30 +231,30 @@ export default function EUProgramsPage() {
                                         transition={{ duration: 0.6, delay: index * 0.1, ease: "backOut" }}
                                         className="group relative h-full"
                                     >
-                                        <div className="relative h-full flex flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br from-monks-gray via-[#111318] to-monks-black border border-white/5 hover:border-[#FFD700]/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(255,215,0,0.1)] p-10 mt-1">
+                                        <div className="relative h-full flex flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br from-monks-gray via-monks-dark to-monks-black border border-white/5 hover:border-monks-accent/30 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(230,0,0,0.15)] p-10 mt-1">
 
                                             <div className="absolute bottom-0 right-0 p-8 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all duration-500">
-                                                <ArrowUpRight className="w-8 h-8 text-[#FFD700]" />
+                                                <ArrowUpRight className="w-8 h-8 text-monks-red-light" />
                                             </div>
 
                                             <div className="flex justify-between items-start mb-8 relative z-10">
-                                                <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-[#FFD700]/10 transition-colors duration-500 outline outline-1 outline-white/10 group-hover:outline-[#FFD700]/20">
-                                                    <Icon className="w-8 h-8 text-white group-hover:text-[#FFD700] transition-colors duration-500" />
+                                                <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-monks-accent/10 transition-colors duration-500 outline outline-1 outline-white/10 group-hover:outline-monks-accent/20">
+                                                    <Icon className="w-8 h-8 text-white group-hover:text-monks-red-light transition-colors duration-500" />
                                                 </div>
                                                 <div className="text-right">
                                                     <span className="text-xs text-monks-light tracking-wide block mb-1">{locale === "el" ? "Προϋπολογισμός" : "Budget"}</span>
-                                                    <span className="font-bold text-[#FFD700] bg-[#FFD700]/10 px-3 py-1 rounded-full text-sm shadow-sm backdrop-blur-sm">
+                                                    <span className="font-bold text-monks-red-light bg-monks-accent/10 px-3 py-1 rounded-full text-sm shadow-sm backdrop-blur-sm">
                                                         {lang.amount || ""}
                                                     </span>
                                                 </div>
                                             </div>
 
                                             <div className="mb-4 text-sm font-medium text-white/70 tracking-wider flex items-center gap-2">
-                                                <Globe2 className="w-4 h-4 text-[#0A3D73] group-hover:text-[#FFD700] transition-colors duration-300" />
+                                                <Globe2 className="w-4 h-4 text-white/60 group-hover:text-monks-red-light transition-colors duration-300" />
                                                 {lang.category || ""}
                                             </div>
 
-                                            <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-[#FFD700] transition-colors duration-500 pr-8">
+                                            <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-monks-red-light transition-colors duration-500 pr-8">
                                                 {lang.title || ""}
                                             </h3>
 
@@ -274,7 +311,7 @@ export default function EUProgramsPage() {
                                             value={vat}
                                             onChange={(e) => setVat(e.target.value)}
                                             placeholder={locale === "el" ? "π.χ. 801946016" : "e.g. 801946016"}
-                                            className="flex-grow bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="flex-grow bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                         <button
                                             type="button"
@@ -283,7 +320,7 @@ export default function EUProgramsPage() {
                                             aria-label={locale === "el" ? "Αναζήτηση ΑΦΜ" : "Search VAT"}
                                             className="bg-white/10 hover:bg-white/20 text-white px-4 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50"
                                         >
-                                            {isLoading ? <Loader2 className="w-5 h-5 animate-spin text-[#FFD700]" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
+                                            {isLoading ? <Loader2 className="w-5 h-5 animate-spin text-monks-red-light" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
                                         </button>
                                     </div>
                                     <p className="text-xs text-monks-light mt-1">{locale === "el" ? "Συμπληρώστε το ΑΦΜ και κάντε αναζήτηση για αυτόματη συμπλήρωση." : "Enter VAT number and search for auto-fill."}</p>
@@ -296,7 +333,7 @@ export default function EUProgramsPage() {
                                         type="text"
                                         value={companyName}
                                         onChange={(e) => setCompanyName(e.target.value)}
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                     />
                                 </div>
 
@@ -308,7 +345,7 @@ export default function EUProgramsPage() {
                                             type="text"
                                             value={address}
                                             onChange={(e) => setAddress(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                     <div>
@@ -318,7 +355,7 @@ export default function EUProgramsPage() {
                                             type="text"
                                             value={zipCode}
                                             onChange={(e) => setZipCode(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                 </div>
@@ -332,7 +369,7 @@ export default function EUProgramsPage() {
                                             value={phone}
                                             onChange={(e) => setPhone(e.target.value)}
                                             placeholder={locale === "el" ? "π.χ. 2101234567" : "e.g. 2101234567"}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                     <div>
@@ -343,7 +380,7 @@ export default function EUProgramsPage() {
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="π.χ. email@company.gr"
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                 </div>
@@ -357,7 +394,7 @@ export default function EUProgramsPage() {
                                             value={employees}
                                             onChange={(e) => setEmployees(e.target.value)}
                                             placeholder={locale === "el" ? "π.χ. 12" : "e.g. 12"}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                     <div>
@@ -368,7 +405,7 @@ export default function EUProgramsPage() {
                                             value={closedYears}
                                             onChange={(e) => setClosedYears(e.target.value)}
                                             placeholder={locale === "el" ? "π.χ. 2" : "e.g. 2"}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                     <div>
@@ -379,7 +416,7 @@ export default function EUProgramsPage() {
                                             value={avgTurnover}
                                             onChange={(e) => setAvgTurnover(e.target.value)}
                                             placeholder="e.g. 100000"
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors"
                                         />
                                     </div>
                                 </div>
@@ -391,7 +428,7 @@ export default function EUProgramsPage() {
                                             id="eu-contact-time"
                                             value={contactTime}
                                             onChange={(e) => setContactTime(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#FFD700] transition-colors appearance-none"
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-monks-accent transition-colors appearance-none"
                                         >
                                             <option value="morning">{locale === "el" ? "Πρωί (09:00 - 12:00)" : "Morning (09:00 - 12:00)"}</option>
                                             <option value="afternoon">{locale === "el" ? "Μεσημέρι (12:00 - 15:00)" : "Noon (12:00 - 15:00)"}</option>
@@ -405,7 +442,7 @@ export default function EUProgramsPage() {
                                                 type="button"
                                                 onClick={() => setContactMethod("phone")}
                                                 aria-pressed={contactMethod === 'phone'}
-                                                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${contactMethod === 'phone' ? 'bg-[#FFD700] text-monks-black' : 'text-monks-light hover:text-white'}`}
+                                                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${contactMethod === 'phone' ? 'bg-monks-accent text-white' : 'text-monks-light hover:text-white'}`}
                                             >
                                                 {locale === "el" ? "Τηλέφωνο" : "Phone"}
                                             </button>
@@ -413,7 +450,7 @@ export default function EUProgramsPage() {
                                                 type="button"
                                                 onClick={() => setContactMethod("teams")}
                                                 aria-pressed={contactMethod === 'teams'}
-                                                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${contactMethod === 'teams' ? 'bg-[#FFD700] text-monks-black' : 'text-monks-light hover:text-white'}`}
+                                                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${contactMethod === 'teams' ? 'bg-monks-accent text-white' : 'text-monks-light hover:text-white'}`}
                                             >
                                                 Microsoft Teams
                                             </button>
@@ -426,7 +463,7 @@ export default function EUProgramsPage() {
                                 )}
                                 <button
                                     type="button"
-                                    className="w-full bg-[#FFD700] text-monks-black font-semibold py-3 rounded-lg hover:bg-[#E3AA00] transition-colors mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="w-full bg-monks-accent text-white font-semibold py-3 rounded-lg hover:bg-monks-red-dark transition-colors mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     onClick={handleSubmit}
                                     disabled={isLoading}
                                 >
