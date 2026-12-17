@@ -9,6 +9,8 @@ export type CompanyFacts = {
   city: string | null;
   since: string | null;
   aadeActive: boolean | null;
+  /** Date the business closed, as AADE has it. */
+  stopped: string | null;
   gemiNumber: string | null;
   gemiActive: boolean | null;
   gemiStatus: string | null;
@@ -21,7 +23,7 @@ export type Answers = Record<string, string | undefined>;
 /** Reasons the business cannot apply, and points someone has to verify. Keys of `check.reasons` in the copy. */
 export type Reason =
   | "inactive" | "noYear" | "activity" | "noStaff" | "large" | "minimisFull" | "applied" | "bankrupt"
-  | "registers" | "yearUnknown" | "activityCheck" | "legalForm" | "staffUnknown" | "sizeUnknown" | "minimisCheck"
+  | "registers" | "yearPending" | "yearUnknown" | "activityCheck" | "legalForm" | "staffUnknown" | "sizeUnknown" | "minimisCheck"
   | "appliedUnknown" | "linked" | "funded" | "bankruptUnknown" | "workTime" | "trainees";
 
 export type Verdict = {
@@ -41,8 +43,21 @@ export function activityRule(code: string): "ok" | "excluded" | "check" {
   return "ok";
 }
 
-/** One full closed 12-month year before the applications open: in business by 1/1/2026. */
-export const hasClosedYear = (since: string) => since <= "2026-01-01";
+/** Full calendar years up to 2025, the last one whose tax forms are already filed. */
+export const closedYears = (since: string) => Math.max(0, 2025 - Number(since.slice(0, 4)) + (since.slice(5, 10) === "01-01" ? 1 : 0));
+
+/**
+ * A year counts as closed when it lasted 12 months and its E3 and N forms are filed (section 4.1, note 9).
+ * Applications close on 25/2/2027, so for 2026 someone has to check that they were.
+ */
+export const yearState = (since: string): "yes" | "pending" | "no" => (closedYears(since) > 0 ? "yes" : since <= "2026-01-01" ? "pending" : "no");
+
+/** What the registers alone say about taking part. Null: they did not answer. */
+export const registerCheck = (c: CompanyFacts) => ({
+  closed: c.aadeActive === null ? null : !c.aadeActive,
+  bankrupt: /πτώχευση|εκκαθάριση|αναγκαστική/i.test(c.gemiStatus ?? ""),
+  year: c.since ? yearState(c.since) : null,
+});
 
 /** Index in AI_SKILLS_CATEGORIES, or null while the size is unknown or not eligible. */
 export const categoryIndex = (eme?: string) => {
@@ -66,11 +81,14 @@ export function evaluate(a: Answers, company: CompanyFacts | null, requiredTrain
     else if (value !== "no") checks.push(unknown);
   };
 
-  if (company?.aadeActive === false) blocks.push("inactive");
-  else if (company?.gemiActive === false) checks.push("registers");
+  const registers = company && registerCheck(company);
+  if (registers?.closed) blocks.push("inactive");
+  if (registers?.bankrupt) blocks.push("bankrupt");
+  else if (!registers?.closed && company?.gemiActive === false) checks.push("registers");
 
-  const year = company?.since ? (hasClosedYear(company.since) ? "yes" : "no") : a.year;
+  const year = registers?.year ?? a.year;
   if (year === "no") blocks.push("noYear");
+  else if (year === "pending") checks.push("yearPending");
   else if (year !== "yes") checks.push("yearUnknown");
 
   if (company?.activities.length) {

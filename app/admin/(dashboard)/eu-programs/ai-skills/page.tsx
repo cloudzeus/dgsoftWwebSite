@@ -10,14 +10,15 @@ import { Input } from "@/components/ui/input";
 import { AI_SKILLS, AI_SKILLS_TRAINING_RATE } from "@/lib/ai-skills-content";
 import { syncAiSkillsMail } from "@/lib/ai-skills-mail-status";
 import { AI_SKILLS_STATUSES, type AiSkillsDetails, type AiSkillsStatus } from "@/lib/ai-skills-request";
-import { DeleteRequest, RequestNotes, RequestStatus } from "./RequestControls";
+import { registryRows, type RegistryFacts } from "@/lib/ai-skills-registry";
+import { DeleteRequest, RefreshRegistry, RequestNotes, RequestStatus } from "./RequestControls";
 
 export const metadata: Metadata = { title: "Αιτήματα AI SKILLS | Admin" };
 export const dynamic = "force-dynamic";
 
 const PAGE = 25;
 const PATH = "/admin/eu-programs/ai-skills";
-const { money } = AI_SKILLS.el.check;
+const { money, date } = AI_SKILLS.el.check;
 const statuses = Object.entries(AI_SKILLS_STATUSES) as [AiSkillsStatus, string][];
 const VERDICTS = {
   good: { label: "Μπορεί", icon: Check, color: "bg-emerald-50 text-emerald-800 border-emerald-300" },
@@ -140,6 +141,7 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
                     <div>
                       <h2 className="font-semibold">Οι απαντήσεις</h2>
                       <Pairs rows={details.answers} />
+                      {r.afm && <Registry id={r.id} facts={r.registry as RegistryFacts | null} />}
                     </div>
                     <div className="space-y-6">
                       <RequestNotes id={r.id} notes={r.notes ?? ""} />
@@ -166,6 +168,24 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
         </nav>
       )}
     </div>
+  );
+}
+
+/** GEMI data the customer does not see. */
+function Registry({ id, facts }: { id: string; facts: RegistryFacts | null }) {
+  return (
+    <section className="mt-6">
+      <h2 className="font-semibold">Από το ΓΕΜΗ, για τον φάκελο και τη βαθμολογία</h2>
+      <p className="mt-1 text-sm text-neutral-600">{!facts ? "Δεν έχουμε πάρει ακόμη στοιχεία." : facts.found ? `Ο πελάτης δεν τα βλέπει. Ενημέρωση ${when(new Date(facts.at))}` : "Δεν υπάρχει εγγραφή. Είναι φυσιολογικό για ελεύθερους επαγγελματίες."}</p>
+      {facts?.found && (
+        <dl className="mt-1 text-sm">
+          {registryRows(facts, money, date).map(([label, value, why]) => (
+            <div key={label} className="grid grid-cols-2 gap-4 border-b py-2"><dt className="text-neutral-600">{label}</dt><dd className="break-words font-medium">{value}{why && <span className="mt-0.5 block font-normal text-neutral-600">{why}</span>}</dd></div>
+          ))}
+        </dl>
+      )}
+      <RefreshRegistry id={id} first={!facts} />
+    </section>
   );
 }
 

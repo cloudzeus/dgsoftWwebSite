@@ -2,11 +2,14 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { guardSubmission } from "@/lib/form-guard";
 import { sendMailgun } from "@/lib/mailgun";
+import { fetchGemiRecord } from "@/lib/afm/gemi";
+import { registryFacts } from "@/lib/ai-skills-registry";
 import { AI_SKILLS_MAIL_TAG } from "@/lib/ai-skills-mail-status";
 import { AI_SKILLS } from "@/lib/ai-skills-content";
 import { customerEmail, teamEmail } from "@/lib/ai-skills-emails";
@@ -55,8 +58,15 @@ export async function submitAiSkillsRequest(input: AiSkillsInput): Promise<{ suc
     const mailId = customer.success ? customer.id?.replace(/[<>]/g, "") : undefined;
     await prisma.aiSkillsRequest.update({ where: { id: saved.id }, data: { mailId, mailError: failed || null } }).catch(() => {});
   }
+  // The visitor does not wait for this. If GEMI does not answer, the admin page offers to ask again.
+  if (saved && record.afm) after(() => storeRegistry(saved.id, record.afm!).catch((e) => console.warn("[ai-skills] GEMI:", e instanceof Error ? e.message : e)));
   revalidatePath(ADMIN_PATH);
   return saved || team.success ? { success: true } : { success: false, error: copy.failed };
+}
+
+async function storeRegistry(id: string, afm: string) {
+  const record = await fetchGemiRecord(afm);
+  await prisma.aiSkillsRequest.update({ where: { id }, data: { registry: registryFacts(record?.company ?? null, record?.documents ?? null, new Date().toISOString()) } });
 }
 
 async function requireAdmin() {
@@ -68,6 +78,14 @@ export async function updateAiSkillsRequest(id: string, data: { status?: string;
   await requireAdmin();
   if (data.status !== undefined && !Object.hasOwn(AI_SKILLS_STATUSES, data.status)) throw new Error("Unknown status");
   await prisma.aiSkillsRequest.update({ where: { id }, data: { status: data.status, notes: data.notes?.trim().slice(0, 5000) } });
+  revalidatePath(ADMIN_PATH);
+}
+
+export async function refreshAiSkillsRegistry(id: string) {
+  await requireAdmin();
+  const request = await prisma.aiSkillsRequest.findUnique({ where: { id }, select: { afm: true } });
+  if (!request?.afm) throw new Error("No ΑΦΜ");
+  await storeRegistry(id, request.afm);
   revalidatePath(ADMIN_PATH);
 }
 

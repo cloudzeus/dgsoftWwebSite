@@ -1,5 +1,7 @@
 "use server";
 
+import { getSiteUrl } from "@/lib/site-url";
+import { countClicks } from "@/lib/newsletter-links";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
@@ -990,7 +992,7 @@ export async function sendNewsletterTestEmail(params: {
   }
 
   // Apply per-recipient unsubscribe URL for the test recipient
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dgsmart.gr";
+  const siteUrl = getSiteUrl();
   const token = Buffer.from(to).toString("base64url");
   const recipientHtml = html.replace(
     /\{\{unsubscribe_url\}\}/g,
@@ -1147,7 +1149,7 @@ export async function sendNewsletterCampaign(campaignId: string): Promise<SendCa
   const unsubscribed = await prisma.newsletterUnsubscribe.findMany({ select: { email: true } });
   const unsubSet = new Set(unsubscribed.map((u) => u.email.toLowerCase()));
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.dgsmart.gr";
+  const siteUrl = getSiteUrl();
 
   await prisma.newsletterCampaign.update({
     where: { id: campaignId },
@@ -1172,7 +1174,7 @@ export async function sendNewsletterCampaign(campaignId: string): Promise<SendCa
 
     // Build per-recipient unsubscribe URL
     const token = Buffer.from(rec.email).toString("base64url");
-    const recipientHtml = html.replace(
+    const recipientHtml = countClicks(html, siteUrl, rec.id).replace(
       /\{\{unsubscribe_url\}\}/g,
       `${siteUrl}/newsletter/unsubscribe?t=${token}`
     );
@@ -1183,7 +1185,6 @@ export async function sendNewsletterCampaign(campaignId: string): Promise<SendCa
       html: recipientHtml,
       tags: [`campaign-${campaignId}`],
       trackOpens: true,
-      trackClicks: true,
       ...(sp?.senderEmail ? { from: sp.senderEmail } : {}),
       ...(sp?.senderName  ? { fromName: sp.senderName } : {}),
     });

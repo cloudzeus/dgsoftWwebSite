@@ -1,18 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { deleteAiSkillsRequest, updateAiSkillsRequest } from "@/app/lib/actions/ai-skills";
+import { deleteAiSkillsRequest, refreshAiSkillsRegistry, updateAiSkillsRequest } from "@/app/lib/actions/ai-skills";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AI_SKILLS_STATUSES } from "@/lib/ai-skills-request";
 
 /** Runs a server action and says how it went. */
-function useSave() {
+function useSave(failed = "Δεν αποθηκεύτηκε. Δοκιμάστε ξανά.") {
   const [pending, start] = useTransition();
   const save = (action: () => Promise<void>, done: string) => start(async () => {
-    try { await action(); toast.success(done); } catch { toast.error("Δεν αποθηκεύτηκε. Δοκιμάστε ξανά."); }
+    try { await action(); toast.success(done); } catch { toast.error(failed); }
   });
   return [pending, save] as const;
 }
@@ -36,6 +36,15 @@ export function RequestNotes({ id, notes }: { id: string; notes: string }) {
       <Textarea id={`notes-${id}`} rows={4} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Τι συμφωνήσατε, τι μένει" className="mt-2 border-neutral-400 bg-card text-sm max-md:text-base" />
       <Button type="button" className="mt-2 h-11" disabled={pending || text.trim() === notes} onClick={() => save(() => updateAiSkillsRequest(id, { notes: text }), "Η σημείωση αποθηκεύτηκε")}>Αποθήκευση</Button>
     </div>
+  );
+}
+
+export function RefreshRegistry({ id, first }: { id: string; first: boolean }) {
+  const [pending, save] = useSave("Το ΓΕΜΗ δεν απάντησε. Δοκιμάστε ξανά σε λίγα λεπτά.");
+  return (
+    <Button type="button" variant="outline" className="mt-3 h-11" disabled={pending} onClick={() => save(() => refreshAiSkillsRegistry(id), "Πήραμε τα στοιχεία από το ΓΕΜΗ")}>
+      <RefreshCw className={pending ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden="true" />{pending ? "Ρωτάμε το ΓΕΜΗ" : first ? "Πάρτε τα από το ΓΕΜΗ" : "Ανανέωση"}
+    </Button>
   );
 }
 

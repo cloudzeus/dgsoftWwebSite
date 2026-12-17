@@ -71,6 +71,7 @@ export function readRequest(input: AiSkillsInput): { record: AiSkillsRecord; rea
     [f.status, found.aade !== "ok" ? "" : found.aadeActive ? t.afm.active : t.afm.inactive],
     [f.form, text(found.legalForm, 120)],
     [f.city, text(found.city, 120)],
+    [f.stopped, /^\d{4}-\d\d-\d\d$/.test(found.stopped ?? "") ? t.date(found.stopped!) : ""],
     [f.since, /^\d{4}-\d\d-\d\d$/.test(found.since ?? "") ? t.date(found.since!) : ""],
     [f.number, text(found.gemiNumber, 30)],
     [`${t.afm.gemi}, ${f.status.toLowerCase()}`, text(found.gemiStatus, 60)],

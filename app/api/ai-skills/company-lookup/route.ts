@@ -6,7 +6,7 @@ import { lookupGemi } from "@/lib/afm/gemi";
 import type { CompanyFacts } from "@/lib/ai-skills-check";
 
 /**
- * Company lookup for the AI SKILLS check: VAT2INFO first, then GEMI. Streams one
+ * Company lookup for the AI SKILLS check: AADE first, then GEMI. Streams one
  * JSON line after each, so the visitor sees them arrive. Anyone can call it, so it
  * returns only what the check needs: no street address, tax office or email.
  */
@@ -44,6 +44,7 @@ function toFacts(afm: string, aade: Lookup, gemi: GemiLookup | null): CompanyFac
     city: company?.city ?? g?.city ?? null,
     since: company?.since ?? g?.founded ?? null,
     aadeActive: a ? a.active : null,
+    stopped: a?.stopped ?? null,
     gemiNumber: g?.number ?? null,
     gemiActive: g?.active ?? null,
     gemiStatus: g?.status ?? null,

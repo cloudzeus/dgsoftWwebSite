@@ -8,7 +8,7 @@ import { submitAiSkillsRequest } from "@/app/lib/actions/ai-skills";
 import { trackConversion } from "@/lib/conversions";
 import { GrantCalculator, HoursChart, LimitsChart, PeopleChart } from "./AiSkillsCharts";
 import { normalizeAfm, validAfm } from "@/lib/afm/core";
-import { categoryIndex, evaluate, startBudget, minTrainees, type Answers, type CompanyFacts } from "@/lib/ai-skills-check";
+import { categoryIndex, evaluate, registerCheck, startBudget, minTrainees, type Answers, type CompanyFacts } from "@/lib/ai-skills-check";
 import { AI_SKILLS, AI_SKILLS_CATEGORIES, AI_SKILLS_HOURS, AI_SKILLS_MIN_BUDGET, AI_SKILLS_START_SHARE } from "@/lib/ai-skills-content";
 
 type Copy = (typeof AI_SKILLS)["el"];
@@ -77,6 +77,29 @@ function Register({ name, note, state, label, rows, extra }: {
   );
 }
 
+/** Can the business take part, from the registers alone: shown before any question. */
+function RegisterVerdict({ t, company }: { t: CheckCopy; company: CompanyFacts }) {
+  const { closed, bankrupt, year } = registerCheck(company);
+  const copy = t.afm.verdict;
+  const lines: ["ok" | "pending" | "bad", string][] = [];
+  if (closed !== null) lines.push(closed ? ["bad", copy.closed(company.stopped && t.date(company.stopped))] : ["ok", copy.open]);
+  if (bankrupt) lines.push(["bad", copy.bankrupt(company.gemiStatus!)]);
+  if (year && !closed) lines.push([year === "yes" ? "ok" : year === "no" ? "bad" : "pending", copy.year[year]]);
+  if (!lines.length) return null;
+  const state = (["bad", "pending", "ok"] as const).find((s) => lines.some(([x]) => x === s))!;
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className={`mt-4 rounded-xl border p-5 ${state === "bad" ? "border-white bg-white text-monks-black" : "border-white/15 bg-monks-dark"}`}>
+      <p className="text-[length:var(--fs-22)] font-bold leading-tight">{copy[state]}</p>
+      <ul className="mt-3 space-y-2">
+        {lines.map(([s, text]) => {
+          const Icon = s === "ok" ? Check : s === "bad" ? X : HelpCircle;
+          return <li key={text} className="flex items-start gap-3"><span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${s === "pending" ? "bg-white/20" : s === "bad" ? "bg-monks-black" : "bg-monks-accent"}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>{text}</li>;
+        })}
+      </ul>
+    </motion.div>
+  );
+}
+
 type Props = { open: boolean; onClose: () => void; t: CheckCopy; apps: Copy["apps"]["items"]; /** Example card the visitor came from: preselected as a problem. */ problem: number | null };
 
 /** Stays mounted while closed, so the answers are still there when it opens again. */
@@ -122,6 +145,9 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
 
   const found = company && (company.aade === "ok" || company.gemi === "ok") ? company : null;
   const activities = found?.activities ?? [];
+  const registers = found && registerCheck(found);
+  /** The registers already rule it out: no point in asking the rest. */
+  const ruledOut = Boolean(registers && (registers.closed || registers.bankrupt || registers.year === "no"));
   const yesNo = [["yes", t.yes], ["no", t.no], ["unknown", t.unknown]];
   const withUnknown = (options: string[][]) => [...options, ["unknown", t.unknown]];
 
@@ -146,7 +172,7 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
     try {
       const res = await fetch("/api/ai-skills/company-lookup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ afm: number }) });
       if (!res.ok) { setLookupError(res.status === 400 ? t.afm.invalid : res.status === 429 ? t.afm.limit : t.afm.failed); return; }
-      // One JSON line per register: VAT2INFO, then GEMI.
+      // One JSON line per register: AADE, then GEMI.
       const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
       let facts: CompanyFacts | null = null;
       for (let text = ""; ;) {
@@ -288,10 +314,11 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
                   <p id="afm-note" className="mt-3 max-w-xl text-[length:var(--fs-14)] text-neutral-400">{t.afm.privacy}</p>
                 </form>
 
+                <div aria-live="polite">{found && !loading && <RegisterVerdict t={t} company={found} />}</div>
                 {(loading || company) && (
                   <div aria-live="polite" className="mt-6 grid items-start gap-4 sm:grid-cols-2">
                     <Register name={t.afm.aade} note={t.afm.aadeNote} state={company?.aade ?? "loading"} label={company ? t.afm.state[company.aade] : t.afm.finding}
-                      rows={[[t.afm.fields.name, company?.name ?? null], [t.afm.fields.status, company?.aadeActive ? t.afm.active : t.afm.inactive], [t.afm.fields.form, company?.legalForm ?? null], [t.afm.fields.city, company?.city ?? null], [t.afm.fields.since, company?.since ? t.date(company.since) : null], [t.afm.fields.kad, mainActivity ? `${mainActivity.code} ${mainActivity.text}` : null]]} />
+                      rows={[[t.afm.fields.name, company?.name ?? null], [t.afm.fields.status, company?.aadeActive ? t.afm.active : t.afm.inactive], [t.afm.fields.form, company?.legalForm ?? null], [t.afm.fields.city, company?.city ?? null], [t.afm.fields.since, company?.since ? t.date(company.since) : null], [t.afm.fields.stopped, company?.stopped ? t.date(company.stopped) : null], [t.afm.fields.kad, mainActivity ? `${mainActivity.code} ${mainActivity.text}` : null]]} />
                     <Register name={t.afm.gemi} note={t.afm.gemiNote} state={!company ? "waiting" : loading ? "loading" : company.gemi} label={!company ? t.afm.waiting : loading ? t.afm.finding : t.afm.state[company.gemi]}
                       extra={!loading && company?.gemi === "none" ? t.afm.gemiNone : undefined}
                       rows={[[t.afm.fields.name, company?.aade !== "ok" ? company?.name ?? null : null], [t.afm.fields.number, company?.gemiNumber ?? null], [t.afm.fields.status, company?.gemiStatus ?? null], [t.afm.fields.founded, company?.gemiSince ? t.date(company.gemiSince) : null]]} />
@@ -385,12 +412,12 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-3 border-t border-white/15 px-5 py-4 sm:px-8">
-        {step === 0 && found && <button type="button" disabled={loading} onClick={() => setStep(1)} className={primary}>{t.afm.confirm}</button>}
+        {step === 0 && found && <button type="button" disabled={loading} onClick={() => setStep(ruledOut ? 4 : 1)} className={primary}>{!loading && ruledOut ? t.afm.seeResult : t.afm.confirm}</button>}
         {step === 0 && found && !loading && <button type="button" onClick={() => { setCompany(null); setAfm(""); document.getElementById("wizard-afm")?.focus(); }} className={secondary}>{t.afm.change}</button>}
         {step === 0 && !found && <button type="button" disabled={loading} onClick={skipLookup} className={secondary}>{t.afm.skip}</button>}
         {step > 0 && step < 4 && <button type="button" onClick={next} className={primary}>{step === 3 ? t.finish : t.next}</button>}
         {step === 4 && leadState !== "done" && <button type="button" onClick={() => { document.getElementById("wizard-lead")?.scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("lead-name")?.focus({ preventScroll: true }); }} className={`${primary} lg:hidden`}>{t.lead.send}</button>}
-        {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className={secondary}>{t.back}</button>}
+        {step > 0 && <button type="button" onClick={() => setStep(ruledOut ? 0 : step - 1)} className={secondary}>{t.back}</button>}
         {step === 4 && <button type="button" onClick={reset} className={`${secondary} max-sm:hidden`}>{t.restart}</button>}
       </div>
       </div>

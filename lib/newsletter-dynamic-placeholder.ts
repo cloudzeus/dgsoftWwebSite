@@ -1,3 +1,5 @@
+import { getSiteUrl } from "@/lib/site-url";
+
 export const NEWSLETTER_DYNAMIC_CONTENT_PLACEHOLDER = "{{dynamic_content}}";
 
 export type NewsletterBaseTemplateFields = {
@@ -38,14 +40,14 @@ export const NEWSLETTER_BASE_TEMPLATE_DEFAULT_FIELDS: NewsletterBaseTemplateFiel
  * Resolve a URL that may be an absolute URL, a root-relative path (/foo),
  * or a placeholder (#). Root-relative paths are prefixed with
  * NEXT_PUBLIC_SITE_URL (available in both browser and Node.js server contexts).
- * Falls back to "https://www.dgsmart.gr" if the env var is not set.
+ * Falls back to https://dgsoft.gr if the env var is not set.
  */
 export function resolveUrl(url: string): string {
   if (!url || url === "#" || url.startsWith("http://") || url.startsWith("https://") || url.startsWith("mailto:")) {
     return url;
   }
   if (url.startsWith("/")) {
-    const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dgsmart.gr").replace(/\/$/, "");
+    const base = getSiteUrl();
     return `${base}${url}`;
   }
   return url;
@@ -108,7 +110,7 @@ export function applyBaseTemplateFields(templateHtml: string, fieldsInput?: Part
   }
 
   // Social icon images (white lucide PNGs served from the app's /public — match the website).
-  const iconBase = `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dgsmart.gr").replace(/\/$/, "")}/newsletter-icons`;
+  const iconBase = `${getSiteUrl()}/newsletter-icons`;
 
   return html
     .split("{{company_name}}").join(f.companyName)

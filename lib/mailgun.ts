@@ -15,9 +15,8 @@ export type SendMailgunOptions = {
   bcc?: string | string[];
   /** Mailgun tags (o:tag) — used to group a campaign's messages for stats/events. */
   tags?: string[];
-  /** Enable Mailgun open/click tracking for this message (needed for opened/clicked stats). */
+  /** Enable Mailgun open tracking for this message. Clicks: see lib/newsletter-links.ts. */
   trackOpens?: boolean;
-  trackClicks?: boolean;
 };
 
 function getConfig() {
@@ -66,7 +65,8 @@ export async function sendMailgun(options: SendMailgunOptions): Promise<
   if (options.bcc?.length) form.append("bcc", Array.isArray(options.bcc) ? options.bcc.join(", ") : options.bcc);
   for (const tag of options.tags ?? []) if (tag.trim()) form.append("o:tag", tag.trim());
   if (options.trackOpens) form.append("o:tracking-opens", "yes");
-  if (options.trackClicks) form.append("o:tracking-clicks", "htmlonly");
+  // The domain setting rewrites every link to http://email.dgsoft.gr, which browsers refuse: dgsoft.gr forces https on subdomains.
+  form.append("o:tracking-clicks", "no");
 
   try {
     const res = await fetch(url, {
