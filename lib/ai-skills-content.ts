@@ -9,6 +9,12 @@ export const AI_SKILLS_OPENS = new Date("2027-01-14T13:00:00+02:00");
 export const AI_SKILLS_DEADLINE = new Date("2027-02-25T15:00:00+02:00");
 
 /** Section 4 and 6.2. `budget` is the maximum, in euro. */
+/** Training estimate, € per person and hour. Used in the sums, never shown to visitors. */
+export const AI_SKILLS_TRAINING_RATE = 20;
+export const AI_SKILLS_HOURS = { min: 20, max: 100, start: 60 };
+/** The result opens below the ceiling of the category; the slider still reaches it. */
+export const AI_SKILLS_START_SHARE = 0.75;
+
 export const AI_SKILLS_MIN_BUDGET = 12_000;
 export const AI_SKILLS_CATEGORIES = [
   { id: "I", budget: 40_000, coverage: 30 },
@@ -163,7 +169,7 @@ const el = {
       perPerson: "Ώρες ανά άτομο",
       hoursSplit: (people: number, hours: number): string => `${people} × ${hours} ώρες`,
       number: (n: number): string => n.toLocaleString("el-GR"),
-      cost: (from: string, to: string): string => `Κόστος ${from} έως ${to}, ανάλογα με την περιφέρεια.`,
+      cost: (total: string): string => `Κόστος εκπαίδευσης περίπου ${total}`,
       limitsTitle: "Έως πόσο χωράει σε κάθε δαπάνη",
       limits: ["Διάγνωση αναγκών", "Πιστοποιήσεις", "Σύμβουλος", "Εξοπλισμός AI", "Άδειες και cloud", "Νέα πρόσληψη"],
       limitsNote: "Είναι τα ανώτατα όρια για αυτόν τον προϋπολογισμό. Δεν αθροίζονται.",
@@ -421,7 +427,7 @@ const en: typeof el = {
       perPerson: "Hours per person",
       hoursSplit: (people, hours) => `${people} × ${hours} hours`,
       number: (n) => n.toLocaleString("en-GB"),
-      cost: (from, to) => `Costs ${from} to ${to}, depending on the region.`,
+      cost: (total) => `Training costs about ${total}`,
       limitsTitle: "The most you can put in each expense",
       limits: ["Needs assessment", "Certifications", "Advisor", "AI equipment", "Licences and cloud", "New hire"],
       limitsNote: "These are the ceilings for this budget. They do not add up.",

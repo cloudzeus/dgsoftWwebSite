@@ -29,6 +29,7 @@ import {
 import { VisualDesigner } from "@/components/newsletter/visual-designer";
 import type { NewsletterContent } from "@/lib/newsletter-blocks";
 import { createBlock, renderBlocksToHtml } from "@/lib/newsletter-blocks";
+import { AI_SKILLS_NEWSLETTER, newsletterHtml } from "@/lib/ai-skills-emails";
 import { NewsletterMediaPickerDialog } from "@/components/newsletter/newsletter-media-picker-dialog";
 import { applyBaseTemplateFields, mergeBaseTemplateWithDynamicContent } from "@/lib/newsletter-dynamic-placeholder";
 import { createNewsletterCompanyInline } from "@/app/lib/actions/newsletter-sender-profiles";
@@ -85,6 +86,10 @@ type WizardState = {
   excelFileName: string;
 };
 
+/** Ready-made newsletters that ship with the site: complete emails, so they take no base template. */
+const READY_NEWSLETTERS = [{ id: "ready-ai-skills", ...AI_SKILLS_NEWSLETTER, html: newsletterHtml }];
+const readyId = (state: WizardState) => READY_NEWSLETTERS.find((r) => r.id === state.inlineTemplate?.blocks?.[0]?.id)?.id;
+
 // ——— Step indicator ———
 
 function StepIndicator({ current, onJump }: { current: number; onJump?: (n: number) => void }) {
@@ -115,7 +120,7 @@ function StepIndicator({ current, onJump }: { current: number; onJump?: (n: numb
                 {done ? <CheckIcon className="w-3.5 h-3.5" /> : step}
               </div>
               <span
-                className={`text-[10px] font-semibold whitespace-nowrap ${
+                className={`text-[10px] font-semibold whitespace-nowrap max-md:sr-only ${
                   active ? "text-[#0078D4]" : done ? "text-[#0078D4]" : "text-[#A19F9D]"
                 }`}
               >
@@ -124,7 +129,7 @@ function StepIndicator({ current, onJump }: { current: number; onJump?: (n: numb
             </button>
             {i < STEP_LABELS.length - 1 && (
               <div
-                className={`h-[2px] flex-1 mx-1 mb-4 ${step < current ? "bg-[#0078D4]" : "bg-[#EDEBE9]"}`}
+                className={`h-[2px] flex-1 mx-1 md:mb-4 ${step < current ? "bg-[#0078D4]" : "bg-[#EDEBE9]"}`}
                 style={{ minWidth: 16 }}
               />
             )}
@@ -662,16 +667,41 @@ function StepContent({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-5">
         {/* Left: source picker */}
         <div className="space-y-3">
-          <p className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
-            Σημείο εκκίνησης
-          </p>
+          <p className="text-sm font-semibold text-[#201F1E]">Έτοιμα newsletter</p>
+          {READY_NEWSLETTERS.map((ready) => {
+            const selected = readyId(state) === ready.id;
+            return (
+              <button
+                key={ready.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onChange({
+                  inlineTemplate: { blocks: [{ id: ready.id, type: "html", props: { html: ready.html() } }], bodyOptions: { theme: "dark", backgroundColor: "#000000" } },
+                  templateId: null, baseTemplateId: null, baseTemplatePatches: {},
+                  name: state.name || ready.name, subject: state.subject || ready.subject, preheader: state.preheader || ready.preheader,
+                })}
+                className={`w-full overflow-hidden rounded-lg border-2 bg-white text-left transition-colors ${selected ? "border-[#0078D4]" : "border-[#C8C6C4] hover:border-[#0078D4]"}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/ai-skills/mail-hero.jpg" alt="" className="h-28 w-full object-cover" />
+                <span className="flex items-start gap-3 p-4">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-[#201F1E]">{ready.name}</span>
+                    <span className="mt-1 block text-sm text-[#605E5C]">{ready.description}</span>
+                  </span>
+                  {selected && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0078D4]"><CheckIcon className="h-4 w-4 text-white" /></span>}
+                </span>
+              </button>
+            );
+          })}
+          <p className="pt-2 text-sm font-semibold text-[#201F1E]">Ή φτιάξτε δικό σας</p>
 
           {/* Design new — most prominent */}
           <button
             type="button"
             onClick={handleOpenDesigner}
             className={`w-full text-left bg-white border-2 rounded-lg p-4 flex items-center gap-3 transition-colors ${
-              state.inlineTemplate
+              state.inlineTemplate && !readyId(state)
                 ? "border-[#0078D4] bg-[#EFF6FC]"
                 : "border-dashed border-[#0078D4] hover:bg-[#EFF6FC]"
             }`}
@@ -683,7 +713,7 @@ function StepContent({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-[#201F1E]">
-                {state.inlineTemplate ? "Επεξεργασία σχεδίου" : "Σχεδιάστε νέο περιεχόμενο"}
+                {readyId(state) ? "Αλλαγές στο έτοιμο newsletter" : state.inlineTemplate ? "Επεξεργασία σχεδίου" : "Σχεδιάστε νέο περιεχόμενο"}
               </p>
               <p className="text-[11px] text-[#605E5C]">
                 {state.inlineTemplate
@@ -1014,9 +1044,10 @@ function useBuiltPreview(
         dynamicHtml || "<p style='color:#A19F9D;font-size:12px;font-family:sans-serif'>Δεν επιλέχθηκε περιεχόμενο</p>"
       );
     }
+    if (readyId(state)) return `<html><body style="margin:0">${dynamicHtml}</body></html>`;
     if (dynamicHtml) return `<html><body style="font-family:sans-serif;padding:24px;max-width:600px;margin:0 auto">${dynamicHtml}</body></html>`;
     return `<html><body style="font-family:sans-serif;padding:24px;color:#A19F9D;text-align:center"><p>Δεν επιλέχθηκε πρότυπο</p></body></html>`;
-  }, [selectedBase, dynamicHtml, state.baseTemplatePatches, selectedProfile, globalBaseSettings]);
+  }, [selectedBase, dynamicHtml, state, selectedProfile, globalBaseSettings]);
 
   return { previewSrc, dynamicHtml, selectedTemplate, selectedBase };
 }
@@ -1051,8 +1082,8 @@ function computeSpamScore(state: WizardState): { score: number; checks: { label:
   });
   checks.push({
     label: "Έχει επιλεγεί base template",
-    ok: state.baseTemplateId !== null,
-    note: state.baseTemplateId === null ? "Συστήνεται για επαγγελματική εμφάνιση" : undefined,
+    ok: state.baseTemplateId !== null || Boolean(readyId(state)),
+    note: state.baseTemplateId === null && !readyId(state) ? "Συστήνεται για επαγγελματική εμφάνιση" : undefined,
   });
 
   const passed = checks.filter((c) => c.ok).length;
@@ -1457,11 +1488,11 @@ export function NewsletterWizardClient({
 
   const handleNext = () => {
     if (!validateStep(step)) return;
-    setStep((s) => Math.min(s + 1, TOTAL_STEPS));
+    setStep((s) => Math.min(s + (s === 2 && readyId(state) ? 2 : 1), TOTAL_STEPS));
   };
-  const handleBack = () => setStep((s) => Math.max(s - 1, 1));
+  const handleBack = () => setStep((s) => Math.max(s - (s === 4 && readyId(state) ? 2 : 1), 1));
   const handleJump = (n: number) => {
-    if (n <= step) setStep(n);
+    if (n <= step && !(n === 3 && readyId(state))) setStep(n);
   };
 
   const { previewSrc } = useBuiltPreview(state, templates, baseTemplates, senderProfiles, baseSettings);
@@ -1517,7 +1548,7 @@ export function NewsletterWizardClient({
     <div className="min-h-screen bg-[#F3F2F1]">
       {/* Page header with persistent toolbar */}
       <div className="bg-white border-b border-[#EDEBE9] px-5 py-3 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
               <Wand2Icon className="w-4 h-4 text-[#0078D4]" />
@@ -1609,7 +1640,7 @@ export function NewsletterWizardClient({
               onClick={handleNext}
               className="h-9 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white"
             >
-              Επόμενο: {STEP_LABELS[step]}
+              Επόμενο: {STEP_LABELS[step === 2 && readyId(state) ? 3 : step]}
             </Button>
           )}
         </div>

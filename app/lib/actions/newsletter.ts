@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { sendMailgun } from "@/lib/mailgun";
-import { fetchCampaignDeliveryEvents } from "@/lib/mailgun-reporting";
+import { fetchCampaignDeliveryEvents, mailProgress, type MailProgress } from "@/lib/mailgun-reporting";
 import { normalizeAddressKey } from "@/lib/address-region-utils";
 import { renderBlocksToHtml, type EmailBlock, type NewsletterContent } from "@/lib/newsletter-blocks";
 import { getEmailsForCustomer, type EmailFieldKey } from "@/lib/customer-emails";
@@ -712,10 +712,21 @@ export async function getNewsletterCampaign(id: string) {
   }
 }
 
+export type CampaignPerson = {
+  id: string;
+  email: string;
+  name: string | null;
+  state: "clicked" | "opened" | "delivered" | "failed" | "sent" | "pending" | "unsubscribed";
+  deliveredAt: Date | null;
+  openedAt: Date | null;
+  clickedAt: Date | null;
+  error: string | null;
+};
+
 export type CampaignStats = {
   totals: {
     recipients: number;
-    sent: number;
+    sent: number; // accepted by Mailgun
     failed: number;
     pending: number;
     unsubscribed: number;
@@ -727,109 +738,93 @@ export type CampaignStats = {
   deliveryRate: number; // delivered / sent
   openRate: number; // opened / delivered
   clickRate: number; // clicked / delivered
-  timeline: { t: string; opened: number; clicked: number }[];
+  timeline: { t: string; opened: number; clicked: number }[]; // first open and first click of each recipient
+  people: CampaignPerson[];
   mailgunError?: string;
 };
 
-/** Live per-campaign engagement stats pulled from Mailgun's Events API (no webhook needed). */
+/**
+ * Who received, opened and clicked. New events are pulled from Mailgun and stored on the recipients,
+ * because Mailgun keeps its log only for a few days.
+ * shortcut: events reach us only when someone opens the stats, add a Mailgun webhook if campaigns go unwatched for days.
+ */
 export async function getCampaignMailgunStats(campaignId: string): Promise<CampaignStats | null> {
   const session = await auth();
   if (!session || session.user?.role !== "ADMIN") return null;
 
   const campaign = await prisma.newsletterCampaign.findUnique({
     where: { id: campaignId },
-    select: { id: true, sentAt: true, createdAt: true, recipients: { select: { email: true, status: true } } },
+    select: {
+      id: true, sentAt: true, createdAt: true,
+      recipients: { select: { id: true, email: true, trdrId: true, status: true, error: true, mailgunId: true, deliveredAt: true, openedAt: true, clickedAt: true } },
+    },
   });
   if (!campaign) return null;
 
   const recs = campaign.recipients;
+  const ev = await fetchCampaignDeliveryEvents({
+    beginEpoch: Math.floor(campaign.createdAt.getTime() / 1000) - 3600,
+    recipients: new Set(recs.map((r) => r.email.toLowerCase())),
+    tag: `campaign-${campaignId}`,
+    maxPages: 60,
+  });
+  const progress = ev.ok ? mailProgress(ev.items, (it) => it.recipient?.toLowerCase()) : new Map<string, MailProgress>();
+
+  const changes = [];
+  for (const r of recs) {
+    const fresh = progress.get(r.email.toLowerCase());
+    if (!fresh) continue;
+    const data: Prisma.NewsletterCampaignRecipientUpdateInput = {};
+    for (const key of ["deliveredAt", "openedAt", "clickedAt"] as const) if (!r[key] && fresh[key]) data[key] = r[key] = fresh[key];
+    if (fresh.bounce && !r.deliveredAt && r.status !== "failed") { data.status = r.status = "failed"; data.error = r.error = fresh.bounce; }
+    if (Object.keys(data).length) changes.push(prisma.newsletterCampaignRecipient.update({ where: { id: r.id }, data }));
+  }
+  for (let i = 0; i < changes.length; i += 100) await prisma.$transaction(changes.slice(i, i + 100));
+
+  const trdrIds = [...new Set(recs.map((r) => r.trdrId).filter((id): id is string => Boolean(id)))];
+  const companies = trdrIds.length ? await prisma.tRDR.findMany({ where: { id: { in: trdrIds } }, select: { id: true, NAME: true } }) : [];
+  // Site signups are stored as "subscriber:<id>".
+  const subscriberIds = trdrIds.filter((id) => id.startsWith("subscriber:")).map((id) => id.slice(11));
+  const subscribers = subscriberIds.length ? await prisma.newsletterSubscriber.findMany({ where: { id: { in: subscriberIds } }, select: { id: true, name: true } }) : [];
+  const names = new Map<string, string | null>([...companies.map((c) => [c.id, c.NAME] as const), ...subscribers.map((x) => [`subscriber:${x.id}`, x.name] as const)]);
+
+  const people = recs.map((r): CampaignPerson => ({
+    id: r.id, email: r.email, name: (r.trdrId && names.get(r.trdrId)) || null,
+    state: r.status === "pending" || r.status === "unsubscribed" ? r.status
+      : r.clickedAt ? "clicked" : r.openedAt ? "opened" : r.deliveredAt ? "delivered" : r.status === "failed" ? "failed" : "sent",
+    deliveredAt: r.deliveredAt, openedAt: r.openedAt, clickedAt: r.clickedAt, error: r.error,
+  }));
+  const count = (test: (r: (typeof recs)[number]) => unknown) => recs.filter(test).length;
   const totals = {
     recipients: recs.length,
-    sent: recs.filter((r) => r.status === "sent" || r.status === "opened" || r.status === "clicked").length,
-    failed: recs.filter((r) => r.status === "failed").length,
-    pending: recs.filter((r) => r.status === "pending").length,
-    unsubscribed: recs.filter((r) => r.status === "unsubscribed").length,
-    delivered: 0,
-    opened: 0,
-    clicked: 0,
-    complained: 0,
+    sent: count((r) => r.mailgunId || ["sent", "opened", "clicked"].includes(r.status)),
+    failed: people.filter((r) => r.state === "failed").length,
+    pending: count((r) => r.status === "pending"),
+    unsubscribed: count((r) => r.status === "unsubscribed"),
+    delivered: count((r) => r.deliveredAt),
+    opened: count((r) => r.openedAt),
+    clicked: count((r) => r.clickedAt),
+    complained: [...progress.values()].filter((r) => r.complained).length,
   };
 
-  const recipientSet = new Set(recs.map((r) => r.email.toLowerCase()));
-  const beginEpoch = Math.floor(new Date(campaign.sentAt ?? campaign.createdAt).getTime() / 1000) - 3600;
-
-  const ev = await fetchCampaignDeliveryEvents({
-    beginEpoch,
-    recipients: recipientSet,
-    tag: `campaign-${campaignId}`,
-    maxPages: 8,
-  });
-
-  if (!ev.ok) {
-    return {
-      totals,
-      deliveryRate: 0,
-      openRate: 0,
-      clickRate: 0,
-      timeline: [],
-      mailgunError: ev.error,
-    };
+  const hours = new Map<string, { opened: number; clicked: number }>();
+  for (const r of recs) for (const [key, at] of [["opened", r.openedAt], ["clicked", r.clickedAt]] as const) {
+    if (!at) continue;
+    const t = `${at.toISOString().slice(0, 13)}:00`;
+    const bucket = hours.get(t) ?? { opened: 0, clicked: 0 };
+    bucket[key]++;
+    hours.set(t, bucket);
   }
 
-  const delivered = new Set<string>();
-  const opened = new Set<string>();
-  const clicked = new Set<string>();
-  const complained = new Set<string>();
-  // hour bucket -> { opened, clicked }
-  const buckets = new Map<string, { opened: number; clicked: number }>();
-
-  for (const it of ev.items) {
-    const r = it.recipient?.toLowerCase();
-    if (!r) continue;
-    const ts = it.timestamp ? new Date(it.timestamp * 1000) : null;
-    const hour = ts ? `${ts.toISOString().slice(0, 13)}:00` : null;
-    switch (it.event) {
-      case "delivered":
-        delivered.add(r);
-        break;
-      case "opened":
-        opened.add(r);
-        if (hour) {
-          const b = buckets.get(hour) ?? { opened: 0, clicked: 0 };
-          b.opened++;
-          buckets.set(hour, b);
-        }
-        break;
-      case "clicked":
-        clicked.add(r);
-        if (hour) {
-          const b = buckets.get(hour) ?? { opened: 0, clicked: 0 };
-          b.clicked++;
-          buckets.set(hour, b);
-        }
-        break;
-      case "complained":
-        complained.add(r);
-        break;
-    }
-  }
-
-  totals.delivered = delivered.size;
-  totals.opened = opened.size;
-  totals.clicked = clicked.size;
-  totals.complained = complained.size;
-
-  const timeline = [...buckets.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([t, v]) => ({ t, opened: v.opened, clicked: v.clicked }));
-
-  const denom = totals.delivered || totals.sent || 1;
+  const percent = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
   return {
     totals,
-    deliveryRate: totals.sent ? Math.round((totals.delivered / totals.sent) * 100) : 0,
-    openRate: Math.round((totals.opened / denom) * 100),
-    clickRate: Math.round((totals.clicked / denom) * 100),
-    timeline,
+    deliveryRate: percent(totals.delivered, totals.sent),
+    openRate: percent(totals.opened, totals.delivered),
+    clickRate: percent(totals.clicked, totals.delivered),
+    timeline: [...hours.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([t, v]) => ({ t, ...v })),
+    people,
+    ...(ev.ok ? {} : { mailgunError: ev.error }),
   };
 }
 

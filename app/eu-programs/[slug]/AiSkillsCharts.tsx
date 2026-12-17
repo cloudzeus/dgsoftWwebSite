@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
-import { AI_SKILLS, AI_SKILLS_MIN_BUDGET } from "@/lib/ai-skills-content";
+import { AI_SKILLS, AI_SKILLS_HOURS, AI_SKILLS_MIN_BUDGET, AI_SKILLS_TRAINING_RATE } from "@/lib/ai-skills-content";
 
 type CheckCopy = (typeof AI_SKILLS)["el"]["check"];
 
@@ -79,7 +79,7 @@ export function PeopleChart({ t, people, staff, minimum, onChange }: { t: CheckC
   );
 }
 
-/** Live training: 20 to 150 hours per person, at the unit cost of section 6.1.1. */
+/** Live training hours and their estimated total cost. */
 export function HoursChart({ t, people, hours, onChange }: { t: CheckCopy; people: number; hours: number; onChange: (n: number) => void }) {
   const total = people * hours;
   return (
@@ -87,13 +87,13 @@ export function HoursChart({ t, people, hours, onChange }: { t: CheckCopy; peopl
       <p className="font-semibold">{t.charts.hours}</p>
       <p className="mt-1"><strong className="text-[length:var(--fs-40)] leading-none"><Count value={total} format={t.charts.number} /></strong><span className="ml-2 text-neutral-300">{t.charts.hoursSplit(people, hours)}</span></p>
       <div className="mt-4 flex h-16 items-end gap-1" aria-hidden="true">
-        {Array.from({ length: 27 }, (_, i) => 20 + i * 5).map((h, i) => (
-          <motion.span key={h} className={`flex-1 origin-bottom rounded-t-sm transition-colors duration-300 ${h <= hours ? "bg-monks-accent" : "bg-neutral-700"}`} style={{ height: `${25 + (i / 26) * 75}%` }}
+        {Array.from({ length: 17 }, (_, i) => AI_SKILLS_HOURS.min + i * 5).map((h, i) => (
+          <motion.span key={h} className={`flex-1 origin-bottom rounded-t-sm transition-colors duration-300 ${h <= hours ? "bg-monks-accent" : "bg-neutral-700"}`} style={{ height: `${25 + (i / 16) * 75}%` }}
             initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.02, duration: 0.5, ease }} />
         ))}
       </div>
-      <input type="range" aria-label={t.charts.perPerson} aria-valuetext={t.charts.hoursSplit(people, hours)} min={20} max={150} step={5} value={hours} onChange={(e) => onChange(Number(e.target.value))} className={`mt-2 ${slider}`} />
-      <p className={small}>{t.charts.cost(t.money(Math.round(total * 15.14)), t.money(Math.round(total * 23.57)))}</p>
+      <input type="range" aria-label={t.charts.perPerson} aria-valuetext={t.charts.hoursSplit(people, hours)} min={AI_SKILLS_HOURS.min} max={AI_SKILLS_HOURS.max} step={5} value={hours} onChange={(e) => onChange(Number(e.target.value))} className={`mt-2 ${slider}`} />
+      <p className="font-semibold">{t.charts.cost(t.money(total * AI_SKILLS_TRAINING_RATE))}</p>
     </div>
   );
 }

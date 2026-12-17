@@ -313,6 +313,31 @@ model CvApplication {
   updatedAt DateTime @updatedAt
 }
 
+/// A lead from the AI SKILLS eligibility check (/eu-programs/ai-skills).
+model AiSkillsRequest {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(255)
+  phone     String?  @db.VarChar(40)
+  company   String?  @db.VarChar(255)
+  afm       String?  @db.VarChar(9)
+  verdict   String   @db.VarChar(10) // good, maybe, bad
+  budget    Int?
+  people    Int?
+  hours     Int?
+  details   Json // { answers: [question, answer][], points: string[], facts: [label, value][] }
+  status    String   @default("new") @db.VarChar(20) // see AI_SKILLS_STATUSES
+  notes     String?  @db.Text
+  mailError String?  @db.Text // set when one of the two emails was not accepted or bounced
+  mailId    String?  @db.VarChar(255) // Mailgun id of the confirmation to the customer
+  mailDeliveredAt DateTime?
+  mailOpenedAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
 model Presence {
   id        String  @id @default(cuid())
   nameEL    String  @db.VarChar(255)
@@ -785,6 +810,8 @@ model NewsletterCampaignRecipient {
   status     String             @default("pending") @db.VarChar(32) // pending, sent, delivered, failed, opened, clicked
   mailgunId  String?            @db.VarChar(255)
   error      String?            @db.Text
+  // First time of each event. Mailgun drops its own log after a few days.
+  deliveredAt DateTime?
   openedAt   DateTime?
   clickedAt  DateTime?
   createdAt  DateTime           @default(now())

@@ -30,7 +30,9 @@ async function mailgunGet<T>(path: string, searchParams: URLSearchParams): Promi
       Accept: "application/json",
     },
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  if (!res) return { ok: false, status: 504, error: "Το Mailgun δεν απάντησε" };
 
   const text = await res.text();
   let data: unknown;
@@ -106,11 +108,12 @@ export type MailgunEventItem = {
   id?: string;
   timestamp?: number;
   message?: {
-    headers?: { subject?: string; to?: string; from?: string };
+    headers?: { subject?: string; to?: string; from?: string; "message-id"?: string };
   };
   recipient?: string;
   severity?: string;
   reason?: string;
+  "delivery-status"?: { message?: string; description?: string };
 };
 
 export type MailgunEventsResponse = {
@@ -146,7 +149,9 @@ async function mailgunGetAbsolute<T>(fullUrl: string): Promise<{ ok: true; data:
     method: "GET",
     headers: { Authorization: basicAuthHeader(apiKey), Accept: "application/json" },
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  if (!res) return { ok: false, error: "Το Mailgun δεν απάντησε" };
   const text = await res.text();
   let data: unknown;
   try {
@@ -172,7 +177,7 @@ export async function fetchCampaignDeliveryEvents(opts: {
   if (!domain) return { ok: false, error: "MAILGUN_DOMAIN is not set" };
   const maxPages = opts.maxPages ?? 8;
 
-  const search = new URLSearchParams();
+  const search = new URLSearchParams({ event: "delivered OR opened OR clicked OR complained OR failed" });
   search.set("limit", "300");
   search.set("begin", String(Math.floor(opts.beginEpoch)));
   search.set("ascending", "yes");
@@ -196,6 +201,33 @@ export async function fetchCampaignDeliveryEvents(opts: {
   }
   if (!page.ok) return { ok: false, error: page.error };
   return { ok: true, items: collected };
+}
+
+export type MailProgress = { deliveredAt?: Date; openedAt?: Date; clickedAt?: Date; complained?: boolean; bounce?: string };
+
+/** First delivery, open and click, and the reason of a permanent failure, per key (recipient or message id). */
+export function mailProgress(items: MailgunEventItem[], key: (item: MailgunEventItem) => string | undefined): Map<string, MailProgress> {
+  const out = new Map<string, MailProgress>();
+  for (const it of items) {
+    const k = key(it);
+    if (!k || !it.timestamp) continue;
+    const at = new Date(it.timestamp * 1000);
+    const row = out.get(k) ?? {};
+    const first = (prev?: Date) => (prev && prev <= at ? prev : at);
+    if (it.event === "delivered") row.deliveredAt = first(row.deliveredAt);
+    else if (it.event === "opened") row.openedAt = first(row.openedAt);
+    else if (it.event === "clicked") row.clickedAt = first(row.clickedAt);
+    else if (it.event === "complained") row.complained = true;
+    else if (it.event === "failed" && it.severity !== "temporary") row.bounce = it["delivery-status"]?.description || it["delivery-status"]?.message || it.reason || "Επιστράφηκε";
+    out.set(k, row);
+  }
+  for (const row of out.values()) {
+    // A click proves an open and an open proves delivery, even when that event is missing.
+    row.openedAt ??= row.clickedAt;
+    row.deliveredAt ??= row.openedAt;
+    if (row.deliveredAt) delete row.bounce;
+  }
+  return out;
 }
 
 export type MailgunDomainInfo = {

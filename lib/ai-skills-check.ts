@@ -50,6 +50,12 @@ export const categoryIndex = (eme?: string) => {
   return i < 0 ? null : i;
 };
 
+const OWN_FUNDS: Record<string, number> = { "5": 5_000, "10": 10_000, "20": 20_000 };
+
+/** Budget the result opens with: what their own money covers at 30%, never above `start`. */
+export const startBudget = (own: string | undefined, start: number, min: number) =>
+  Math.max(min, OWN_FUNDS[own ?? ""] ? Math.min(start, Math.floor(OWN_FUNDS[own!] / 300) * 1000) : start);
+
 export const minTrainees = (staff: number, coverage: number) => Math.max(1, Math.ceil((staff * coverage) / 100));
 
 export function evaluate(a: Answers, company: CompanyFacts | null, requiredTrainees: number | null): Verdict {

@@ -18,8 +18,9 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Loader2Icon } from "lucide-react";
-import type { CampaignStats } from "@/app/lib/actions/newsletter";
+import type { CampaignPerson, CampaignStats } from "@/app/lib/actions/newsletter";
 
 type Recipient = { status: string; email: string; error: string | null };
 
@@ -43,6 +44,55 @@ function Kpi({ label, value, sub, tone }: { label: string; value: React.ReactNod
   );
 }
 
+const STATES: Record<CampaignPerson["state"], { label: string; color: string }> = {
+  clicked: { label: "Έκανε κλικ", color: "border-emerald-300 bg-emerald-50 text-emerald-800" },
+  opened: { label: "Το άνοιξε", color: "border-emerald-300 bg-emerald-50 text-emerald-800" },
+  delivered: { label: "Έφτασε, δεν άνοιξε", color: "border-neutral-300 bg-neutral-50 text-neutral-700" },
+  sent: { label: "Στάλθηκε", color: "border-neutral-300 bg-neutral-50 text-neutral-700" },
+  pending: { label: "Εκκρεμεί", color: "border-neutral-300 bg-neutral-50 text-neutral-700" },
+  failed: { label: "Δεν έφτασε", color: "border-red-300 bg-red-50 text-red-800" },
+  unsubscribed: { label: "Έχει διαγραφεί", color: "border-neutral-300 bg-neutral-50 text-neutral-700" },
+};
+const FILTERS: [string, CampaignPerson["state"][]][] = [
+  ["Όλοι", []], ["Το άνοιξαν", ["opened", "clicked"]], ["Έκαναν κλικ", ["clicked"]], ["Δεν το άνοιξαν", ["delivered"]], ["Δεν έφτασε", ["failed"]],
+];
+const when = (d: Date | null) => (d ? new Date(d).toLocaleString("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+
+/** Every recipient with what they did, filtered by outcome. */
+function People({ people }: { people: CampaignPerson[] }) {
+  const [filter, setFilter] = React.useState(0);
+  const [query, setQuery] = React.useState("");
+  const [shown, setShown] = React.useState(50);
+  const q = query.trim().toLowerCase();
+  const inFilter = (i: number) => people.filter((x) => !FILTERS[i][1].length || FILTERS[i][1].includes(x.state));
+  const rows = inFilter(filter).filter((x) => !q || `${x.name ?? ""} ${x.email}`.toLowerCase().includes(q))
+    .sort((a, b) => Number(b.clickedAt ?? b.openedAt ?? 0) - Number(a.clickedAt ?? a.openedAt ?? 0));
+  return (
+    <section aria-label="Παραλήπτες">
+      <p className="text-base font-semibold">Ποιος το άνοιξε</p>
+      <p className="mt-1 text-sm text-neutral-600">Κάποια προγράμματα email ανοίγουν μόνα τους τα μηνύματα ή κρύβουν το άνοιγμα. Το κλικ είναι πιο σίγουρο.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {FILTERS.map(([label], i) => (
+          <Button key={label} type="button" variant={filter === i ? "default" : "outline"} aria-pressed={filter === i} className="h-11" onClick={() => { setFilter(i); setShown(50); }}>{label} <span className="tabular-nums">{inFilter(i).length}</span></Button>
+        ))}
+        <Input type="search" aria-label="Αναζήτηση παραλήπτη" placeholder="Επωνυμία ή email" value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full sm:w-64" />
+      </div>
+      {rows.length === 0 ? <p className="py-6 text-sm text-neutral-600">Κανένας παραλήπτης εδώ</p> : (
+        <ul className="mt-3 border-t">
+          {rows.slice(0, shown).map((x) => (
+            <li key={x.id} className="grid gap-x-4 gap-y-1 border-b py-2.5 text-sm sm:grid-cols-[1fr_11rem_12rem] sm:items-center">
+              <span className="min-w-0"><span className="block break-words font-semibold">{x.name ?? x.email}</span>{x.name && <span className="block break-all text-neutral-600">{x.email}</span>}{x.state === "failed" && x.error && <span className="block break-words text-red-800">{x.error}</span>}</span>
+              <span><span className={`inline-block rounded-md border px-2 py-0.5 font-semibold ${STATES[x.state].color}`}>{STATES[x.state].label}</span></span>
+              <span className="tabular-nums text-neutral-600">{when(x.clickedAt ?? x.openedAt ?? x.deliveredAt)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {rows.length > shown && <Button type="button" variant="outline" className="mt-3 h-11" onClick={() => setShown(shown + 50)}>Δείτε άλλους {Math.min(50, rows.length - shown)}</Button>}
+    </section>
+  );
+}
+
 export function CampaignStatsPanel({
   recipients,
   stats,
@@ -54,7 +104,6 @@ export function CampaignStatsPanel({
   loading: boolean;
   onClose: () => void;
 }) {
-  const failedRecs = recipients.filter((r) => r.status === "failed");
   const t = stats?.totals;
 
   const funnelData = t
@@ -96,9 +145,9 @@ export function CampaignStatsPanel({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           <Kpi label="Παραλήπτες" value={t?.recipients ?? recipients.length} />
           <Kpi label="Εστάλησαν" value={t?.sent ?? 0} />
-          <Kpi label="Παραδόθηκαν" value={t?.delivered ?? 0} sub={stats ? `${stats.deliveryRate}%` : undefined} tone="ok" />
-          <Kpi label="Ανοίχτηκαν" value={t?.opened ?? 0} sub={stats ? `${stats.openRate}% open rate` : undefined} tone="ok" />
-          <Kpi label="Κλικ" value={t?.clicked ?? 0} sub={stats ? `${stats.clickRate}% CTR` : undefined} tone="ok" />
+          <Kpi label="Παραδόθηκαν" value={t?.delivered ?? 0} sub={stats ? `${stats.deliveryRate}% όσων στάλθηκαν` : undefined} tone="ok" />
+          <Kpi label="Ανοίχτηκαν" value={t?.opened ?? 0} sub={stats ? `${stats.openRate}% όσων το έλαβαν` : undefined} tone="ok" />
+          <Kpi label="Κλικ" value={t?.clicked ?? 0} sub={stats ? `${stats.clickRate}% όσων το έλαβαν` : undefined} tone="ok" />
           <Kpi label="Απέτυχαν" value={t?.failed ?? 0} tone={t && t.failed > 0 ? "bad" : undefined} />
         </div>
 
@@ -168,30 +217,7 @@ export function CampaignStatsPanel({
           </div>
         )}
 
-        {/* Failed recipients */}
-        {failedRecs.length > 0 && (
-          <div>
-            <p className="mb-1 text-xs font-semibold text-red-700">Αρχείο σφαλμάτων ({failedRecs.length})</p>
-            <div className="max-h-64 overflow-y-auto rounded border border-red-200 bg-red-50/50">
-              <table className="w-full text-left text-[11px]">
-                <thead className="sticky top-0 bg-red-100 text-red-800">
-                  <tr>
-                    <th className="px-2 py-1 font-semibold">Email</th>
-                    <th className="px-2 py-1 font-semibold">Σφάλμα</th>
-                  </tr>
-                </thead>
-                <tbody className="font-mono text-red-700">
-                  {failedRecs.map((r, i) => (
-                    <tr key={i} className="border-t border-red-200/60 align-top">
-                      <td className="px-2 py-1 whitespace-nowrap">{r.email}</td>
-                      <td className="px-2 py-1 break-words">{r.error ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+        {stats && stats.people.length > 0 && <People people={stats.people} />}
       </CardContent>
     </Card>
   );

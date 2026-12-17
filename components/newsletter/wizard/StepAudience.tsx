@@ -109,8 +109,12 @@ export function StepAudience({ state, onChange, euPrograms, subscriberCount, onE
     return () => clearTimeout(handle);
   }, [state.filters, source, onEstimate]);
 
+  const latestFilters = React.useRef(state.filters);
+  React.useEffect(() => { latestFilters.current = state.filters; }, [state.filters]);
   const updateFilter = <K extends keyof NewsletterFilters>(key: K, value: NewsletterFilters[K]) => {
-    onChange({ filters: { ...state.filters, [key]: value } });
+    // Through the ref: two updates in one click must not overwrite each other.
+    latestFilters.current = { ...latestFilters.current, [key]: value };
+    onChange({ filters: latestFilters.current });
   };
 
   const pickSource = (src: AudienceSource) => {

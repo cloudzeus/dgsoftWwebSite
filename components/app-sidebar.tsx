@@ -202,6 +202,11 @@ const navData = {
   ],
   navFunding: [
     {
+      title: "Αιτήματα AI SKILLS",
+      url: "/admin/eu-programs/ai-skills",
+      icon: ClipboardListIcon,
+    },
+    {
       title: "Προγράμματα ΕΕ",
       url: "/admin/eu-programs",
       icon: BriefcaseIcon,

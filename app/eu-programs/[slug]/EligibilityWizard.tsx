@@ -4,12 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, HelpCircle, Loader2, Minus, X } from "lucide-react";
 import { AiSkillsFootage } from "@/app/components/AiSkillsBanner";
-import { submitContactForm } from "@/app/lib/actions/contact";
+import { submitAiSkillsRequest } from "@/app/lib/actions/ai-skills";
 import { trackConversion } from "@/lib/conversions";
 import { GrantCalculator, HoursChart, LimitsChart, PeopleChart } from "./AiSkillsCharts";
 import { normalizeAfm, validAfm } from "@/lib/afm/core";
-import { categoryIndex, evaluate, minTrainees, type Answers, type CompanyFacts } from "@/lib/ai-skills-check";
-import { AI_SKILLS, AI_SKILLS_CATEGORIES, AI_SKILLS_MIN_BUDGET } from "@/lib/ai-skills-content";
+import { categoryIndex, evaluate, startBudget, minTrainees, type Answers, type CompanyFacts } from "@/lib/ai-skills-check";
+import { AI_SKILLS, AI_SKILLS_CATEGORIES, AI_SKILLS_HOURS, AI_SKILLS_MIN_BUDGET, AI_SKILLS_START_SHARE } from "@/lib/ai-skills-content";
 
 type Copy = (typeof AI_SKILLS)["el"];
 type CheckCopy = Copy["check"];
@@ -20,7 +20,6 @@ const pill = `inline-flex min-h-12 items-center justify-center gap-2 rounded-ful
 const primary = `${pill} bg-monks-accent text-white hover:bg-white hover:text-monks-black disabled:opacity-60`;
 const secondary = `${pill} border border-white/40 hover:border-white`;
 const field = `min-h-12 w-full rounded-lg border border-white/40 bg-monks-dark px-4 text-white ${focus}`;
-const OWN_FUNDS: Record<string, number> = { "5": 5_000, "10": 10_000, "20": 20_000 };
 
 /** One question with pill answers. `multi` keeps a list, up to `max`. */
 function Choices({ id, label, hint, options, value, error, max = 1, onChange }: {
@@ -97,7 +96,7 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
   const heading = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(0);
   const [people, setPeople] = useState<number | null>(null);
-  const [hours, setHours] = useState(60);
+  const [hours, setHours] = useState(AI_SKILLS_HOURS.start);
   const [lead, setLead] = useState({ name: "", email: "", phone: "", website: "" });
   const [leadState, setLeadState] = useState<"idle" | "sending" | "done">("idle");
   const [leadError, setLeadError] = useState("");
@@ -204,8 +203,7 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
   const trainees = index !== null && Number(a.staff) > 0 ? minTrainees(Number(a.staff), category.coverage) : null;
   const verdict = evaluate(a, found, trainees);
   const reasons = verdict.state === "bad" ? verdict.blocks : verdict.checks;
-  const affordable = OWN_FUNDS[a.own ?? ""] ? Math.floor(OWN_FUNDS[a.own!] / 300) * 1000 : category.budget;
-  const amount = budget ?? Math.min(category.budget, Math.max(AI_SKILLS_MIN_BUDGET, affordable));
+  const amount = budget ?? startBudget(a.own, category.budget * AI_SKILLS_START_SHARE, AI_SKILLS_MIN_BUDGET);
   const VerdictIcon = verdict.state === "good" ? Check : verdict.state === "bad" ? X : HelpCircle;
   const verdictText = { good: t.goodText, maybe: t.maybeText, bad: t.badText }[verdict.state];
 
@@ -218,29 +216,10 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
     if (!lead.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email.trim())) { setLeadError(t.lead.invalid); return; }
     setLeadError("");
     setLeadState("sending");
-    const kad = activities.find((x) => x.code === a.kad);
-    const answer = (q: Question) => (options[q] ?? yesNo).find(([v]) => v === a[q])?.[1];
-    const lines = [
-      "AI SKILLS",
-      `${t.steps[0]}: ${found ? normalizeAfm(afm) : "-"}`,
-      `${t.lead.phone}: ${lead.phone.trim() || "-"}`,
-      "",
-      `${t.steps[4]}: ${t[verdict.state]}`,
-      ...reasons.map((x) => `- ${t.reasons[x]}`),
-      "",
-      kad && `${t.kad.q} ${kad.code} ${kad.text}`,
-      ...questions.flat().map((q) => answer(q) && `${t.q[q].q} ${answer(q)}`),
-      a.staff && `${t.q.staff.q} ${a.staff}`,
-      a.train && `${t.q.train.q} ${a.train}`,
-      systems.length > 0 && `${t.q.systems.q} ${systems.map((i) => t.systems[Number(i)]).join(", ")}`,
-      problems.length > 0 && `${t.q.problems.q} ${problems.map((i) => t.problems[Number(i)]).join(", ")}`,
-      verdict.state !== "bad" && `${t.budget}: ${t.money(amount)}`,
-      verdict.state !== "bad" && `${t.charts.hours}: ${t.charts.hoursSplit(trained, hours)}`,
-    ];
     try {
-      const res = await submitContactForm({
-        name: lead.name.trim(), email: lead.email.trim(), company: found?.name ?? "", website: lead.website,
-        message: lines.filter((l) => typeof l === "string").join("\n"), elapsedMs: Date.now() - mountedAt.current,
+      const res = await submitAiSkillsRequest({
+        ...lead, afm: company ? afm : "", company: found, answers: a, systems, problems, budget: amount, people: trained, hours,
+        locale: t === AI_SKILLS.en.check ? "en" : "el", elapsedMs: Date.now() - mountedAt.current,
       });
       if (res.success) { setLeadState("done"); trackConversion("euProgramRequest"); return; }
       setLeadError(res.error ?? t.lead.failed);
@@ -252,7 +231,7 @@ export default function EligibilityWizard({ open, onClose, t, apps, problem }: P
 
   const mainActivity = activities.find((x) => x.main) ?? activities[0];
   const titles = [t.afm.title, t.staffTitle, t.termsTitle, t.needsTitle, t[verdict.state]];
-  const reset = () => { setA({}); setSystems([]); setProblems([]); setBudget(null); setCompany(null); setAfm(""); setMissing([]); setPeople(null); setHours(60); setLeadState("idle"); setStep(0); };
+  const reset = () => { setA({}); setSystems([]); setProblems([]); setBudget(null); setCompany(null); setAfm(""); setMissing([]); setPeople(null); setHours(AI_SKILLS_HOURS.start); setLeadState("idle"); setStep(0); };
 
   return (
     <dialog ref={dialog} aria-labelledby="wizard-title" data-lenis-prevent onClose={onClose}
