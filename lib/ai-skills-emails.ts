@@ -10,24 +10,24 @@ const PHONE = `<a href="tel:+302105711581" style="color:#ffffff;font-weight:700;
 const FONT = "font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 const t = AI_SKILLS.el;
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-const table = (inner: string, style = "") => `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:separate;${style}">${inner}</table>`;
-const row = (inner: string, style = "") => `<tr><td style="${style}">${inner}</td></tr>`;
-const button = (label: string, href: string) =>
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+export const table = (inner: string, style = "") => `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:separate;${style}">${inner}</table>`;
+export const row = (inner: string, style = "") => `<tr><td style="${style}">${inner}</td></tr>`;
+export const button = (label: string, href: string) =>
   `<table role="presentation" border="0" cellspacing="0" cellpadding="0"><tr><td bgcolor="#e60000" style="background-color:#e60000;border-radius:28px;"><a href="${href}" style="display:inline-block;padding:16px 18px;color:#ffffff;font-size:16px;font-weight:700;text-align:center;text-decoration:none;${FONT}">${label}</a></td></tr></table>`;
-const h2 = (s: string, color = "#ffffff") => `<h2 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:${color};">${s}</h2>`;
-const p = (s: string, color = "#d4d4d4") => `<p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:${color};">${s}</p>`;
-const logo = `<a href="${SITE}" style="text-decoration:none;color:#ffffff;font-size:22px;font-weight:700;"><img src="${IMG}/mail-logo.png" width="130" alt="DGSOFT" border="0" style="display:block;" /></a>`;
-const footer = (extra = "") => row(
+export const h2 = (s: string, color = "#ffffff") => `<h2 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;color:${color};">${s}</h2>`;
+export const p = (s: string, color = "#d4d4d4") => `<p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:${color};">${s}</p>`;
+export const logo = `<a href="${SITE}" style="text-decoration:none;color:#ffffff;font-size:22px;font-weight:700;"><img src="${IMG}/mail-logo.png" width="130" alt="DGSOFT" border="0" style="display:block;" /></a>`;
+export const footer = (extra = "") => row(
   `<p style="margin:0;font-size:13px;line-height:1.6;color:#a3a3a3;">DGSOFT, Λεωφ. Κηφισού 48, Περιστέρι 121 33<br /><a href="tel:+302105711581" style="color:#a3a3a3;">210 5711581</a> &nbsp; <a href="mailto:info@dgsoft.gr" style="color:#a3a3a3;">info@dgsoft.gr</a> &nbsp; <a href="${SITE}" style="color:#a3a3a3;">dgsoft.gr</a>${extra}</p>`,
   "padding:28px 28px 32px;border-top:1px solid #333333;");
-const page = (lang: string, preheader: string, inner: string, background = "#000000") => `<!DOCTYPE html>
+export const page = (lang: string, preheader: string, inner: string, background = "#000000") => `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${background === "#000000" ? "dark" : "light"}"></head>
 <body style="margin:0;padding:0;background-color:${background};-webkit-text-size-adjust:100%;">
 <div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:${background};">${preheader}</div>
 ${table(`<tr><td align="center" style="padding:20px 12px;">${inner}</td></tr>`, `background-color:${background};${FONT}`)}
 </body></html>`;
-const dark = (rows: string) => table(rows, `max-width:600px;margin:0 auto;background-color:#0a0a0a;border:1px solid #333333;border-radius:16px;overflow:hidden;${FONT}`);
+export const dark = (rows: string) => table(rows, `max-width:600px;margin:0 auto;background-color:#0a0a0a;border:1px solid #333333;border-radius:16px;overflow:hidden;${FONT}`);
 
 /** 70 / 30 split as a bar that survives every mail client. */
 const grantBar = `${table(`<tr><td width="70%" bgcolor="#e60000" style="height:14px;line-height:14px;font-size:0;background-color:#e60000;">&nbsp;</td><td width="30%" bgcolor="#ffffff" style="height:14px;line-height:14px;font-size:0;background-color:#ffffff;">&nbsp;</td></tr>`)}`;

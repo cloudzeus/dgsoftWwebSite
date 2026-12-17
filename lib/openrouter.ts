@@ -33,7 +33,9 @@ export type AiTask =
     /** OCR / image understanding. Vision-capable models only. */
     | "vision"
     /** Long grant/PDF documents. Needs a large context window. */
-    | "documentAnalysis";
+    | "documentAnalysis"
+    /** Customers' own papers, as PDF or photo. Only models that read PDFs and have providers that keep nothing. */
+    | "customerDocument";
 
 /** How much we are willing to pay. Trades cost against capability. */
 export type QualityTier = "low" | "balanced" | "high";
@@ -46,6 +48,12 @@ type Profile = {
     models: string[];
     maxPrice: PriceCeiling;
     temperature: number;
+};
+
+const CUSTOMER_DOCUMENT: Profile = {
+    models: ["google/gemini-3.5-flash-lite", "google/gemini-3.8-flash", "anthropic/claude-haiku-5.5"],
+    maxPrice: { prompt: 1, completion: 5 },
+    temperature: 0,
 };
 
 /**
@@ -85,6 +93,7 @@ const PROFILES: Record<QualityTier, Record<AiTask, Profile>> = {
             maxPrice: { prompt: 1, completion: 4 },
             temperature: 0,
         },
+        customerDocument: CUSTOMER_DOCUMENT,
     },
     balanced: {
         translate: {
@@ -112,6 +121,7 @@ const PROFILES: Record<QualityTier, Record<AiTask, Profile>> = {
             maxPrice: { prompt: 2, completion: 12 },
             temperature: 0,
         },
+        customerDocument: CUSTOMER_DOCUMENT,
     },
     high: {
         translate: {
@@ -139,6 +149,7 @@ const PROFILES: Record<QualityTier, Record<AiTask, Profile>> = {
             maxPrice: { prompt: 4, completion: 16 },
             temperature: 0,
         },
+        customerDocument: CUSTOMER_DOCUMENT,
     },
 };
 
@@ -239,11 +250,14 @@ export async function chatCompletion(options: ChatOptions): Promise<string> {
         model: models[0],
         messages,
         temperature: options.temperature ?? profile.temperature,
-        reasoning: { enabled: false },
+        // The models that read PDFs refuse to run without it.
+        reasoning: task === "customerDocument" ? { effort: "low" } : { enabled: false },
         provider: {
             // Cheapest provider first, and never above the ceiling.
             sort: "price",
             max_price: profile.maxPrice,
+            // Personal data: no provider that stores or trains on what it gets.
+            ...(task === "customerDocument" && { zdr: true, data_collection: "deny" }),
         },
     };
     // Fallback chain: OpenRouter retries down the list on error / rate limit.

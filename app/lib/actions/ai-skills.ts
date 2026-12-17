@@ -8,6 +8,8 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { guardSubmission } from "@/lib/form-guard";
 import { sendMailgun } from "@/lib/mailgun";
+import { removePrivate } from "@/lib/private-files";
+import { isSuperAdmin } from "@/lib/super-admin";
 import { fetchGemiRecord } from "@/lib/afm/gemi";
 import { registryFacts } from "@/lib/ai-skills-registry";
 import { AI_SKILLS_MAIL_TAG } from "@/lib/ai-skills-mail-status";
@@ -91,6 +93,9 @@ export async function refreshAiSkillsRegistry(id: string) {
 
 export async function deleteAiSkillsRequest(id: string) {
   await requireAdmin();
+  const files = await prisma.aiSkillsFile.findMany({ where: { dossier: { requestId: id } }, select: { path: true } });
+  if (files.length && !isSuperAdmin((await auth())?.user)) throw new Error("Unauthorized");
+  for (const file of files) await removePrivate(file.path);
   await prisma.aiSkillsRequest.delete({ where: { id } });
   revalidatePath(ADMIN_PATH);
 }

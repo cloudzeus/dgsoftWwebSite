@@ -335,8 +335,48 @@ model AiSkillsRequest {
   mailOpenedAt    DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  dossier   AiSkillsDossier?
 
   @@index([status, createdAt])
+}
+
+/// Supporting documents for one request. Links are signed, not stored: lib/ai-skills-dossier.ts
+model AiSkillsDossier {
+  id                String          @id @default(cuid())
+  requestId         String          @unique
+  request           AiSkillsRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  docs              Json // { key: DocKey, by: "customer" | "accountant" }[]
+  sentAt            DateTime?
+  remindedAt        DateTime?
+  lastUploadAt      DateTime?
+  noticeAt          DateTime? // last "we received them" email
+  uploads           Int             @default(0) // ever made, to stop abuse
+  accountantName    String?         @db.VarChar(120)
+  accountantEmail   String?         @db.VarChar(255)
+  accountantPhone   String?         @db.VarChar(40)
+  accountantSentAt  DateTime?
+  accountantMails   Int             @default(0)
+  accountantVersion Int             @default(1) // a new accountant cancels the old link
+  files             AiSkillsFile[]
+  createdAt         DateTime        @default(now())
+}
+
+model AiSkillsFile {
+  id        String          @id @default(cuid())
+  dossierId String
+  dossier   AiSkillsDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  docKey    String          @db.VarChar(30)
+  name      String          @db.VarChar(200)
+  mime      String          @db.VarChar(40)
+  size      Int
+  path      String          @db.VarChar(255) // in Bunny storage, encrypted
+  secret    String          @db.VarChar(64) // the key of this one file
+  by        String          @db.VarChar(12) // customer, accountant
+  state     String          @db.VarChar(12) // see FileState
+  note      String?         @db.VarChar(300)
+  createdAt DateTime        @default(now())
+
+  @@index([dossierId])
 }
 
 model Presence {

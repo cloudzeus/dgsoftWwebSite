@@ -11,6 +11,9 @@ import { AI_SKILLS, AI_SKILLS_TRAINING_RATE } from "@/lib/ai-skills-content";
 import { syncAiSkillsMail } from "@/lib/ai-skills-mail-status";
 import { AI_SKILLS_STATUSES, type AiSkillsDetails, type AiSkillsStatus } from "@/lib/ai-skills-request";
 import { registryRows, type RegistryFacts } from "@/lib/ai-skills-registry";
+import { isSuperAdmin } from "@/lib/super-admin";
+import { Remind } from "./[id]/DossierControls";
+import { DocumentsStatus, summary, type DossierSummary } from "./DocumentsStatus";
 import { DeleteRequest, RefreshRegistry, RequestNotes, RequestStatus } from "./RequestControls";
 
 export const metadata: Metadata = { title: "Αιτήματα AI SKILLS | Admin" };
@@ -33,6 +36,7 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
   const session = await auth();
   if (session?.user?.role !== "ADMIN") redirect("/admin/login");
 
+  const superAdmin = isSuperAdmin(session.user);
   const params = await searchParams;
   const status = statuses.find(([key]) => key === params.status)?.[0];
   const q = (params.q ?? "").trim().slice(0, 100);
@@ -43,7 +47,7 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
   const [groups, open, rows, total] = await Promise.all([
     prisma.aiSkillsRequest.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.aiSkillsRequest.aggregate({ where: { status: { not: "closed" } }, _sum: { budget: true } }),
-    prisma.aiSkillsRequest.findMany({ where: { ...search, status }, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE, take: PAGE }),
+    prisma.aiSkillsRequest.findMany({ where: { ...search, status }, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE, take: PAGE, include: { dossier: { select: { docs: true, sentAt: true, remindedAt: true, lastUploadAt: true, files: { select: { docKey: true, state: true, createdAt: true } } } } } }),
     prisma.aiSkillsRequest.count({ where: { ...search, status } }),
   ]);
   const count = (key: string) => groups.find((g) => g.status === key)?._count._all ?? 0;
@@ -105,35 +109,49 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
           <p className="mt-1 text-sm text-neutral-600">{all ? "Αλλάξτε την αναζήτηση ή το στάδιο." : "Μόλις κάποιος στείλει τη φόρμα του προγράμματος, θα εμφανιστεί εδώ."}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {rows.map((r) => {
-            const verdict = VERDICTS[r.verdict as keyof typeof VERDICTS] ?? VERDICTS.maybe;
-            const details = r.details as unknown as AiSkillsDetails;
-            return (
-              <li key={r.id} className="rounded-lg border bg-card">
-                <div className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
-                  <div className="min-w-0 flex-1 basis-72">
-                    <p className="break-words text-lg font-semibold leading-snug">{r.company ?? r.name}</p>
-                    <p className="mt-0.5 text-sm text-neutral-600">{r.company ? `${r.name}, ` : ""}{when(r.createdAt)}</p>
-                    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                      <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-semibold ${verdict.color}`}><verdict.icon className="h-4 w-4" aria-hidden="true" />{verdict.label}</span>
-                      {r.budget && <span>Έργο {money(r.budget)}, επιχορήγηση έως <strong>{money(Math.round(r.budget * 0.7))}</strong></span>}
-                    </p>
-                    {r.mailDeliveredAt && (
-                      <p className="mt-2 flex items-center gap-1.5 text-sm text-neutral-600">
-                        {r.mailOpenedAt ? <MailOpen className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" /> : <MailCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                        {r.mailOpenedAt ? `Άνοιξε το email μας ${when(r.mailOpenedAt)}` : `Το email μας έφτασε ${when(r.mailDeliveredAt)}, δεν το άνοιξε ακόμη`}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {r.phone && <Button asChild variant="outline" className="h-11"><a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}><Phone aria-hidden="true" />{r.phone}</a></Button>}
-                    <Button asChild variant="outline" className="h-11"><a href={`mailto:${r.email}?subject=AI%20SKILLS`}><Mail aria-hidden="true" />Email</a></Button>
-                    <RequestStatus id={r.id} status={r.status} />
-                  </div>
+        <div className="rounded-lg border bg-card">
+          <table className="w-full text-left text-sm max-lg:block">
+            <thead className="border-b text-neutral-600 max-lg:hidden">
+              <tr>{["Επιχείρηση", "Συμμετοχή", "Στάδιο", ...(superAdmin ? ["Δικαιολογητικά", "Τι κάνετε τώρα"] : ["Επικοινωνία"])].map((x) => <th key={x} scope="col" className="px-4 py-3 font-semibold first:pl-5 last:pr-5">{x}</th>)}</tr>
+            </thead>
+            {rows.map((r) => {
+              const verdict = VERDICTS[r.verdict as keyof typeof VERDICTS] ?? VERDICTS.maybe;
+              const details = r.details as unknown as AiSkillsDetails;
+              const cell = "px-4 py-4 align-middle max-lg:block max-lg:px-4 max-lg:py-1.5 lg:first:pl-5 lg:last:pr-5";
+              const contact = (
+                <div className="flex flex-wrap gap-2">
+                  {r.phone && <Button asChild variant="outline" className="h-11"><a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}><Phone aria-hidden="true" />{r.phone}</a></Button>}
+                  <Button asChild variant="outline" className="h-11"><a href={`mailto:${r.email}?subject=AI%20SKILLS`}><Mail aria-hidden="true" />Email</a></Button>
                 </div>
+              );
+              return (
+                <tbody key={r.id} className="border-b last:border-b-0 max-lg:block max-lg:pt-3">
+                  <tr className="max-lg:block">
+                    <td className={`${cell} lg:max-w-80`}>
+                      <p className="break-words text-base font-semibold leading-snug">{r.company ?? r.name}</p>
+                      <p className="mt-0.5 text-neutral-600">{r.company ? `${r.name}, ` : ""}{when(r.createdAt)}</p>
+                      {r.mailDeliveredAt && (
+                        <p className="mt-1 flex items-start gap-1.5 text-neutral-600">
+                          {r.mailOpenedAt ? <MailOpen className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" /> : <MailCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+                          {r.mailOpenedAt ? `Άνοιξε το email μας ${when(r.mailOpenedAt)}` : `Το email μας έφτασε ${when(r.mailDeliveredAt)}, δεν το άνοιξε ακόμη`}
+                        </p>
+                      )}
+                    </td>
+                    <td className={cell}>
+                      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1 font-semibold ${verdict.color}`}><verdict.icon className="h-4 w-4" aria-hidden="true" />{verdict.label}</span>
+                      {r.budget && <p className="mt-1.5">έως <strong className="whitespace-nowrap">{money(Math.round(r.budget * 0.7))}</strong></p>}
+                    </td>
+                    <td className={cell}><RequestStatus id={r.id} status={r.status} /></td>
+                    {superAdmin ? (
+                      <>
+                        <td className={cell}><DocumentsStatus dossier={r.dossier} /></td>
+                        <td className={cell}><NextStep id={r.id} dossier={r.dossier} /></td>
+                      </>
+                    ) : <td className={cell}>{contact}</td>}
+                  </tr>
+                  <tr className="max-lg:block"><td colSpan={superAdmin ? 5 : 4} className="p-0 max-lg:block">
                 {r.mailError && <p className="mx-4 mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 sm:mx-5"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><span className="whitespace-pre-line break-words">{`Κάποιο email δεν στάλθηκε. Επικοινωνήστε εσείς με την επιχείρηση.\n${r.mailError}`}</span></p>}
-                <details className="group border-t">
+                <details className="group">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5 [&::-webkit-details-marker]:hidden">
                     <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />Απαντήσεις και σημειώσεις{r.notes && <span className="font-normal text-neutral-600">(υπάρχει σημείωση)</span>}
                   </summary>
@@ -144,20 +162,23 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
                       {r.afm && <Registry id={r.id} facts={r.registry as RegistryFacts | null} />}
                     </div>
                     <div className="space-y-6">
+                      {superAdmin && contact}
                       <RequestNotes id={r.id} notes={r.notes ?? ""} />
                       {details.points.length > 0 && <div><h2 className="font-semibold">{r.verdict === "bad" ? "Τι την αποκλείει" : "Τι να ελέγξετε"}</h2><ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{details.points.map((x) => <li key={x}>{x}</li>)}</ul></div>}
                       <div>
                         <h2 className="font-semibold">Στοιχεία</h2>
                         <Pairs rows={[["Email", r.email], ["ΑΦΜ", r.afm ?? "Δεν δόθηκε"], ...details.facts, ...(r.people && r.hours ? [["Εκπαίδευση", `${AI_SKILLS.el.check.charts.hoursSplit(r.people, r.hours)}, περίπου ${money(r.people * r.hours * AI_SKILLS_TRAINING_RATE)}`] as [string, string]] : [])]} />
                       </div>
-                      <DeleteRequest id={r.id} name={r.company ?? r.name} />
+                      {(superAdmin || !r.dossier?.files.length) && <DeleteRequest id={r.id} name={r.company ?? r.name} />}
                     </div>
                   </div>
                 </details>
-              </li>
-            );
-          })}
-        </ul>
+                  </td></tr>
+                </tbody>
+              );
+            })}
+          </table>
+        </div>
       )}
 
       {pages > 1 && (
@@ -169,6 +190,13 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
       )}
     </div>
   );
+}
+
+/** The one thing to do now about the documents. */
+function NextStep({ id, dossier }: { id: string; dossier: DossierSummary | null }) {
+  const { now } = summary(dossier);
+  if (now?.overdue) return <div className="flex flex-wrap items-center gap-2"><Remind id={id} strong /><Button asChild variant="outline" className="h-11"><Link href={`${PATH}/${id}`}>Φάκελος</Link></Button></div>;
+  return <Button asChild variant={!now || now.review ? "default" : "outline"} className="h-11"><Link href={`${PATH}/${id}`}>{!now ? "Ζητήστε δικαιολογητικά" : now.review ? "Ελέγξτε τα έγγραφα" : "Δείτε τον φάκελο"}</Link></Button>;
 }
 
 /** GEMI data the customer does not see. */

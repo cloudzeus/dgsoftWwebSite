@@ -28,7 +28,7 @@ const AI_CRAWLERS = [
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
 
-  const disallow = ["/admin", "/admin/", "/api/", "/newsletter/unsubscribe"];
+  const disallow = ["/admin", "/admin/", "/api/", "/newsletter/unsubscribe", "/dikaiologitika"];
 
   const aiRules = AI_CRAWLERS.map((userAgent) => ({
     userAgent,
