@@ -1,5 +1,6 @@
 "use client"
 
+import { handleSignOut } from "@/app/lib/actions"
 import {
   BellIcon,
   CreditCardIcon,
@@ -98,7 +99,7 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => handleSignOut()}>
               <LogOutIcon />
               Log out
             </DropdownMenuItem>
