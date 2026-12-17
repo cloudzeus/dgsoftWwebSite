@@ -164,7 +164,7 @@ export function ViewObjectTables({ disabled }: Props) {
             </p>
           </DialogHeader>
 
-          <div className="min-h-[200px] flex-1 shrink overflow-y-auto rounded-md border bg-muted/30 p-3">
+          <div className="min-h-[12.5rem] flex-1 shrink overflow-y-auto rounded-md border bg-muted/30 p-3">
             {loadingTables && (
               <div className="flex items-center justify-center py-12 text-muted-foreground">
                 <Loader2Icon className="h-8 w-8 animate-spin" />
@@ -227,7 +227,7 @@ export function ViewObjectTables({ disabled }: Props) {
                                     <span className="truncate text-muted-foreground">{field.caption}</span>
                                   )}
                                   {field.type && (
-                                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[length:var(--text-2xs)] text-muted-foreground">
                                       {field.type}
                                     </span>
                                   )}

@@ -425,7 +425,7 @@ export function NewsletterMediaClient({
                           <img
                             src={item.url}
                             alt={item.name ?? "Preview"}
-                            className="h-[800px] w-[800px] max-h-[80vh] max-w-[90vw] object-contain"
+                            className="h-[50rem] w-[50rem] max-h-[80vh] max-w-[90vw] object-contain"
                           />
                         </TooltipContent>
                       </Tooltip>
@@ -495,32 +495,32 @@ export function NewsletterMediaClient({
       {/* Create folder dialog */}
       <Dialog open={createFolderOpen} onOpenChange={setCreateFolderOpen}>
         <DialogContent className="sm:max-w-sm p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-          <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+          <DialogHeader className="px-5 py-4 border-b border-border bg-white">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <FolderPlusIcon className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <FolderPlusIcon className="w-4 h-4 text-primary" />
               </div>
-              <DialogTitle className="text-sm font-bold text-[#201F1E]">Νέος φάκελος</DialogTitle>
+              <DialogTitle className="text-sm font-bold text-foreground">Νέος φάκελος</DialogTitle>
               <DialogDescription className="sr-only">Δημιουργήστε έναν νέο φάκελο πολυμέσων.</DialogDescription>
             </div>
           </DialogHeader>
-          <div className="bg-[#F3F2F1] px-5 py-4">
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Όνομα Φακέλου</p>
+          <div className="bg-muted px-5 py-4">
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Όνομα Φακέλου</p>
               <Input
                 placeholder="Όνομα φακέλου"
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
-                className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm"
+                className="h-9 rounded border-input focus-visible:ring-primary text-sm"
               />
             </div>
           </div>
-          <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setCreateFolderOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">
+          <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setCreateFolderOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">
               Ακύρωση
             </Button>
-            <Button onClick={handleCreateFolder} disabled={creatingFolder || !newFolderName.trim()} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+            <Button onClick={handleCreateFolder} disabled={creatingFolder || !newFolderName.trim()} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
               {creatingFolder ? <Loader2Icon className="h-3.5 w-3.5 animate-spin" /> : "Δημιουργία"}
             </Button>
           </div>
@@ -530,32 +530,32 @@ export function NewsletterMediaClient({
       {/* Rename folder dialog */}
       <Dialog open={!!editingFolderId} onOpenChange={(open) => !open && setEditingFolderId(null)}>
         <DialogContent className="sm:max-w-sm p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-          <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+          <DialogHeader className="px-5 py-4 border-b border-border bg-white">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <PencilIcon className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <PencilIcon className="w-4 h-4 text-primary" />
               </div>
-              <DialogTitle className="text-sm font-bold text-[#201F1E]">Μετονομασία φακέλου</DialogTitle>
+              <DialogTitle className="text-sm font-bold text-foreground">Μετονομασία φακέλου</DialogTitle>
               <DialogDescription className="sr-only">Αλλάξτε το όνομα του επιλεγμένου φακέλου.</DialogDescription>
             </div>
           </DialogHeader>
-          <div className="bg-[#F3F2F1] px-5 py-4">
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Νέο Όνομα</p>
+          <div className="bg-muted px-5 py-4">
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Νέο Όνομα</p>
               <Input
                 placeholder="Όνομα φακέλου"
                 value={editingFolderName}
                 onChange={(e) => setEditingFolderName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleRenameFolder()}
-                className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm"
+                className="h-9 rounded border-input focus-visible:ring-primary text-sm"
               />
             </div>
           </div>
-          <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setEditingFolderId(null)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">
+          <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setEditingFolderId(null)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">
               Ακύρωση
             </Button>
-            <Button onClick={handleRenameFolder} disabled={!editingFolderName.trim()} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+            <Button onClick={handleRenameFolder} disabled={!editingFolderName.trim()} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
               Αποθήκευση
             </Button>
           </div>

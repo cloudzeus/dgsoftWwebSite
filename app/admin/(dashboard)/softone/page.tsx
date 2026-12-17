@@ -30,9 +30,9 @@ export default async function SoftOnePage({ searchParams }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">SoftOne</h1>
+        <h1 className="text-2xl font-bold tracking-tight">SoftOne</h1>
         <p className="text-muted-foreground">
-          Connection and authentication status for SoftOne Web Services.
+          Αν το site μιλάει με το SoftOne
         </p>
       </div>
 
@@ -40,11 +40,10 @@ export default async function SoftOnePage({ searchParams }: Props) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <PlugIcon className="h-5 w-5" />
-            Connection & authentication
+            Σύνδεση
           </CardTitle>
           <CardDescription>
-            Check if SoftOne WebModule is reachable and the session is authenticated. The token is
-            kept for as long as the browser is open.
+            Η σύνδεση κρατάει όσο είναι ανοιχτός ο browser.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -57,17 +56,17 @@ export default async function SoftOnePage({ searchParams }: Props) {
           <div className="flex flex-wrap gap-2">
             <form action={revalidateSoftOneAction}>
               <Button type="submit" variant="default">
-                Check connection
+                Έλεγχος
               </Button>
             </form>
             <form action={loginSoftOneAction}>
               <Button type="submit" variant="secondary">
-                Login to SoftOne
+                Σύνδεση στο SoftOne
               </Button>
             </form>
             <form action={logoutSoftOneAction}>
               <Button type="submit" variant="outline">
-                Clear session
+                Αποσύνδεση
               </Button>
             </form>
             <form action={showObjectsAction}>
@@ -75,16 +74,16 @@ export default async function SoftOnePage({ searchParams }: Props) {
                 type="submit"
                 variant="secondary"
                 disabled={!status.authentication.valid}
-                title={!status.authentication.valid ? "Log in first" : "Load all SoftOne objects"}
+                title={!status.authentication.valid ? "Συνδεθείτε πρώτα" : "Όλα τα αντικείμενα του SoftOne"}
               >
                 <BoxIcon className="h-4 w-4" />
-                Get all objects
+                Αντικείμενα
               </Button>
             </form>
           </div>
 
           <div className="grid gap-4 rounded-lg border p-4">
-            <p className="text-xs text-muted-foreground font-medium">Flow: 1) Login to SoftOne → 2) Get all objects → 3) Click an object’s table icon to load tables → 4) Expand a table to load its fields.</p>
+            <p className="text-xs text-muted-foreground font-medium">Συνδεθείτε, ανοίξτε τα αντικείμενα και μετά τους πίνακες και τα πεδία τους.</p>
             <div className="flex items-start gap-3">
               {status.connection.ok ? (
                 <CheckCircleIcon className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
@@ -92,11 +91,11 @@ export default async function SoftOnePage({ searchParams }: Props) {
                 <XCircleIcon className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
               )}
               <div>
-                <p className="font-medium">Connection (ping)</p>
+                <p className="font-medium">Επικοινωνία</p>
                 <p className="text-sm text-muted-foreground">
                   {status.connection.ok
-                    ? "SoftOne WebModule is reachable."
-                    : "Cannot reach SoftOne WebModule."}
+                    ? "Το SoftOne απαντά."
+                    : "Το SoftOne δεν απαντά."}
                 </p>
                 {status.connection.message && (
                   <p className="text-xs text-muted-foreground mt-1 font-mono">
@@ -112,13 +111,13 @@ export default async function SoftOnePage({ searchParams }: Props) {
                 <XCircleIcon className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
               )}
               <div>
-                <p className="font-medium">Authentication</p>
+                <p className="font-medium">Είσοδος</p>
                 <p className="text-sm text-muted-foreground">
                   {status.authentication.valid
-                    ? "Session is valid. You can call SoftOne services."
+                    ? "Η σύνδεση ισχύει."
                     : status.authentication.hasToken
-                      ? "Session expired or invalid."
-                      : "No session. Use “Login to SoftOne” to authenticate."}
+                      ? "Η σύνδεση έληξε. Συνδεθείτε ξανά."
+                      : "Δεν έχετε συνδεθεί ακόμη."}
                 </p>
                 {status.authentication.message && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -133,7 +132,7 @@ export default async function SoftOnePage({ searchParams }: Props) {
 
       {showObjectsParam && (
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold">Business objects</h2>
+          <h2 className="text-lg font-semibold">Αντικείμενα</h2>
           {!clientId ? (
             <p className="text-sm text-muted-foreground">
               Log in to SoftOne first, then click “Get all objects”.

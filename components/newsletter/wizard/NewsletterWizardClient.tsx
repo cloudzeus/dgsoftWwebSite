@@ -109,19 +109,19 @@ function StepIndicator({ current, onJump }: { current: number; onJump?: (n: numb
               className={`flex flex-col items-center gap-1 ${clickable ? "cursor-pointer" : "cursor-default"}`}
             >
               <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold border-2 transition-colors ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-[length:var(--text-2xs)] font-bold border-2 transition-colors ${
                   done
-                    ? "bg-[#0078D4] border-[#0078D4] text-white hover:bg-[#106EBE]"
+                    ? "bg-primary border-primary text-white hover:bg-primary/90"
                     : active
-                    ? "bg-white border-[#0078D4] text-[#0078D4]"
-                    : "bg-white border-[#C8C6C4] text-[#A19F9D]"
+                    ? "bg-white border-primary text-primary"
+                    : "bg-white border-input text-muted-foreground"
                 }`}
               >
                 {done ? <CheckIcon className="w-3.5 h-3.5" /> : step}
               </div>
               <span
-                className={`text-[10px] font-semibold whitespace-nowrap max-md:sr-only ${
-                  active ? "text-[#0078D4]" : done ? "text-[#0078D4]" : "text-[#A19F9D]"
+                className={`text-[length:var(--text-2xs)] font-semibold whitespace-nowrap max-lg:sr-only ${
+                  active ? "text-primary" : done ? "text-primary" : "text-muted-foreground"
                 }`}
               >
                 {label}
@@ -129,7 +129,7 @@ function StepIndicator({ current, onJump }: { current: number; onJump?: (n: numb
             </button>
             {i < STEP_LABELS.length - 1 && (
               <div
-                className={`h-[2px] flex-1 mx-1 md:mb-4 ${step < current ? "bg-[#0078D4]" : "bg-[#EDEBE9]"}`}
+                className={`h-[2px] flex-1 mx-1 lg:mb-4 ${step < current ? "bg-primary" : "bg-border"}`}
                 style={{ minWidth: 16 }}
               />
             )}
@@ -161,12 +161,12 @@ function PersistentToolbar({
     <div className="flex items-center gap-2">
       {/* Live recipient chip */}
       <div
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[11px] font-bold border ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[length:var(--text-2xs)] font-bold border ${
           recipientLoading
-            ? "bg-[#F3F2F1] border-[#EDEBE9] text-[#605E5C]"
+            ? "bg-muted border-border text-muted-foreground"
             : recipientCount === null
-            ? "bg-[#F3F2F1] border-[#EDEBE9] text-[#A19F9D]"
-            : "bg-[#EFF6FC] border-[#C7E0F4] text-[#0078D4]"
+            ? "bg-muted border-border text-muted-foreground"
+            : "bg-primary/10 border-primary/30 text-primary"
         }`}
         title="Εκτιμώμενοι παραλήπτες"
       >
@@ -186,7 +186,7 @@ function PersistentToolbar({
         type="button"
         onClick={onPreview}
         disabled={!canPreview}
-        className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-[#C8C6C4] bg-white hover:bg-[#F3F2F1] disabled:opacity-50 disabled:cursor-not-allowed text-[11px] font-semibold text-[#605E5C]"
+        className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-input bg-white hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed text-[length:var(--text-2xs)] font-semibold text-muted-foreground"
         title="Προεπισκόπηση"
       >
         <EyeIcon className="w-3 h-3" />
@@ -197,7 +197,7 @@ function PersistentToolbar({
         type="button"
         onClick={onTestSend}
         disabled={!canPreview || testSending}
-        className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-[#C8C6C4] bg-white hover:bg-[#F3F2F1] disabled:opacity-50 disabled:cursor-not-allowed text-[11px] font-semibold text-[#605E5C]"
+        className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-input bg-white hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed text-[length:var(--text-2xs)] font-semibold text-muted-foreground"
         title="Αποστολή δοκιμαστικού"
       >
         {testSending ? <Loader2Icon className="w-3 h-3 animate-spin" /> : <MailIcon className="w-3 h-3" />}
@@ -288,7 +288,7 @@ function CompanyForm({
     opts: { type?: string; media?: boolean; required?: boolean } = {}
   ) => (
     <div className="space-y-1">
-      <Label className="text-[10px] font-semibold text-[#605E5C] uppercase tracking-wide">
+      <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
         {label}{opts.required && <span className="text-red-500"> *</span>}
       </Label>
       <div className="flex gap-1.5">
@@ -297,14 +297,14 @@ function CompanyForm({
           value={form[key]}
           onChange={(e) => update(key, e.target.value)}
           placeholder={placeholder}
-          className="h-8 text-[12px] border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+          className="h-8 text-xs border-input focus-visible:ring-primary"
         />
         {opts.media && (
           <button
             type="button"
             onClick={() => setMediaTarget("logoUrl")}
             title="Επιλογή από γκαλερί"
-            className="h-8 w-8 shrink-0 flex items-center justify-center border border-[#C8C6C4] rounded bg-white hover:bg-[#EDEBE9] text-[#605E5C] transition-colors"
+            className="h-8 w-8 shrink-0 flex items-center justify-center border border-input rounded bg-white hover:bg-border text-muted-foreground transition-colors"
           >
             <ImagesIcon className="w-3.5 h-3.5" />
           </button>
@@ -324,7 +324,7 @@ function CompanyForm({
         <div className="space-y-4">
           {/* Identity */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-2">Ταυτότητα</p>
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-2">Ταυτότητα</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {field("presenceName", "Όνομα εταιρείας", "π.χ. DGsoft", { required: true })}
               {field("tagline", "Υπότιτλος", "π.χ. Λύσεις λογισμικού για επιχειρήσεις")}
@@ -334,7 +334,7 @@ function CompanyForm({
 
           {/* From */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-2">Αποστολή email</p>
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-2">Αποστολή email</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {field("senderName", "Sender name (εμφανίζεται ως «Από»)", "π.χ. DGsoft Team")}
               {field("senderEmail", "Email From", "noreply@dgsoft.gr", { type: "email", required: true })}
@@ -343,7 +343,7 @@ function CompanyForm({
 
           {/* Contact */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-2">Στοιχεία επικοινωνίας</p>
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-2">Στοιχεία επικοινωνίας</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {field("contactEmail", "Email επικοινωνίας", "info@dgsoft.gr", { type: "email" })}
               {field("phone", "Τηλέφωνο", "+30 …")}
@@ -355,7 +355,7 @@ function CompanyForm({
 
           {/* Social */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-2">Social media</p>
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-2">Social media</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {field("facebookUrl",  "Facebook URL",  "https://facebook.com/…")}
               {field("instagramUrl", "Instagram URL", "https://instagram.com/…")}
@@ -366,7 +366,7 @@ function CompanyForm({
 
           {/* Legal */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-2">Νομικά (footer links)</p>
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-2">Νομικά (footer links)</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {field("privacyPolicyUrl", "URL Πολιτικής Απορρήτου", "https://…")}
               {field("termsUrl",         "URL Όρων Χρήσης",         "https://…")}
@@ -374,18 +374,18 @@ function CompanyForm({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#EDEBE9]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border">
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="h-9 px-4 text-[12px] border-[#C8C6C4] text-[#605E5C]"
+              className="h-9 px-4 text-xs border-input text-muted-foreground"
             >
               Άκυρο
             </Button>
             <Button
               onClick={handleSave}
               disabled={saving}
-              className="h-9 px-5 text-[12px] bg-[#0078D4] hover:bg-[#106EBE] text-white"
+              className="h-9 px-5 text-xs bg-primary hover:bg-primary/90 text-white"
             >
               {saving ? <Loader2Icon className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <CheckIcon className="w-3.5 h-3.5 mr-1.5" />}
               Δημιουργία
@@ -441,20 +441,20 @@ function StepDetails({
   return (
     <div className="space-y-4 max-w-2xl">
       <div className="space-y-1.5">
-        <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+        <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
           Όνομα εκστρατείας <span className="text-red-500">*</span>
         </Label>
         <Input
           value={state.name}
           onChange={(e) => onChange({ name: e.target.value })}
           placeholder="π.χ. Newsletter Νοεμβρίου 2026"
-          className="h-9 text-sm border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+          className="h-9 text-sm border-input focus-visible:ring-primary"
         />
-        <p className="text-[10px] text-[#A19F9D]">Εσωτερικό όνομα — δεν εμφανίζεται στους παραλήπτες.</p>
+        <p className="text-[length:var(--text-2xs)] text-muted-foreground">Εσωτερικό όνομα — δεν εμφανίζεται στους παραλήπτες.</p>
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+        <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
           Θέμα email <span className="text-red-500">*</span>
         </Label>
         <Input
@@ -462,16 +462,16 @@ function StepDetails({
           onChange={(e) => onChange({ subject: e.target.value })}
           placeholder="π.χ. Νέα προγράμματα χρηματοδότησης ΕΣΠΑ"
           maxLength={200}
-          className="h-9 text-sm border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+          className="h-9 text-sm border-input focus-visible:ring-primary"
         />
-        <div className="flex justify-between text-[10px] text-[#A19F9D]">
+        <div className="flex justify-between text-[length:var(--text-2xs)] text-muted-foreground">
           <span>Καλό μήκος: 30–60 χαρακτήρες για mobile.</span>
           <span className={state.subject.length > 60 ? "text-amber-600" : ""}>{state.subject.length}/200</span>
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+        <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
           Προεπισκόπηση κειμένου (preheader)
         </Label>
         <Input
@@ -479,14 +479,14 @@ function StepDetails({
           onChange={(e) => onChange({ preheader: e.target.value })}
           placeholder="Σύντομη περιγραφή που εμφανίζεται δίπλα στο θέμα"
           maxLength={150}
-          className="h-9 text-sm border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+          className="h-9 text-sm border-input focus-visible:ring-primary"
         />
-        <p className="text-[10px] text-[#A19F9D]">Προαιρετικό. Αυξάνει σημαντικά το open rate.</p>
+        <p className="text-[length:var(--text-2xs)] text-muted-foreground">Προαιρετικό. Αυξάνει σημαντικά το open rate.</p>
       </div>
 
       {/* Sender profile */}
       <div className="space-y-1.5">
-        <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+        <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
           Στοιχεία αποστολέα <span className="text-red-500">*</span>
         </Label>
 
@@ -494,35 +494,35 @@ function StepDetails({
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="w-full bg-white border-2 border-dashed border-[#C8C6C4] hover:border-[#0078D4] hover:bg-[#F3F2F1] rounded-lg p-4 flex items-center gap-3 text-left transition-colors"
+            className="w-full bg-white border-2 border-dashed border-input hover:border-primary hover:bg-muted rounded-lg p-4 flex items-center gap-3 text-left transition-colors"
           >
-            <div className="w-9 h-9 rounded bg-[#F3F2F1] border border-[#EDEBE9] flex items-center justify-center shrink-0">
-              <BuildingIcon className="w-4 h-4 text-[#A19F9D]" />
+            <div className="w-9 h-9 rounded bg-muted border border-border flex items-center justify-center shrink-0">
+              <BuildingIcon className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#201F1E]">Επιλέξτε εταιρεία αποστολής</p>
-              <p className="text-[11px] text-[#A19F9D]">{senderProfiles.length} διαθέσιμα προφίλ</p>
+              <p className="text-sm font-semibold text-foreground">Επιλέξτε εταιρεία αποστολής</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground">{senderProfiles.length} διαθέσιμα προφίλ</p>
             </div>
           </button>
         ) : (
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 flex items-center gap-3">
+          <div className="bg-white border border-border rounded-lg p-4 flex items-center gap-3">
             {selected.presenceLogo ? (
-              <img src={selected.presenceLogo} alt="" className="w-9 h-9 rounded object-contain bg-white border border-[#EDEBE9] shrink-0" />
+              <img src={selected.presenceLogo} alt="" className="w-9 h-9 rounded object-contain bg-white border border-border shrink-0" />
             ) : (
-              <div className="w-9 h-9 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <BuildingIcon className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-9 h-9 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <BuildingIcon className="w-4 h-4 text-primary" />
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-[#201F1E] truncate">{selected.presenceName}</p>
-              <p className="text-[11px] text-[#605E5C] truncate">
+              <p className="text-sm font-semibold text-foreground truncate">{selected.presenceName}</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground truncate">
                 {selected.senderName} &lt;{selected.senderEmail}&gt;
               </p>
             </div>
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="text-[11px] font-semibold text-[#0078D4] hover:underline"
+              className="text-[length:var(--text-2xs)] font-semibold text-primary hover:underline"
             >
               Αλλαγή
             </button>
@@ -541,14 +541,14 @@ function StepDetails({
                 <button
                   type="button"
                   onClick={() => setNewCompanyOpen(true)}
-                  className="w-full bg-white hover:bg-[#EFF6FC] border-2 border-dashed border-[#0078D4] rounded-lg p-3 flex items-center gap-3 text-left transition-colors"
+                  className="w-full bg-white hover:bg-primary/10 border-2 border-dashed border-primary rounded-lg p-3 flex items-center gap-3 text-left transition-colors"
                 >
-                  <div className="w-9 h-9 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center">
-                    <span className="text-[#0078D4] text-lg leading-none">+</span>
+                  <div className="w-9 h-9 rounded bg-primary/10 border border-primary/30 flex items-center justify-center">
+                    <span className="text-primary text-lg leading-none">+</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#0078D4]">Νέα εταιρεία αποστολής</p>
-                    <p className="text-[11px] text-[#605E5C]">Λογότυπο, social, στοιχεία επικοινωνίας, email From</p>
+                    <p className="text-sm font-semibold text-primary">Νέα εταιρεία αποστολής</p>
+                    <p className="text-[length:var(--text-2xs)] text-muted-foreground">Λογότυπο, social, στοιχεία επικοινωνίας, email From</p>
                   </div>
                 </button>
 
@@ -557,18 +557,18 @@ function StepDetails({
                     key={p.id}
                     type="button"
                     onClick={() => handlePickProfile(p.id)}
-                    className="w-full bg-white hover:bg-[#F3F2F1] border border-[#EDEBE9] rounded-lg p-3 flex items-center gap-3 text-left transition-colors"
+                    className="w-full bg-white hover:bg-muted border border-border rounded-lg p-3 flex items-center gap-3 text-left transition-colors"
                   >
                     {p.presenceLogo ? (
-                      <img src={p.presenceLogo} alt="" className="w-9 h-9 rounded object-contain bg-white border border-[#EDEBE9]" />
+                      <img src={p.presenceLogo} alt="" className="w-9 h-9 rounded object-contain bg-white border border-border" />
                     ) : (
-                      <div className="w-9 h-9 rounded bg-[#F3F2F1] border border-[#EDEBE9] flex items-center justify-center">
-                        <BuildingIcon className="w-4 h-4 text-[#A19F9D]" />
+                      <div className="w-9 h-9 rounded bg-muted border border-border flex items-center justify-center">
+                        <BuildingIcon className="w-4 h-4 text-muted-foreground" />
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#201F1E] truncate">{p.presenceName}</p>
-                      <p className="text-[11px] text-[#605E5C] truncate">
+                      <p className="text-sm font-semibold text-foreground truncate">{p.presenceName}</p>
+                      <p className="text-[length:var(--text-2xs)] text-muted-foreground truncate">
                         {p.senderName} &lt;{p.senderEmail}&gt;
                       </p>
                     </div>
@@ -639,8 +639,8 @@ function StepContent({
           className="!max-w-none p-0 gap-0 overflow-hidden flex flex-col"
           style={{ width: "80vw", height: "80vh" }}
         >
-          <DialogHeader className="px-5 py-3 border-b border-[#EDEBE9] bg-white shrink-0 flex-row items-center justify-between space-y-0">
-            <DialogTitle className="text-[13px] font-semibold text-[#201F1E]">
+          <DialogHeader className="px-5 py-3 border-b border-border bg-white shrink-0 flex-row items-center justify-between space-y-0">
+            <DialogTitle className="text-sm font-semibold text-foreground">
               Visual Designer — Σχεδιασμός περιεχομένου
             </DialogTitle>
             <DialogDescription className="sr-only">
@@ -649,13 +649,13 @@ function StepContent({
             <Button
               size="sm"
               onClick={() => setDesignerOpen(false)}
-              className="h-8 text-[12px] bg-[#0078D4] hover:bg-[#106EBE] text-white"
+              className="h-8 text-xs bg-primary hover:bg-primary/90 text-white"
             >
               <CheckIcon className="w-3.5 h-3.5 mr-1.5" />
               Αποθήκευση & κλείσιμο
             </Button>
           </DialogHeader>
-          <div className="flex-1 overflow-hidden bg-[#F3F2F1]">
+          <div className="flex-1 overflow-hidden bg-muted">
             <VisualDesigner
               value={state.inlineTemplate ?? emptyContent}
               onChange={(content) => onChange({ inlineTemplate: content, templateId: null })}
@@ -667,7 +667,7 @@ function StepContent({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-5">
         {/* Left: source picker */}
         <div className="space-y-3">
-          <p className="text-sm font-semibold text-[#201F1E]">Έτοιμα newsletter</p>
+          <p className="text-sm font-semibold text-foreground">Έτοιμα newsletter</p>
           {READY_NEWSLETTERS.map((ready) => {
             const selected = readyId(state) === ready.id;
             return (
@@ -680,21 +680,21 @@ function StepContent({
                   templateId: null, baseTemplateId: null, baseTemplatePatches: {},
                   name: state.name || ready.name, subject: state.subject || ready.subject, preheader: state.preheader || ready.preheader,
                 })}
-                className={`w-full overflow-hidden rounded-lg border-2 bg-white text-left transition-colors ${selected ? "border-[#0078D4]" : "border-[#C8C6C4] hover:border-[#0078D4]"}`}
+                className={`w-full overflow-hidden rounded-lg border-2 bg-white text-left transition-colors ${selected ? "border-primary" : "border-input hover:border-primary"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/ai-skills/mail-hero.jpg" alt="" className="h-28 w-full object-cover" />
                 <span className="flex items-start gap-3 p-4">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold text-[#201F1E]">{ready.name}</span>
-                    <span className="mt-1 block text-sm text-[#605E5C]">{ready.description}</span>
+                    <span className="block font-bold text-foreground">{ready.name}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{ready.description}</span>
                   </span>
-                  {selected && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0078D4]"><CheckIcon className="h-4 w-4 text-white" /></span>}
+                  {selected && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary"><CheckIcon className="h-4 w-4 text-white" /></span>}
                 </span>
               </button>
             );
           })}
-          <p className="pt-2 text-sm font-semibold text-[#201F1E]">Ή φτιάξτε δικό σας</p>
+          <p className="pt-2 text-sm font-semibold text-foreground">Ή φτιάξτε δικό σας</p>
 
           {/* Design new — most prominent */}
           <button
@@ -702,26 +702,26 @@ function StepContent({
             onClick={handleOpenDesigner}
             className={`w-full text-left bg-white border-2 rounded-lg p-4 flex items-center gap-3 transition-colors ${
               state.inlineTemplate && !readyId(state)
-                ? "border-[#0078D4] bg-[#EFF6FC]"
-                : "border-dashed border-[#0078D4] hover:bg-[#EFF6FC]"
+                ? "border-primary bg-primary/10"
+                : "border-dashed border-primary hover:bg-primary/10"
             }`}
           >
             <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${
-              state.inlineTemplate ? "bg-[#0078D4]" : "bg-[#EFF6FC] border border-[#C7E0F4]"
+              state.inlineTemplate ? "bg-primary" : "bg-primary/10 border border-primary/30"
             }`}>
-              <PencilIcon className={`w-4 h-4 ${state.inlineTemplate ? "text-white" : "text-[#0078D4]"}`} />
+              <PencilIcon className={`w-4 h-4 ${state.inlineTemplate ? "text-white" : "text-primary"}`} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-[#201F1E]">
+              <p className="text-sm font-bold text-foreground">
                 {readyId(state) ? "Αλλαγές στο έτοιμο newsletter" : state.inlineTemplate ? "Επεξεργασία σχεδίου" : "Σχεδιάστε νέο περιεχόμενο"}
               </p>
-              <p className="text-[11px] text-[#605E5C]">
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground">
                 {state.inlineTemplate
                   ? `${state.inlineTemplate.blocks?.length ?? 0} blocks — κλικ για άνοιγμα`
                   : "Άνοιγμα full-screen Visual Designer"}
               </p>
             </div>
-            <Maximize2Icon className="w-3.5 h-3.5 text-[#A19F9D] shrink-0" />
+            <Maximize2Icon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
           </button>
 
           {/* No template */}
@@ -730,27 +730,27 @@ function StepContent({
             onClick={() => handlePickExisting(null)}
             className={`w-full text-left border-2 rounded-lg p-3 flex items-center gap-3 transition-colors ${
               state.templateId === null && !state.inlineTemplate
-                ? "border-[#0078D4] bg-[#EFF6FC]"
-                : "border-[#EDEBE9] bg-white hover:border-[#C8C6C4]"
+                ? "border-primary bg-primary/10"
+                : "border-border bg-white hover:border-input"
             }`}
           >
             <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
               state.templateId === null && !state.inlineTemplate
-                ? "border-[#0078D4] bg-[#0078D4]"
-                : "border-[#C8C6C4]"
+                ? "border-primary bg-primary"
+                : "border-input"
             }`}>
               {state.templateId === null && !state.inlineTemplate && <CheckIcon className="w-3 h-3 text-white" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-[#201F1E]">Χωρίς περιεχόμενο</p>
-              <p className="text-[11px] text-[#A19F9D]">Μόνο το πρότυπο βάσης (όλο το header/footer χωρίς main content)</p>
+              <p className="text-sm font-semibold text-foreground">Χωρίς περιεχόμενο</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground">Μόνο το πρότυπο βάσης (όλο το header/footer χωρίς main content)</p>
             </div>
           </button>
 
           {/* Existing templates */}
           {templates.length > 0 && (
             <>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] pt-2">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground pt-2">
                 Ή επιλέξτε υπάρχον πρότυπο
               </p>
               <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
@@ -763,22 +763,22 @@ function StepContent({
                       onClick={() => handlePickExisting(t.id)}
                       className={`w-full text-left border-2 rounded-lg p-3 transition-colors ${
                         selected
-                          ? "border-[#0078D4] bg-[#EFF6FC]"
-                          : "border-[#EDEBE9] bg-white hover:border-[#C8C6C4]"
+                          ? "border-primary bg-primary/10"
+                          : "border-border bg-white hover:border-input"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-[#201F1E] truncate">{t.name}</p>
+                          <p className="text-sm font-semibold text-foreground truncate">{t.name}</p>
                           {t.description && (
-                            <p className="text-[11px] text-[#605E5C] mt-0.5 line-clamp-2">{t.description}</p>
+                            <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-0.5 line-clamp-2">{t.description}</p>
                           )}
-                          <p className="text-[10px] text-[#A19F9D] mt-1">
+                          <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-1">
                             {new Date(t.updatedAt).toLocaleDateString("el-GR")}
                           </p>
                         </div>
                         {selected && (
-                          <div className="w-5 h-5 rounded-full bg-[#0078D4] flex items-center justify-center shrink-0">
+                          <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center shrink-0">
                             <CheckIcon className="w-3 h-3 text-white" />
                           </div>
                         )}
@@ -794,21 +794,21 @@ function StepContent({
         {/* Right: live preview */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+            <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
               Προεπισκόπηση
             </p>
             {state.inlineTemplate && (
               <button
                 type="button"
                 onClick={handleOpenDesigner}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0078D4] hover:underline"
+                className="inline-flex items-center gap-1 text-[length:var(--text-2xs)] font-semibold text-primary hover:underline"
               >
                 <PencilIcon className="w-3 h-3" />
                 Άνοιγμα designer
               </button>
             )}
           </div>
-          <div className="bg-white border border-[#EDEBE9] rounded-lg overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+          <div className="bg-white border border-border rounded-lg overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
             <iframe
               srcDoc={`<html><body style="margin:0;font-family:sans-serif">${previewHtml}</body></html>`}
               title="Content preview"
@@ -836,41 +836,41 @@ function PatchPanel({
   const update = (key: string, value: string) => onChange({ ...patches, [key]: value });
 
   return (
-    <div className="bg-[#F3F2F1] border border-[#EDEBE9] rounded-lg p-4 space-y-3">
+    <div className="bg-muted border border-border rounded-lg p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+        <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
           Παραμετροποίηση πεδίων
         </p>
         {Object.keys(patches).length > 0 && (
           <button
             type="button"
             onClick={() => onChange({})}
-            className="text-[10px] text-red-500 hover:text-red-700"
+            className="text-[length:var(--text-2xs)] text-red-500 hover:text-red-700"
           >
             Επαναφορά όλων
           </button>
         )}
       </div>
-      <p className="text-[10px] text-[#A19F9D]">
+      <p className="text-[length:var(--text-2xs)] text-muted-foreground">
         Τα πεδία εδώ αντικαθιστούν τις προεπιλεγμένες τιμές μόνο για αυτή την εκστρατεία.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {BASE_FIELD_META.map(({ key, label, media }) => (
           <div key={key} className="space-y-1">
-            <Label className="text-[10px] font-semibold text-[#605E5C]">{label}</Label>
+            <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">{label}</Label>
             <div className="flex gap-1.5">
               <Input
                 value={patches[key] ?? ""}
                 onChange={(e) => update(key, e.target.value)}
                 placeholder="(προεπιλεγμένη τιμή)"
-                className="h-8 text-[12px] border-[#C8C6C4] bg-white focus-visible:ring-[#0078D4]"
+                className="h-8 text-xs border-input bg-white focus-visible:ring-primary"
               />
               {media && (
                 <button
                   type="button"
                   onClick={() => setMediaTarget(key)}
                   title="Επιλογή από γκαλερί"
-                  className="h-8 w-8 shrink-0 flex items-center justify-center border border-[#C8C6C4] rounded bg-white hover:bg-[#EDEBE9] text-[#605E5C] transition-colors"
+                  className="h-8 w-8 shrink-0 flex items-center justify-center border border-input rounded bg-white hover:bg-border text-muted-foreground transition-colors"
                 >
                   <ImagesIcon className="w-3.5 h-3.5" />
                 </button>
@@ -909,7 +909,7 @@ function StepBaseTemplate({
 
   return (
     <div className="space-y-4">
-      <p className="text-[12px] text-[#605E5C]">
+      <p className="text-xs text-muted-foreground">
         Το πρότυπο βάσης είναι το «wrapper» (header/footer/branding) γύρω από το περιεχόμενό σας.
       </p>
 
@@ -920,18 +920,18 @@ function StepBaseTemplate({
           onClick={() => onChange({ baseTemplateId: null, baseTemplatePatches: {} })}
           className={`text-left border-2 rounded-lg p-4 flex items-center gap-3 transition-colors ${
             state.baseTemplateId === null
-              ? "border-[#0078D4] bg-[#EFF6FC]"
-              : "border-[#EDEBE9] bg-white hover:border-[#C8C6C4]"
+              ? "border-primary bg-primary/10"
+              : "border-border bg-white hover:border-input"
           }`}
         >
           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-            state.baseTemplateId === null ? "border-[#0078D4] bg-[#0078D4]" : "border-[#C8C6C4]"
+            state.baseTemplateId === null ? "border-primary bg-primary" : "border-input"
           }`}>
             {state.baseTemplateId === null && <CheckIcon className="w-3 h-3 text-white" />}
           </div>
           <div>
-            <p className="text-sm font-semibold text-[#201F1E]">Χωρίς wrapper</p>
-            <p className="text-[11px] text-[#A19F9D]">Μόνο το περιεχόμενο, χωρίς branding</p>
+            <p className="text-sm font-semibold text-foreground">Χωρίς wrapper</p>
+            <p className="text-[length:var(--text-2xs)] text-muted-foreground">Μόνο το περιεχόμενο, χωρίς branding</p>
           </div>
         </button>
 
@@ -943,19 +943,19 @@ function StepBaseTemplate({
               type="button"
               onClick={() => onChange({ baseTemplateId: bt.id })}
               className={`text-left border-2 rounded-lg p-4 relative transition-colors ${
-                selected ? "border-[#0078D4] bg-[#EFF6FC]" : "border-[#EDEBE9] bg-white hover:border-[#C8C6C4]"
+                selected ? "border-primary bg-primary/10" : "border-border bg-white hover:border-input"
               }`}
             >
               {selected && (
-                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0078D4] flex items-center justify-center">
+                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                   <CheckIcon className="w-3 h-3 text-white" />
                 </div>
               )}
-              <p className="text-sm font-semibold text-[#201F1E] pr-6">{bt.name}</p>
+              <p className="text-sm font-semibold text-foreground pr-6">{bt.name}</p>
               {bt.description && (
-                <p className="text-[11px] text-[#605E5C] mt-1 line-clamp-2">{bt.description}</p>
+                <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-1 line-clamp-2">{bt.description}</p>
               )}
-              <p className="text-[10px] text-[#A19F9D] mt-2">
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-2">
                 {new Date(bt.updatedAt).toLocaleDateString("el-GR")}
               </p>
             </button>
@@ -969,7 +969,7 @@ function StepBaseTemplate({
           <button
             type="button"
             onClick={() => setPatchOpen((v) => !v)}
-            className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0078D4] hover:underline"
+            className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
           >
             {patchOpen ? <ChevronUpIcon className="w-3.5 h-3.5" /> : <ChevronDownIcon className="w-3.5 h-3.5" />}
             Παραμετροποίηση πεδίων ({Object.keys(state.baseTemplatePatches).length})
@@ -1133,14 +1133,14 @@ function StepReview({
     <>
       <Dialog open={fullOpen} onOpenChange={setFullOpen}>
         <DialogContent className="max-w-4xl w-full h-[92vh] flex flex-col p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-5 py-3 border-b border-[#EDEBE9] bg-[#F3F2F1] shrink-0">
-            <DialogTitle className="text-[13px] font-semibold text-[#201F1E]">
+          <DialogHeader className="px-5 py-3 border-b border-border bg-muted shrink-0">
+            <DialogTitle className="text-sm font-semibold text-foreground">
               Πλήρης προεπισκόπηση — {state.subject || "Χωρίς θέμα"}
             </DialogTitle>
             <DialogDescription className="sr-only">Πλήρης προεπισκόπηση του newsletter όπως θα εμφανιστεί στους παραλήπτες.</DialogDescription>
           </DialogHeader>
-          <div className="flex-1 overflow-hidden bg-[#F3F2F1] p-4">
-            <div className="h-full rounded-lg overflow-hidden border border-[#EDEBE9] shadow bg-white">
+          <div className="flex-1 overflow-hidden bg-muted p-4">
+            <div className="h-full rounded-lg overflow-hidden border border-border shadow bg-white">
               <iframe srcDoc={previewSrc} title="Email preview full" className="border-0 w-full h-full" />
             </div>
           </div>
@@ -1151,14 +1151,14 @@ function StepReview({
         {/* Left: preview */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 bg-white border border-[#EDEBE9] rounded p-0.5">
+            <div className="flex items-center gap-1 bg-white border border-border rounded p-0.5">
               {(["desktop", "mobile"] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDevice(d)}
-                  className={`px-3 py-1 text-[11px] font-semibold rounded ${
-                    device === d ? "bg-[#0078D4] text-white" : "text-[#605E5C] hover:bg-[#F3F2F1]"
+                  className={`px-3 py-1 text-[length:var(--text-2xs)] font-semibold rounded ${
+                    device === d ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted"
                   }`}
                 >
                   {d === "desktop" ? "Desktop" : "Mobile"}
@@ -1168,32 +1168,32 @@ function StepReview({
             <button
               type="button"
               onClick={() => setFullOpen(true)}
-              className="flex items-center gap-1 h-7 px-2.5 rounded border border-[#C8C6C4] bg-white hover:bg-[#F3F2F1] text-[11px] font-semibold text-[#605E5C]"
+              className="flex items-center gap-1 h-7 px-2.5 rounded border border-input bg-white hover:bg-muted text-[length:var(--text-2xs)] font-semibold text-muted-foreground"
             >
               <Maximize2Icon className="w-3 h-3" /> Πλήρης προβολή
             </button>
           </div>
 
-          <div className="rounded-lg overflow-hidden border border-[#EDEBE9] shadow-[0_2px_8px_rgba(0,0,0,0.06)] bg-white">
-            <div className="bg-[#F3F2F1] border-b border-[#EDEBE9] px-4 py-2.5 space-y-1">
+          <div className="rounded-lg overflow-hidden border border-border shadow-[0_2px_8px_rgba(0,0,0,0.06)] bg-white">
+            <div className="bg-muted border-b border-border px-4 py-2.5 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold text-[#A19F9D] w-12 shrink-0">Από:</span>
-                <span className="text-[11px] text-[#201F1E] font-medium truncate">
+                <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground w-12 shrink-0">Από:</span>
+                <span className="text-[length:var(--text-2xs)] text-foreground font-medium truncate">
                   {selectedProfile ? `${selectedProfile.senderName} <${selectedProfile.senderEmail}>` : "—"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold text-[#A19F9D] w-12 shrink-0">Θέμα:</span>
-                <span className="text-[11px] text-[#201F1E] font-semibold truncate">{state.subject || "—"}</span>
+                <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground w-12 shrink-0">Θέμα:</span>
+                <span className="text-[length:var(--text-2xs)] text-foreground font-semibold truncate">{state.subject || "—"}</span>
               </div>
               {state.preheader && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold text-[#A19F9D] w-12 shrink-0">Preheader:</span>
-                  <span className="text-[11px] text-[#605E5C] truncate">{state.preheader}</span>
+                  <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground w-12 shrink-0">Preheader:</span>
+                  <span className="text-[length:var(--text-2xs)] text-muted-foreground truncate">{state.preheader}</span>
                 </div>
               )}
             </div>
-            <div className="overflow-hidden bg-[#F3F2F1] flex justify-center" style={{ height: 540 }}>
+            <div className="overflow-hidden bg-muted flex justify-center" style={{ height: 540 }}>
               <iframe
                 srcDoc={previewSrc}
                 title="Email preview"
@@ -1212,8 +1212,8 @@ function StepReview({
         {/* Right: summary + spam score */}
         <div className="space-y-3">
           {/* Summary card */}
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Σύνοψη</p>
+          <div className="bg-white border border-border rounded-lg p-4 space-y-2">
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Σύνοψη</p>
             {[
               ["Εκστρατεία", state.name || "—"],
               ["Θέμα", state.subject || "—"],
@@ -1223,18 +1223,18 @@ function StepReview({
               ["Παραλήπτες", audienceSummary],
               ["Εκτιμώμενοι", recipientCount === null ? "—" : `${recipientCount.toLocaleString("el-GR")}`],
             ].map(([label, value]) => (
-              <div key={label} className="flex justify-between text-[12px] gap-2">
-                <span className="text-[#A19F9D] font-medium shrink-0">{label}</span>
-                <span className="text-[#201F1E] font-semibold text-right truncate">{value}</span>
+              <div key={label} className="flex justify-between text-xs gap-2">
+                <span className="text-muted-foreground font-medium shrink-0">{label}</span>
+                <span className="text-foreground font-semibold text-right truncate">{value}</span>
               </div>
             ))}
           </div>
 
           {/* Spam score */}
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-2">
+          <div className="bg-white border border-border rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Έλεγχος ποιότητας</p>
-              <span className={`text-[13px] font-bold ${
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Έλεγχος ποιότητας</p>
+              <span className={`text-sm font-bold ${
                 score >= 80 ? "text-emerald-600" : score >= 50 ? "text-amber-600" : "text-red-600"
               }`}>
                 {score}%
@@ -1242,15 +1242,15 @@ function StepReview({
             </div>
             <div className="space-y-1">
               {checks.map((c) => (
-                <div key={c.label} className="flex items-start gap-2 text-[11px]">
+                <div key={c.label} className="flex items-start gap-2 text-[length:var(--text-2xs)]">
                   <div className={`w-3.5 h-3.5 rounded-full shrink-0 mt-0.5 flex items-center justify-center ${
                     c.ok ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
                   }`}>
                     {c.ok ? "✓" : "!"}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={c.ok ? "text-[#605E5C]" : "text-[#201F1E] font-semibold"}>{c.label}</p>
-                    {c.note && <p className="text-[10px] text-[#A19F9D]">{c.note}</p>}
+                    <p className={c.ok ? "text-muted-foreground" : "text-foreground font-semibold"}>{c.label}</p>
+                    {c.note && <p className="text-[length:var(--text-2xs)] text-muted-foreground">{c.note}</p>}
                   </div>
                 </div>
               ))}
@@ -1280,13 +1280,13 @@ function StepSend({
 
   return (
     <div className="max-w-xl mx-auto space-y-5">
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-6 space-y-4">
-        <div className="flex flex-col items-center text-center space-y-2 pb-4 border-b border-[#EDEBE9]">
-          <div className="w-12 h-12 rounded-full bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center">
-            <SendIcon className="w-5 h-5 text-[#0078D4]" />
+      <div className="bg-white border border-border rounded-lg p-6 space-y-4">
+        <div className="flex flex-col items-center text-center space-y-2 pb-4 border-b border-border">
+          <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+            <SendIcon className="w-5 h-5 text-primary" />
           </div>
-          <h2 className="text-[15px] font-bold text-[#201F1E]">Έτοιμοι για αποστολή</h2>
-          <p className="text-[12px] text-[#605E5C]">
+          <h2 className="text-base font-bold text-foreground">Έτοιμοι για αποστολή</h2>
+          <p className="text-xs text-muted-foreground">
             Έλεγξτε τα στοιχεία και επιβεβαιώστε για να ξεκινήσει η αποστολή.
           </p>
         </div>
@@ -1297,21 +1297,21 @@ function StepSend({
             ["Θέμα", state.subject || "—"],
             ["Παραλήπτες", recipientCount === null ? "—" : `${recipientCount.toLocaleString("el-GR")}`],
           ].map(([label, value]) => (
-            <div key={label} className="flex justify-between text-[13px]">
-              <span className="text-[#A19F9D]">{label}</span>
-              <span className="text-[#201F1E] font-semibold text-right truncate ml-4 max-w-[60%]">{value}</span>
+            <div key={label} className="flex justify-between text-sm">
+              <span className="text-muted-foreground">{label}</span>
+              <span className="text-foreground font-semibold text-right truncate ml-4 max-w-[60%]">{value}</span>
             </div>
           ))}
         </div>
 
-        <label className="flex items-start gap-2 pt-2 border-t border-[#EDEBE9] cursor-pointer">
+        <label className="flex items-start gap-2 pt-2 border-t border-border cursor-pointer">
           <input
             type="checkbox"
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
-            className="mt-0.5 w-4 h-4 accent-[#0078D4]"
+            className="mt-0.5 w-4 h-4 accent-primary"
           />
-          <span className="text-[12px] text-[#605E5C]">
+          <span className="text-xs text-muted-foreground">
             Επιβεβαιώνω ότι έχω ελέγξει το περιεχόμενο και τους παραλήπτες, και θέλω να ξεκινήσει η αποστολή.
           </span>
         </label>
@@ -1319,7 +1319,7 @@ function StepSend({
         <Button
           onClick={onSend}
           disabled={sending || !confirmed || !canSend}
-          className="w-full h-11 text-sm font-bold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_6px_rgba(0,120,212,0.3)] disabled:opacity-50"
+          className="w-full h-11 text-sm font-bold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_6px_rgba(0,120,212,0.3)] disabled:opacity-50"
         >
           {sending
             ? <><Loader2Icon className="w-4 h-4 animate-spin mr-2" />Αποστολή…</>
@@ -1387,7 +1387,7 @@ function TestSendDialog({
           <Button
             onClick={handleSend}
             disabled={sending || !email.trim()}
-            className="w-full h-9 text-sm bg-[#0078D4] hover:bg-[#106EBE] text-white"
+            className="w-full h-9 text-sm bg-primary hover:bg-primary/90 text-white"
           >
             {sending ? <Loader2Icon className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <MailIcon className="w-3.5 h-3.5 mr-1.5" />}
             Αποστολή
@@ -1545,19 +1545,19 @@ export function NewsletterWizardClient({
   const canPreview = !!(state.baseTemplateId || state.inlineTemplate || state.templateId);
 
   return (
-    <div className="min-h-screen bg-[#F3F2F1]">
+    <div className="bg-muted">
       {/* Page header with persistent toolbar */}
-      <div className="bg-white border-b border-[#EDEBE9] px-5 py-3 sticky top-0 z-10">
+      <div className="bg-white border-b border-border px-5 py-3 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-              <Wand2Icon className="w-4 h-4 text-[#0078D4]" />
+            <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+              <Wand2Icon className="w-4 h-4 text-primary" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-bold text-[#201F1E] truncate">
+              <h1 className="text-sm font-bold text-foreground truncate">
                 {state.name.trim() || "Νέα Εκστρατεία"}
               </h1>
-              <p className="text-[11px] text-[#A19F9D]">
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground">
                 Βήμα {step} από {TOTAL_STEPS} — {STEP_LABELS[step - 1]}
               </p>
             </div>
@@ -1574,7 +1574,7 @@ export function NewsletterWizardClient({
       </div>
 
       {/* Step indicator */}
-      <div className="bg-white border-b border-[#EDEBE9] px-5 py-3">
+      <div className="bg-white border-b border-border px-5 py-3">
         <div className="max-w-5xl mx-auto">
           <StepIndicator current={step} onJump={handleJump} />
         </div>
@@ -1631,14 +1631,14 @@ export function NewsletterWizardClient({
           <Button
             variant="outline"
             onClick={step === 1 ? () => router.push("/admin/newsletter/campaigns") : handleBack}
-            className="h-9 px-4 text-[12px] font-semibold text-[#605E5C] border-[#C8C6C4] hover:bg-[#EDEBE9]"
+            className="h-9 px-4 text-xs font-semibold text-muted-foreground border-input hover:bg-border"
           >
             {step === 1 ? "Ακύρωση" : "Πίσω"}
           </Button>
           {step < TOTAL_STEPS && (
             <Button
               onClick={handleNext}
-              className="h-9 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white"
+              className="h-9 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white"
             >
               Επόμενο: {STEP_LABELS[step === 2 && readyId(state) ? 3 : step]}
             </Button>
@@ -1652,14 +1652,14 @@ export function NewsletterWizardClient({
       {/* Persistent preview dialog */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-4xl w-full h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-5 py-3 border-b border-[#EDEBE9] bg-[#F3F2F1] shrink-0">
-            <DialogTitle className="text-[13px] font-semibold text-[#201F1E]">
+          <DialogHeader className="px-5 py-3 border-b border-border bg-muted shrink-0">
+            <DialogTitle className="text-sm font-semibold text-foreground">
               Προεπισκόπηση email — {state.subject || "Χωρίς θέμα"}
             </DialogTitle>
             <DialogDescription className="sr-only">Προεπισκόπηση του email όπως θα εμφανιστεί στους παραλήπτες.</DialogDescription>
           </DialogHeader>
-          <div className="flex-1 overflow-hidden bg-[#F3F2F1] p-4">
-            <div className="h-full rounded-lg overflow-hidden border border-[#EDEBE9] shadow bg-white">
+          <div className="flex-1 overflow-hidden bg-muted p-4">
+            <div className="h-full rounded-lg overflow-hidden border border-border shadow bg-white">
               <iframe srcDoc={previewSrc} title="Email preview" className="border-0 w-full h-full" />
             </div>
           </div>

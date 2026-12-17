@@ -19,14 +19,14 @@ export function SyncGeodataButton() {
           toast.success(`Geodata updated for ${result.updated} customer(s).`, { duration: 4000 })
           router.refresh()
         } else {
-          toast.error(result.message ?? "Geodata sync failed", {
+          toast.error(result.message ?? "Οι συντεταγμένες δεν βρέθηκαν", {
             description: result.errors?.slice(0, 2).join("; "),
             duration: 5000,
           })
           if (result.updated > 0) router.refresh()
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Geodata sync failed")
+        toast.error(e instanceof Error ? e.message : "Οι συντεταγμένες δεν βρέθηκαν")
       }
     })
   }
@@ -46,7 +46,7 @@ export function SyncGeodataButton() {
       ) : (
         <MapPin className="mr-1.5 h-3.5 w-3.5" />
       )}
-      Get coordinates
+      Εύρεση συντεταγμένων
     </Button>
   )
 }

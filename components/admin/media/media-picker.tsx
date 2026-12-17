@@ -150,21 +150,21 @@ export function MediaPicker({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[88vh] flex flex-col gap-0 p-0 overflow-hidden">
-        <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9]">
-          <DialogTitle className="text-base font-semibold text-[#201F1E]">
+        <DialogHeader className="px-5 py-4 border-b border-border">
+          <DialogTitle className="text-base font-semibold text-foreground">
             Βιβλιοθήκη Πολυμέσων
           </DialogTitle>
-          <DialogDescription className="text-xs text-[#605E5C]">
+          <DialogDescription className="text-xs text-muted-foreground">
             Επιλέξτε υπάρχον αρχείο ή ανεβάστε νέο. Οι εικόνες μετατρέπονται αυτόματα σε WebP.
           </DialogDescription>
         </DialogHeader>
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-[#EDEBE9] bg-[#FAF9F8]">
+        <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-border bg-muted">
           <select
             value={folder}
             onChange={(e) => setFolder(e.target.value)}
-            className="h-8 rounded border border-[#C8C6C4] bg-white px-2 text-[12px] text-[#201F1E] focus:outline-none focus:ring-2 focus:ring-[#0078D4]"
+            className="h-8 rounded border border-input bg-white px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label="Φάκελος"
           >
             {folders.map((f) => (
@@ -174,13 +174,13 @@ export function MediaPicker({
             ))}
           </select>
 
-          <div className="relative flex-1 min-w-[160px]">
-            <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A19F9D]" />
+          <div className="relative flex-1 min-w-[10rem]">
+            <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Αναζήτηση ονόματος…"
-              className="h-8 rounded border-[#C8C6C4] pl-7 text-[12px]"
+              className="h-8 rounded border-input pl-7 text-xs"
             />
           </div>
 
@@ -189,12 +189,12 @@ export function MediaPicker({
             variant="ghost"
             onClick={() => load(folder)}
             disabled={loading}
-            className="h-8 px-2 text-[12px] text-[#605E5C]"
+            className="h-8 px-2 text-xs text-muted-foreground"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           </Button>
 
-          <Label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded bg-[#0078D4] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#106EBE]">
+          <Label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded bg-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-primary/90">
             {uploading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
@@ -214,13 +214,13 @@ export function MediaPicker({
         </div>
 
         {/* Grid */}
-        <div className="flex-1 overflow-y-auto p-4 bg-white min-h-[280px]">
+        <div className="flex-1 overflow-y-auto p-4 bg-white min-h-[17.5rem]">
           {loading ? (
-            <div className="flex h-full items-center justify-center py-16 text-[#A19F9D]">
+            <div className="flex h-full items-center justify-center py-16 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : visible.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-16 text-[#A19F9D]">
+            <div className="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground">
               <ImageIcon className="h-8 w-8 opacity-30" />
               <p className="text-xs font-semibold">
                 {query ? "Κανένα αρχείο δεν ταιριάζει." : "Ο φάκελος είναι κενός."}
@@ -240,13 +240,13 @@ export function MediaPicker({
                       onOpenChange(false);
                     }}
                     aria-pressed={isPicked}
-                    className={`group relative overflow-hidden rounded-lg border text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] ${
+                    className={`group relative overflow-hidden rounded-lg border text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isPicked
-                        ? "border-[#0078D4] ring-2 ring-[#0078D4]/30"
-                        : "border-[#EDEBE9] hover:border-[#C8C6C4]"
+                        ? "border-primary ring-2 ring-primary/30"
+                        : "border-border hover:border-input"
                     }`}
                   >
-                    <div className="flex aspect-[4/3] items-center justify-center bg-[#F3F2F1]">
+                    <div className="flex aspect-[4/3] items-center justify-center bg-muted">
                       {f.type === "IMAGE" ? (
                         <img
                           src={f.url}
@@ -255,17 +255,17 @@ export function MediaPicker({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <FileVideo className="h-7 w-7 text-[#A19F9D]" />
+                        <FileVideo className="h-7 w-7 text-muted-foreground" />
                       )}
                     </div>
                     {isPicked && (
-                      <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#0078D4] text-white">
+                      <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
                         <Check className="h-3 w-3" />
                       </span>
                     )}
                     <div className="px-2 py-1.5">
-                      <p className="truncate text-[11px] font-medium text-[#201F1E]">{f.name}</p>
-                      <p className="text-[10px] text-[#A19F9D]">{humanSize(f.size)}</p>
+                      <p className="truncate text-xs font-medium text-foreground">{f.name}</p>
+                      <p className="text-[length:var(--text-2xs)] text-muted-foreground">{humanSize(f.size)}</p>
                     </div>
                   </button>
                 );
@@ -275,10 +275,10 @@ export function MediaPicker({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-3 border-t border-[#EDEBE9] bg-[#FAF9F8] px-5 py-3">
-          <p className="truncate text-[11px] text-[#605E5C]">
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-muted px-5 py-3">
+          <p className="truncate text-xs text-muted-foreground">
             {picked ? (
-              <span className="font-mono text-[#0078D4]">{picked.split("/").pop()}</span>
+              <span className="font-mono text-primary">{picked.split("/").pop()}</span>
             ) : (
               "Δεν έχει επιλεγεί αρχείο"
             )}
@@ -289,7 +289,7 @@ export function MediaPicker({
                 type="button"
                 variant="ghost"
                 onClick={() => setPicked(null)}
-                className="h-8 px-3 text-[12px] text-[#605E5C]"
+                className="h-8 px-3 text-xs text-muted-foreground"
               >
                 <X className="mr-1 h-3.5 w-3.5" />
                 Καθαρισμός
@@ -299,7 +299,7 @@ export function MediaPicker({
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="h-8 px-3 text-[12px] text-[#605E5C]"
+              className="h-8 px-3 text-xs text-muted-foreground"
             >
               Ακύρωση
             </Button>
@@ -310,7 +310,7 @@ export function MediaPicker({
                 if (picked) onSelect(picked);
                 onOpenChange(false);
               }}
-              className="h-8 bg-[#0078D4] px-4 text-[12px] font-semibold text-white hover:bg-[#106EBE]"
+              className="h-8 bg-primary px-4 text-xs font-semibold text-white hover:bg-primary/90"
             >
               Επιλογή
             </Button>

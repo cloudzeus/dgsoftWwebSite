@@ -19,9 +19,9 @@ function TriCheckbox({ state, onToggle }: { state: "checked" | "indeterminate" |
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
       className={cn(
         "w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors",
-        state === "unchecked" && "border-[#C8C6C4] bg-white hover:border-[#0078D4]",
-        state === "checked" && "bg-[#0078D4] border-[#0078D4]",
-        state === "indeterminate" && "bg-[#0078D4] border-[#0078D4]"
+        state === "unchecked" && "border-input bg-white hover:border-primary",
+        state === "checked" && "bg-primary border-primary",
+        state === "indeterminate" && "bg-primary border-primary"
       )}
       aria-checked={state === "checked" ? "true" : state === "indeterminate" ? "mixed" : "false"}
       role="checkbox"
@@ -224,14 +224,14 @@ export function RegionTreeFilter({
   return (
     <div className={cn("space-y-1.5", className)}>
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide flex items-center gap-1">
+        <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground flex items-center gap-1">
           <MapPinIcon className="w-3 h-3" /> {label}
         </span>
         {totalSelected > 0 && (
           <button
             type="button"
             onClick={clearAll}
-            className="text-[10px] text-red-500 hover:text-red-700 flex items-center gap-0.5"
+            className="text-[length:var(--text-2xs)] text-red-500 hover:text-red-700 flex items-center gap-0.5"
           >
             <XIcon className="w-2.5 h-2.5" /> Καθαρισμός
           </button>
@@ -245,31 +245,31 @@ export function RegionTreeFilter({
             role="combobox"
             aria-expanded={open}
             className={cn(
-              "w-full justify-between text-left font-normal h-9 text-sm border-[#C8C6C4] bg-white hover:bg-[#F3F2F1]",
-              totalSelected > 0 ? "text-[#201F1E]" : "text-[#A19F9D]"
+              "w-full justify-between text-left font-normal h-9 text-sm border-input bg-white hover:bg-muted",
+              totalSelected > 0 ? "text-foreground" : "text-muted-foreground"
             )}
           >
             <span className="truncate flex-1">{triggerText}</span>
-            <ChevronDownIcon className="w-3.5 h-3.5 text-[#A19F9D] shrink-0 ml-2" />
+            <ChevronDownIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-2" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[420px] p-0" align="start">
           {/* Search */}
-          <div className="p-2 border-b border-[#EDEBE9] bg-white">
+          <div className="p-2 border-b border-border bg-white">
             <div className="relative">
-              <SearchIcon className="w-3.5 h-3.5 text-[#A19F9D] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <SearchIcon className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Αναζήτηση περιφέρειας, νομού, δήμου…"
-                className="h-8 pl-8 pr-7 text-[12px] border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+                className="h-8 pl-8 pr-7 text-xs border-input focus-visible:ring-primary"
                 autoFocus
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#A19F9D] hover:text-[#605E5C]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                 >
                   <XIcon className="w-3 h-3" />
                 </button>
@@ -278,22 +278,22 @@ export function RegionTreeFilter({
           </div>
 
           {/* Expand controls */}
-          <div className="px-2 py-1.5 flex items-center justify-between border-b border-[#EDEBE9] bg-[#FAFAFA]">
-            <span className="text-[10px] text-[#A19F9D]">
+          <div className="px-2 py-1.5 flex items-center justify-between border-b border-border bg-[#FAFAFA]">
+            <span className="text-[length:var(--text-2xs)] text-muted-foreground">
               {regions.length} περιφέρειες · {nomoi.length} νομοί · {dimoi.length} δήμοι
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={expandAll}
-                className="text-[10px] font-semibold text-[#0078D4] hover:underline"
+                className="text-[length:var(--text-2xs)] font-semibold text-primary hover:underline"
               >
                 Άνοιγμα όλων
               </button>
               <button
                 type="button"
                 onClick={collapseAll}
-                className="text-[10px] font-semibold text-[#605E5C] hover:underline"
+                className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground hover:underline"
               >
                 Κλείσιμο
               </button>
@@ -303,7 +303,7 @@ export function RegionTreeFilter({
           {/* Tree */}
           <div className="max-h-[360px] overflow-y-auto p-1">
             {tree.length === 0 ? (
-              <p className="text-[11px] text-[#A19F9D] py-3 text-center">Καμία διαθέσιμη επιλογή</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground py-3 text-center">Καμία διαθέσιμη επιλογή</p>
             ) : (
               <TreeList
                 nodes={tree}
@@ -323,17 +323,17 @@ export function RegionTreeFilter({
       {totalSelected > 0 && (
         <div className="flex flex-wrap gap-1 pt-0.5">
           {selR.size > 0 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-[#EFF6FC] border border-[#C7E0F4] rounded text-[10px] text-[#0078D4] font-semibold">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-[length:var(--text-2xs)] text-primary font-semibold">
               {selR.size} περιφ.
             </span>
           )}
           {selN.size > 0 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-[#EFF6FC] border border-[#C7E0F4] rounded text-[10px] text-[#0078D4] font-semibold">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-[length:var(--text-2xs)] text-primary font-semibold">
               {selN.size} νομ.
             </span>
           )}
           {selD.size > 0 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-[#EFF6FC] border border-[#C7E0F4] rounded text-[10px] text-[#0078D4] font-semibold">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-[length:var(--text-2xs)] text-primary font-semibold">
               {selD.size} δήμ.
             </span>
           )}
@@ -366,15 +366,15 @@ function TreeList({
 
         const levelStyles =
           n.level === 3
-            ? "font-semibold text-[#201F1E] text-[12px]"
+            ? "font-semibold text-foreground text-xs"
             : n.level === 4
-            ? "text-[#201F1E] text-[12px]"
-            : "text-[#605E5C] text-[11px]";
+            ? "text-foreground text-xs"
+            : "text-muted-foreground text-[length:var(--text-2xs)]";
 
         return (
           <React.Fragment key={n.id}>
             <div
-              className="flex items-center gap-1 rounded hover:bg-[#F3F2F1] cursor-pointer pr-2"
+              className="flex items-center gap-1 rounded hover:bg-muted cursor-pointer pr-2"
               style={{ paddingLeft: 4 + depth * 14 }}
             >
               {/* Chevron */}
@@ -382,7 +382,7 @@ function TreeList({
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onToggleExpand(n.id); }}
-                  className="w-4 h-4 flex items-center justify-center shrink-0 text-[#605E5C] hover:text-[#0078D4]"
+                  className="w-4 h-4 flex items-center justify-center shrink-0 text-muted-foreground hover:text-primary"
                   aria-label={isOpen ? "Κλείσιμο" : "Άνοιγμα"}
                 >
                   {isOpen
@@ -403,7 +403,7 @@ function TreeList({
                   {n.nameEL}
                 </span>
                 {hasChildren && (
-                  <span className="text-[9px] text-[#A19F9D] shrink-0 ml-auto">
+                  <span className="text-[length:var(--text-2xs)] text-muted-foreground shrink-0 ml-auto">
                     {n.children.length}
                   </span>
                 )}

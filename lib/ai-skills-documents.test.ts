@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AI_SKILLS } from "./ai-skills-content";
-import { DOC_KEYS, docState, fileType, judge, progress, suggestDocs } from "./ai-skills-documents";
+import { DOC_KEYS, docState, fileType, isOurs, judge, progress, suggestDocs } from "./ai-skills-documents";
+import { declarationText, JOBS, QUALIFICATIONS } from "./ai-skills-declarations";
 import { seal, unseal } from "./private-files";
 
 process.env.AUTH_SECRET = "test-only";
@@ -25,6 +26,9 @@ test("new companies, linked companies and hiring", () => {
   assert.ok(!ask("ΙΚΕ", "2025-01-01").includes("accounts2024"));
   assert.ok(ask("ΙΚΕ", undefined, t.unknown).includes("linked"));
   assert.ok(ask("ΙΚΕ", undefined, t.no, t.yes).includes("declD"));
+  assert.ok(ask("ΙΚΕ", undefined, t.no, t.yes).includes("maturity") && !isOurs("maturity"));
+  const software = suggestDocs({ facts: [], answers: [[t.q.job.q, t.yes], [t.kad.q, "62101100 ΛΟΓΙΣΜΙΚΟ"]] });
+  assert.equal(software.find((d) => d.key === "maturity")!.on, false);
 });
 test("doubt goes to a person, never to a refusal or an approval", () => {
   const yes = { readable: "yes", match: "yes" };
@@ -69,4 +73,16 @@ test("links cannot be edited", async () => {
   assert.equal(readToken(token.replace(".a2.", ".c.")), null);
   assert.equal(readToken(token.replace("abc", "abd")), null);
   for (const bad of ["", "a.b", "a.c.", "...."]) assert.equal(readToken(bad), null);
+});
+test("the gov.gr texts are complete and leave no blanks", () => {
+  const make = (...a: Parameters<typeof declarationText>) => { const r = declarationText(...a); assert.ok("text" in r, JSON.stringify(r)); return r.text; };
+  const a = make("declA", { registered: "2024-03-05" }, "ΔΟΚΙΜΗ ΙΚΕ", AFM);
+  assert.deepEqual(a.match(/^\d+(?=\. )/gm)?.map(Number), Array.from({ length: 39 }, (_, i) => i + 1));
+  assert.ok(a.includes("την 05/03/2024") && a.includes(AFM) && !a.includes("…"));
+  assert.ok(make("declA", { exempt: "ατομική επιχείρηση" }, "Χ", AFM).includes("δεν είναι υπόχρεη"));
+  const d = make("declD", { fte: "0,5", job: JOBS[1], extra: [QUALIFICATIONS[1], "άλλο"] }, "Χ", AFM);
+  assert.deepEqual(d.match(/^\d+(?=\. )/gm)?.map(Number), Array.from({ length: 10 }, (_, i) => i + 1));
+  assert.ok(d.includes("0,5 ΕΜΕ") && d.includes("μεταπτυχιακό") && !d.includes("άλλο,") && !d.includes("…"));
+  for (const bad of [{}, { registered: "αύριο" }]) assert.ok("error" in declarationText("declA", bad, "Χ", AFM));
+  for (const fte of ["0", "2", "α"]) assert.ok("error" in declarationText("declD", { fte, job: JOBS[0] }, "Χ", AFM));
 });

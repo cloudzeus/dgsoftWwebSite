@@ -16,7 +16,6 @@ import {
   DownloadIcon,
   PlusIcon,
   ArrowRightIcon,
-  ExternalLinkIcon,
   CalendarIcon,
   ShieldIcon,
   CookieIcon,
@@ -173,19 +172,19 @@ function KpiCard({
         className={`relative bg-white rounded-lg px-5 py-4 h-full
           shadow-[0_1px_3px_rgba(0,0,0,0.08),0_4px_14px_rgba(0,0,0,0.05)]
           hover:shadow-[0_2px_6px_rgba(0,0,0,0.10),0_8px_24px_rgba(0,0,0,0.08)]
-          transition-shadow duration-150 border border-[#EDEBE9] overflow-hidden`}
+          transition-shadow duration-150 border border-border overflow-hidden`}
       >
         {accent && (
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#0078D4]" />
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary" />
         )}
-        <p className="text-xs font-medium text-[#605E5C] uppercase tracking-[0.08em] mb-2">
+        <p className="text-xs font-medium text-muted-foreground mb-2">
           {label}
         </p>
-        <p className="text-3xl font-semibold text-[#201F1E] tabular-nums leading-none mb-1">
+        <p className="text-3xl font-semibold text-foreground tabular-nums leading-none mb-1">
           {typeof value === "number" ? value.toLocaleString("el-GR") : value}
         </p>
-        {sub && <p className="text-xs text-[#605E5C] mt-1.5 line-clamp-1">{sub}</p>}
-        <ArrowRightIcon className="absolute bottom-4 right-4 w-4 h-4 text-[#C8C6C4] group-hover:text-[#0078D4] transition-colors duration-150" />
+        {sub && <p className="text-xs text-muted-foreground mt-1.5 line-clamp-1">{sub}</p>}
+        <ArrowRightIcon className="absolute bottom-4 right-4 w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" />
       </div>
     </Link>
   );
@@ -194,13 +193,13 @@ function KpiCard({
 function SectionHeader({ title, href }: { title: string; href?: string }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <h2 className="text-xs font-semibold text-[#605E5C] uppercase tracking-[0.08em]">
+      <h2 className="text-xs font-semibold text-muted-foreground">
         {title}
       </h2>
       {href && (
         <Link
           href={href}
-          className="text-xs text-[#0078D4] hover:underline flex items-center gap-1"
+          className="text-xs text-primary hover:underline flex items-center gap-1"
         >
           Όλα <ArrowRightIcon className="w-3 h-3" />
         </Link>
@@ -223,38 +222,28 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-1 flex-col min-h-0">
-      <div className="flex flex-col gap-6 px-4 py-6 lg:px-6 max-w-[1600px] mx-auto w-full">
+      <div className="flex flex-col gap-4 max-w-[110rem] mx-auto w-full">
 
         {/* ── Page header ──────────────────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#0078D4] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center shrink-0">
               <LayoutDashboardIcon className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-[#201F1E] leading-tight">Πίνακας Ελέγχου</h1>
-              <p className="text-xs text-[#605E5C] capitalize">{today}</p>
+              <h1 className="text-xl font-semibold text-foreground leading-tight">Πίνακας Ελέγχου</h1>
+              <p className="text-xs text-muted-foreground capitalize">{today}</p>
             </div>
           </div>
           <div className="flex gap-2">
             <Link
               href="/admin/articles"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium
-                bg-[#0078D4] text-white hover:bg-[#106EBE] transition-colors duration-150
+                bg-primary text-white hover:bg-primary/90 transition-colors duration-150
                 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,120,212,0.20)]"
             >
               <PlusIcon className="w-3.5 h-3.5" />
               Νέο άρθρο
-            </Link>
-            <Link
-              href="/"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium
-                bg-white text-[#201F1E] border border-[#EDEBE9] hover:bg-[#F3F2F1] transition-colors duration-150
-                shadow-[0_1px_2px_rgba(0,0,0,0.06),0_2px_6px_rgba(0,0,0,0.04)]"
-            >
-              <ExternalLinkIcon className="w-3.5 h-3.5" />
-              Ιστοσελίδα
             </Link>
           </div>
         </div>
@@ -293,20 +282,20 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
 
           {/* Campaign chart */}
-          <div className="lg:col-span-3 bg-white rounded-lg border border-[#EDEBE9]
+          <div className="lg:col-span-3 bg-white rounded-lg border border-border
             shadow-[0_1px_3px_rgba(0,0,0,0.07),0_4px_14px_rgba(0,0,0,0.04)] p-5">
             <SectionHeader
               title="Εκστρατείες Newsletter — Παραλήπτες"
               href="/admin/newsletter/campaigns"
             />
-            <p className="text-xs text-[#605E5C] mb-4">
+            <p className="text-xs text-muted-foreground mb-4">
               Τελευταίες {d.campaignStats.length} αποσταλμένες εκστρατείες
             </p>
             <CampaignChart data={d.campaignStats} />
           </div>
 
           {/* Recent CV Applications */}
-          <div className="lg:col-span-2 bg-white rounded-lg border border-[#EDEBE9]
+          <div className="lg:col-span-2 bg-white rounded-lg border border-border
             shadow-[0_1px_3px_rgba(0,0,0,0.07),0_4px_14px_rgba(0,0,0,0.04)] p-5">
             <SectionHeader title="Πρόσφατες Αιτήσεις CV" href="/admin/cv-applications" />
 
@@ -327,7 +316,7 @@ export default async function DashboardPage() {
             </div>
 
             {d.recentCvApplications.length === 0 ? (
-              <p className="text-sm text-[#605E5C] py-6 text-center">
+              <p className="text-sm text-muted-foreground py-6 text-center">
                 Δεν υπάρχουν αιτήσεις ακόμα.
               </p>
             ) : (
@@ -336,18 +325,18 @@ export default async function DashboardPage() {
                   <Link
                     key={app.id}
                     href="/admin/cv-applications"
-                    className="flex items-center justify-between gap-3 px-3 py-2 rounded hover:bg-[#F3F2F1] transition-colors group"
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded hover:bg-muted transition-colors group"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#201F1E] truncate">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {app.firstName} {app.lastName}
                       </p>
-                      <p className="text-xs text-[#605E5C] truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {app.position?.titleEL ?? "Γενική αίτηση"} · {formatDate(app.createdAt)}
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 px-2 py-0.5 rounded text-[11px] font-medium ${
+                      className={`shrink-0 px-2 py-0.5 rounded text-xs font-medium ${
                         CV_STATUS_STYLES[app.status] ?? "bg-gray-50 text-gray-600 border border-gray-200"
                       }`}
                     >
@@ -364,27 +353,27 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
 
           {/* Recent articles */}
-          <div className="lg:col-span-3 bg-white rounded-lg border border-[#EDEBE9]
+          <div className="lg:col-span-3 bg-white rounded-lg border border-border
             shadow-[0_1px_3px_rgba(0,0,0,0.07),0_4px_14px_rgba(0,0,0,0.04)] p-5">
             <SectionHeader title="Πρόσφατα Άρθρα" href="/admin/articles" />
             {d.recentArticles.length === 0 ? (
-              <p className="text-sm text-[#605E5C] py-6 text-center">
+              <p className="text-sm text-muted-foreground py-6 text-center">
                 Δεν υπάρχουν άρθρα ακόμα.
               </p>
             ) : (
-              <div className="divide-y divide-[#EDEBE9]">
+              <div className="divide-y divide-border">
                 {d.recentArticles.map((a) => (
                   <div key={a.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                     <div
                       className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        a.published ? "bg-green-500" : "bg-[#D2D0CE]"
+                        a.published ? "bg-green-500" : "bg-border"
                       }`}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#201F1E] truncate">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {a.titleEL}
                       </p>
-                      <p className="text-xs text-[#605E5C]">
+                      <p className="text-xs text-muted-foreground">
                         {a.author
                           ? `${a.author.firstName ?? ""} ${a.author.lastName ?? ""}`.trim()
                           : "—"}{" "}
@@ -392,10 +381,10 @@ export default async function DashboardPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 px-2 py-0.5 rounded text-[11px] font-medium border ${
+                      className={`shrink-0 px-2 py-0.5 rounded text-xs font-medium border ${
                         a.published
                           ? "bg-green-50 text-green-700 border-green-200"
-                          : "bg-[#F3F2F1] text-[#605E5C] border-[#EDEBE9]"
+                          : "bg-muted text-muted-foreground border-border"
                       }`}
                     >
                       {a.published ? "Δημοσιευμένο" : "Πρόχειρο"}
@@ -407,7 +396,7 @@ export default async function DashboardPage() {
           </div>
 
           {/* Content inventory */}
-          <div className="lg:col-span-2 bg-white rounded-lg border border-[#EDEBE9]
+          <div className="lg:col-span-2 bg-white rounded-lg border border-border
             shadow-[0_1px_3px_rgba(0,0,0,0.07),0_4px_14px_rgba(0,0,0,0.04)] p-5">
             <SectionHeader title="Περιεχόμενο Ιστοσελίδας" />
             <div className="space-y-1">
@@ -468,20 +457,20 @@ export default async function DashboardPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded hover:bg-[#F3F2F1] transition-colors group"
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded hover:bg-muted transition-colors group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <item.icon className="w-4 h-4 text-[#605E5C] shrink-0" />
-                    <span className="text-sm text-[#201F1E]">{item.label}</span>
+                    <item.icon className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm text-foreground">{item.label}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {item.total !== null && item.total !== undefined && (
-                      <span className="text-sm font-semibold text-[#201F1E] tabular-nums">
+                      <span className="text-sm font-semibold text-foreground tabular-nums">
                         {item.total.toLocaleString("el-GR")}
                       </span>
                     )}
                     {item.published !== undefined && (
-                      <span className="text-xs text-[#605E5C] tabular-nums">
+                      <span className="text-xs text-muted-foreground tabular-nums">
                         ({item.published} δημ.)
                       </span>
                     )}
@@ -493,9 +482,9 @@ export default async function DashboardPage() {
         </div>
 
         {/* ── Quick actions footer row ──────────────────────────── */}
-        <div className="bg-white rounded-lg border border-[#EDEBE9]
+        <div className="bg-white rounded-lg border border-border
           shadow-[0_1px_3px_rgba(0,0,0,0.07),0_4px_14px_rgba(0,0,0,0.04)] p-4">
-          <h2 className="text-xs font-semibold text-[#605E5C] uppercase tracking-[0.08em] mb-3">
+          <h2 className="text-xs font-semibold text-muted-foreground mb-3">
             Γρήγορες ενέργειες
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -513,10 +502,10 @@ export default async function DashboardPage() {
                 key={a.href}
                 href={a.href}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium
-                  bg-[#F3F2F1] text-[#201F1E] border border-[#EDEBE9]
-                  hover:bg-[#EDEBE9] hover:border-[#C8C6C4] transition-colors duration-150"
+                  bg-muted text-foreground border border-border
+                  hover:bg-border hover:border-input transition-colors duration-150"
               >
-                <a.icon className="w-3.5 h-3.5 text-[#605E5C]" />
+                <a.icon className="w-3.5 h-3.5 text-muted-foreground" />
                 {a.label}
               </Link>
             ))}

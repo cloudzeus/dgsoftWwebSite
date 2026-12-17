@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { normalizeAfm, validAfm } from "@/lib/afm/core";
-import { DOC_KEYS, type DocKey } from "@/lib/ai-skills-documents";
-import { ADMIN_PATH, currentVisitor, documentsUrl, loadDossier, mailDocuments, readDocs, sendReceipt, standing, type DocEntry, type Dossier } from "@/lib/ai-skills-dossier";
+import { declarationText, type GovFields } from "@/lib/ai-skills-declarations";
+import { DOC_KEYS, isGov, isOurs, type DocKey } from "@/lib/ai-skills-documents";
+import { ADMIN_PATH, companyOf, currentVisitor, documentsUrl, loadDossier, mailDocuments, readDocs, requested, sendReceipt, standing, type DocEntry, type Dossier } from "@/lib/ai-skills-dossier";
 import { removePrivate } from "@/lib/private-files";
 import { isSuperAdmin } from "@/lib/super-admin";
 
@@ -14,7 +15,7 @@ export type AccountantInput = { name: string; email: string; phone: string };
 
 const MAIL_FAILED = "Το email δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο.";
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
-const asJson = (docs: DocEntry[]) => docs.map(({ key, by }) => ({ key, by }));
+const asJson = (docs: DocEntry[]) => docs.map(({ key, by, fields }) => ({ key, by, ...(fields && { fields }) }));
 
 /** Stores the accountant and mails them their own link. A different address gets a new link and the old one stops working. */
 async function mailAccountant(d: Dossier, input: AccountantInput, docs: DocEntry[]): Promise<Result> {
@@ -51,8 +52,8 @@ export async function saveDocuments(requestId: string, keys: string[], afm: stri
     await prisma.aiSkillsRequest.update({ where: { id: requestId }, data: { afm: value } });
   }
   const before = readDocs(request.dossier?.docs);
-  const docs: DocEntry[] = DOC_KEYS.filter((key) => keys.includes(key) || request.dossier?.files.some((f) => f.docKey === key)).map((key) => ({ key, by: before.find((x) => x.key === key)?.by ?? "customer" }));
-  if (!docs.length) return { error: "Διαλέξτε τουλάχιστον ένα έγγραφο." };
+  const docs: DocEntry[] = DOC_KEYS.filter((key) => keys.includes(key) || request.dossier?.files.some((f) => f.docKey === key)).map((key) => before.find((x) => x.key === key) ?? { key, by: isOurs(key) ? "dgsoft" : "customer" });
+  if (!requested(docs).length) return { error: "Διαλέξτε τουλάχιστον ένα έγγραφο από τον πελάτη." };
   const saved = await prisma.aiSkillsDossier.upsert({ where: { requestId }, create: { requestId, docs: asJson(docs) }, update: { docs: asJson(docs) } });
   if (send) {
     const mail = await mailDocuments((await loadDossier({ id: saved.id }))!, "request", "customer");
@@ -89,9 +90,32 @@ export async function sendAccountant(requestId: string, input: AccountantInput, 
   await requireSuper();
   const d = await loadDossier({ requestId });
   if (!d) return { error: "Αποθηκεύστε πρώτα ποια έγγραφα χρειάζονται." };
-  const docs = d.docs.map(({ key }): DocEntry => ({ key, by: keys.includes(key) ? "accountant" : "customer" }));
+  const docs = d.docs.map((x): DocEntry => (x.by === "dgsoft" || isGov(x.key) ? x : { ...x, by: keys.includes(x.key) ? "accountant" : "customer" }));
   if (!docs.some((x) => x.by === "accountant")) return { error: "Διαλέξτε τι θα ζητήσετε από τον λογιστή." };
   return mailAccountant(d, input, docs);
+}
+
+/** A form of ours goes to the customer for signature, or comes back to us. No email leaves from here. */
+export async function setForSignature(requestId: string, key: DocKey, toCustomer: boolean): Promise<Result> {
+  await requireSuper();
+  const d = await loadDossier({ requestId });
+  if (!d || !isOurs(key)) return { error: "Το έγγραφο δεν βρέθηκε." };
+  await prisma.aiSkillsDossier.update({ where: { id: d.id }, data: { docs: asJson(d.docs.map((x) => (x.key === key ? { ...x, by: toCustomer ? "customer" : "dgsoft" } : x))) } });
+  revalidatePath(ADMIN_PATH, "layout");
+  return {};
+}
+
+/** Puts the text of a gov.gr declaration on the customer's page. No email leaves from here. */
+export async function saveGovText(requestId: string, key: DocKey, input: GovFields): Promise<Result> {
+  await requireSuper();
+  const d = await loadDossier({ requestId });
+  if (!d || !isGov(key) || !d.docs.some((x) => x.key === key)) return { error: "Το έγγραφο δεν βρέθηκε." };
+  const fields: GovFields = { registered: clean(input?.registered, 10), exempt: clean(input?.exempt, 300).replace(/\.$/, ""), fte: clean(input?.fte, 4), job: clean(input?.job, 80), extra: (Array.isArray(input?.extra) ? input.extra : []).slice(0, 5).map((x) => clean(x, 120)) };
+  const made = declarationText(key, fields, companyOf(d), d.request.afm ?? "");
+  if ("error" in made) return made;
+  await prisma.aiSkillsDossier.update({ where: { id: d.id }, data: { docs: asJson(d.docs.map((x) => (x.key === key ? { key, by: "customer", fields } : x))) } });
+  revalidatePath(ADMIN_PATH, "layout");
+  return {};
 }
 
 /** The person overrules the AI, either way. */
@@ -114,8 +138,8 @@ async function visitor() {
 
 export async function assignDocument(key: DocKey, toAccountant: boolean): Promise<Result> {
   const v = await visitor();
-  if (v?.who !== "customer" || !v.mine.includes(key)) return { error: EXPIRED };
-  await prisma.aiSkillsDossier.update({ where: { id: v.dossier.id }, data: { docs: asJson(v.dossier.docs.map((x) => (x.key === key ? { key, by: toAccountant ? "accountant" : "customer" } : x))) } });
+  if (v?.who !== "customer" || !v.mine.includes(key) || isGov(key)) return { error: EXPIRED };
+  await prisma.aiSkillsDossier.update({ where: { id: v.dossier.id }, data: { docs: asJson(v.dossier.docs.map((x) => (x.key === key ? { ...x, by: toAccountant ? "accountant" : "customer" } : x))) } });
   revalidatePath("/dikaiologitika");
   return {};
 }
@@ -132,7 +156,7 @@ export async function sendMyAccountant(input: AccountantInput): Promise<Result> 
 
 async function myFile(id: string) {
   const v = await visitor();
-  const file = v?.dossier.files.find((f) => f.id === id && v.mine.includes(f.docKey as DocKey) && (v.who === "customer" || f.by === "accountant"));
+  const file = v?.dossier.files.find((f) => f.id === id && v.mine.includes(f.docKey as DocKey) && f.by !== "dgsoft" && (v.who === "customer" || f.by === "accountant"));
   return file ?? null;
 }
 

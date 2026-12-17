@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Όροι Χρήσης | Admin" };
 export default async function AdminTermsPage() {
   const data = await getAdminLegalPage("terms");
   return (
-    <div className="flex flex-1 flex-col p-6">
+    <div className="flex flex-1 flex-col">
       <LegalPageEditor initial={data} pageLabel="Όροι Χρήσης" />
     </div>
   );

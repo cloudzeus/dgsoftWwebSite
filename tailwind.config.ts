@@ -94,6 +94,14 @@ const config: Config = {
   			]
   		},
   		fontSize: {
+  			/* The admin sets these in globals.css, everywhere else the fallback is Tailwind's own size */
+  			xs: ['var(--text-xs, 0.75rem)', { lineHeight: 'var(--leading-xs, 1rem)' }],
+  			sm: ['var(--text-sm, 0.875rem)', { lineHeight: 'var(--leading-sm, 1.25rem)' }],
+  			base: ['var(--text-base, 1rem)', { lineHeight: 'var(--leading-base, 1.5rem)' }],
+  			lg: ['var(--text-lg, 1.125rem)', { lineHeight: 'var(--leading-lg, 1.75rem)' }],
+  			xl: ['var(--text-xl, 1.25rem)', { lineHeight: 'var(--leading-xl, 1.75rem)' }],
+  			'2xl': ['var(--text-2xl, 1.5rem)', { lineHeight: 'var(--leading-2xl, 2rem)' }],
+  			'3xl': ['var(--text-3xl, 1.875rem)', { lineHeight: 'var(--leading-3xl, 2.25rem)' }],
   			'display-xl': [
   				'clamp(3rem, 8vw, 8rem)',
   				{

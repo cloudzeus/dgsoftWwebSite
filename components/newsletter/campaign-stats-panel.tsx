@@ -37,9 +37,9 @@ function Kpi({ label, value, sub, tone }: { label: string; value: React.ReactNod
     tone === "ok" ? "text-emerald-600" : tone === "warn" ? "text-amber-600" : tone === "bad" ? "text-red-600" : "text-foreground";
   return (
     <div className="rounded-lg border bg-card p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[length:var(--text-2xs)] font-medium text-muted-foreground">{label}</p>
       <p className={`mt-1 text-2xl font-bold tabular-nums ${toneClass}`}>{value}</p>
-      {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="text-[length:var(--text-2xs)] text-muted-foreground">{sub}</p>}
     </div>
   );
 }
@@ -152,7 +152,7 @@ export function CampaignStatsPanel({
         </div>
 
         {stats?.mailgunError && (
-          <div className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
+          <div className="rounded border border-amber-200 bg-amber-50 p-2 text-[length:var(--text-2xs)] text-amber-800">
             Τα δεδομένα παράδοσης/ανοιγμάτων δεν φορτώθηκαν από το Mailgun: {stats.mailgunError}
           </div>
         )}

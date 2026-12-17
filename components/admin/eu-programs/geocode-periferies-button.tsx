@@ -51,7 +51,7 @@ export function GeocodePeriferiesButton() {
       ) : (
         <MapPin className="w-4 h-4" />
       )}
-      Get coordinates
+      Εύρεση συντεταγμένων
     </Button>
   );
 }

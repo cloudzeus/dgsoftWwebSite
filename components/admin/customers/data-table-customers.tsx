@@ -234,10 +234,10 @@ function CustomerMapTab({ customer }: { customer: Customer }) {
 
     if (geocodeLoading) {
         return (
-            <div className="bg-white rounded-lg border border-[#EDEBE9] p-4 text-center">
-                <Loader2 className="w-6 h-6 mx-auto text-[#A19F9D] animate-spin mb-2" />
-                <p className="text-xs font-medium text-[#605E5C]">Αναζήτηση τοποθεσίας…</p>
-                <p className="text-[10px] text-[#A19F9D] mt-1">{addressQuery}</p>
+            <div className="bg-white rounded-lg border border-border p-4 text-center">
+                <Loader2 className="w-6 h-6 mx-auto text-muted-foreground animate-spin mb-2" />
+                <p className="text-xs font-medium text-muted-foreground">Αναζήτηση τοποθεσίας…</p>
+                <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-1">{addressQuery}</p>
             </div>
         )
     }
@@ -245,12 +245,12 @@ function CustomerMapTab({ customer }: { customer: Customer }) {
     if (geocodeError) {
         const searchUrl = `https://www.openstreetmap.org/search?query=${encodeURIComponent(addressQuery)}`
         return (
-            <div className="bg-white rounded-lg border border-[#EDEBE9] p-4 text-center">
-                <MapPin className="w-6 h-6 mx-auto text-[#A19F9D] mb-2" />
-                <p className="text-xs font-medium text-[#605E5C]">Δεν βρέθηκε τοποθεσία</p>
-                <p className="text-[10px] text-[#A19F9D] mt-1">{geocodeError}</p>
+            <div className="bg-white rounded-lg border border-border p-4 text-center">
+                <MapPin className="w-6 h-6 mx-auto text-muted-foreground mb-2" />
+                <p className="text-xs font-medium text-muted-foreground">Δεν βρέθηκε τοποθεσία</p>
+                <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-1">{geocodeError}</p>
                 {addressQuery && (
-                    <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-[#0078D4] underline">
+                    <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-primary underline">
                         Αναζήτηση στο OpenStreetMap
                     </a>
                 )}
@@ -260,26 +260,29 @@ function CustomerMapTab({ customer }: { customer: Customer }) {
 
     if (!addressQuery) {
         return (
-            <div className="bg-white rounded-lg border border-[#EDEBE9] p-4 text-center">
-                <MapPin className="w-6 h-6 mx-auto text-[#C8C6C4] mb-2" />
-                <p className="text-xs font-medium text-[#605E5C]">Δεν υπάρχουν συντεταγμένες ή διεύθυνση</p>
-                <p className="text-[10px] text-[#A19F9D] mt-1">Προσθέστε διεύθυνση, ΤΚ ή πόλη, ή χρησιμοποιήστε &quot;Λήψη συντεταγμένων&quot;.</p>
+            <div className="bg-white rounded-lg border border-border p-4 text-center">
+                <MapPin className="w-6 h-6 mx-auto text-muted-foreground mb-2" />
+                <p className="text-xs font-medium text-muted-foreground">Δεν υπάρχουν συντεταγμένες ή διεύθυνση</p>
+                <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-1">Προσθέστε διεύθυνση, ΤΚ ή πόλη, ή χρησιμοποιήστε &quot;Λήψη συντεταγμένων&quot;.</p>
             </div>
         )
     }
 
     const searchUrl = `https://www.openstreetmap.org/search?query=${encodeURIComponent(addressQuery)}`
     return (
-        <div className="bg-white rounded-lg border border-[#EDEBE9] p-4 text-center">
-            <MapPin className="w-6 h-6 mx-auto text-[#A19F9D] mb-2" />
-            <p className="text-xs font-medium text-[#605E5C]">Δεν βρέθηκε τοποθεσία για αυτή τη διεύθυνση</p>
-            <p className="text-[10px] text-[#A19F9D] mt-1">{addressQuery}</p>
-            <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-[#0078D4] underline">
+        <div className="bg-white rounded-lg border border-border p-4 text-center">
+            <MapPin className="w-6 h-6 mx-auto text-muted-foreground mb-2" />
+            <p className="text-xs font-medium text-muted-foreground">Δεν βρέθηκε τοποθεσία για αυτή τη διεύθυνση</p>
+            <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-1">{addressQuery}</p>
+            <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-primary underline">
                 Αναζήτηση στο OpenStreetMap
             </a>
         </div>
     )
 }
+
+/** Mostly empty: they open from «Στήλες» and in the row details. */
+const RARE_COLUMNS = { COUNTRY: false, PHONE02: false, CCCEMAILMAR: false, ISPROSP: false, numEmployees: false, TRDPGROUP: false, TRDBUSINESS: false, REMARKS: false }
 
 export function CustomersDataTable({ data: initialData, lookups = defaultLookups, addressRegionMap = {} }: { data: Customer[]; lookups?: SoftOneLookups; addressRegionMap?: Record<string, { path: string; periferiaId: string }> }) {
     const router = useRouter()
@@ -457,7 +460,7 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                 if (result.updated > 0) router.refresh()
             }
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Get coordinates failed")
+            toast.error(e instanceof Error ? e.message : "Οι συντεταγμένες δεν βρέθηκαν")
         }
     }
 
@@ -524,7 +527,7 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                 const logo = row.original.logo?.trim()
                 const fallbackSrc = "https://ui-avatars.com/api/?name=" + encodeURIComponent(row.original.NAME ?? "")
                 return (
-                    <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#F3F2F1] border border-[#EDEBE9] shrink-0 flex items-center justify-center p-1">
+                    <div className="w-9 h-9 rounded-lg overflow-hidden bg-muted border border-border shrink-0 flex items-center justify-center p-1">
                         <img
                             src={logo || fallbackSrc}
                             alt=""
@@ -538,40 +541,40 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
         },
         {
             accessorKey: "NAME",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Εταιρεία</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Εταιρεία</span>,
             cell: ({ row }) => {
                 const kadCount = row.original.kads?.length ?? 0
                 return (
                     <div className="flex flex-col gap-0.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-[#201F1E]">{row.original.NAME}</span>
-                            <Badge variant="secondary" className="text-[10px] font-semibold px-1.5 py-0 h-4 bg-[#EFF6FC] text-[#0078D4] border border-[#C7E0F4]">
-                                {kadCount} KAD{kadCount !== 1 ? "s" : ""}
+                        <div className="flex min-w-[16rem] items-center gap-2 flex-wrap">
+                            <span className="text-sm font-semibold text-foreground">{row.original.NAME}</span>
+                            <Badge variant="secondary" className="text-[length:var(--text-2xs)] font-semibold px-1.5 py-0 h-4 bg-primary/10 text-primary border border-primary/30">
+                                {kadCount} ΚΑΔ
                             </Badge>
                         </div>
-                        <span className="text-[11px] text-[#A19F9D] font-mono">{row.original.AFM}</span>
+                        <span className="text-xs text-muted-foreground font-mono">{row.original.AFM}</span>
                     </div>
                 )
             }
         },
         {
             accessorKey: "CODE",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Κωδικός</span>,
-            cell: ({ row }) => <code className="text-xs font-mono bg-[#F3F2F1] border border-[#EDEBE9] px-1.5 py-0.5 rounded text-[#605E5C]">{row.original.CODE}</code>
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Κωδικός</span>,
+            cell: ({ row }) => <code className="text-xs font-mono bg-muted border border-border px-1.5 py-0.5 rounded text-muted-foreground">{row.original.CODE}</code>
         },
         {
             id: "COUNTRY",
             accessorKey: "COUNTRY",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Χώρα</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Χώρα</span>,
             cell: ({ row }) => {
                 const code = (row.original as Customer).COUNTRY
                 const name = code != null ? lookups.countries[code] : null
-                return <span className="text-xs text-[#605E5C]">{name ?? (code != null ? String(code) : "—")}</span>
+                return <span className="text-xs text-muted-foreground">{name ?? (code != null ? String(code) : "—")}</span>
             }
         },
         {
             accessorKey: "displayAtCarousel",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Αρχική</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Αρχική</span>,
             cell: ({ row }) => {
                 const c = row.original
                 const hasLogo = !!(c.logo?.trim())
@@ -609,35 +612,35 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
         },
         {
             accessorKey: "PHONE02",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Τηλ.2</span>,
-            cell: ({ row }) => <span className="text-xs font-mono text-[#605E5C]">{(row.original as Customer).PHONE02 ?? "—"}</span>
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Τηλ.2</span>,
+            cell: ({ row }) => <span className="text-xs font-mono text-muted-foreground">{(row.original as Customer).PHONE02 ?? "—"}</span>
         },
         {
             accessorKey: "EMAILACC",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Email Λογ.</span>,
-            cell: ({ row }) => <span className="text-xs truncate max-w-[120px] block text-[#605E5C]" title={(row.original as Customer).EMAILACC ?? undefined}>{(row.original as Customer).EMAILACC ?? "—"}</span>
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Email Λογ.</span>,
+            cell: ({ row }) => <span className="text-xs truncate max-w-[7.5rem] block text-muted-foreground" title={(row.original as Customer).EMAILACC ?? undefined}>{(row.original as Customer).EMAILACC ?? "—"}</span>
         },
         {
             accessorKey: "CCCEMAILMAR",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Email Μαρ.</span>,
-            cell: ({ row }) => <span className="text-xs truncate max-w-[120px] block text-[#605E5C]" title={(row.original as Customer).CCCEMAILMAR ?? undefined}>{(row.original as Customer).CCCEMAILMAR ?? "—"}</span>
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Email Μαρ.</span>,
+            cell: ({ row }) => <span className="text-xs truncate max-w-[7.5rem] block text-muted-foreground" title={(row.original as Customer).CCCEMAILMAR ?? undefined}>{(row.original as Customer).CCCEMAILMAR ?? "—"}</span>
         },
         {
             accessorKey: "website",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Web</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Web</span>,
             cell: ({ row }) => {
                 const url = row.original.website ?? (row.original as Customer).WEBPAGE
-                return url ? <a href={url.startsWith("http") ? url : `https://${url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-[#0078D4] hover:underline truncate max-w-[100px] block" title={url}>{url.replace(/^https?:\/\//, "").slice(0, 20)}{url.length > 20 ? "…" : ""}</a> : <span className="text-[#A19F9D]">—</span>
+                return url ? <a href={url.startsWith("http") ? url : `https://${url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate max-w-[6.25rem] block" title={url}>{url.replace(/^https?:\/\//, "").slice(0, 20)}{url.length > 20 ? "…" : ""}</a> : <span className="text-muted-foreground">—</span>
             }
         },
         {
             accessorKey: "ISACTIVE",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Ενεργός</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Ενεργός</span>,
             cell: ({ row }) => {
                 const v = (row.original as Customer).ISACTIVE
-                return v == null ? <span className="text-[#A19F9D] text-xs">—</span> : (
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${v ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#F3F2F1] text-[#605E5C] border border-[#EDEBE9]'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${v ? 'bg-emerald-500' : 'bg-[#C8C6C4]'}`} />
+                return v == null ? <span className="text-muted-foreground text-xs">—</span> : (
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${v ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-muted text-muted-foreground border border-border'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${v ? 'bg-emerald-500' : 'bg-input'}`} />
                         {v ? "Ναι" : "Όχι"}
                     </span>
                 )
@@ -645,43 +648,43 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
         },
         {
             accessorKey: "ISPROSP",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Υποψήφιος</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Υποψήφιος</span>,
             cell: ({ row }) => {
                 const v = (row.original as Customer).ISPROSP
-                return v == null ? <span className="text-[#A19F9D]">—</span> : <span className="text-xs text-[#605E5C]">{v ? "Ναι" : "Όχι"}</span>
+                return v == null ? <span className="text-muted-foreground">—</span> : <span className="text-xs text-muted-foreground">{v ? "Ναι" : "Όχι"}</span>
             }
         },
         {
             accessorKey: "numEmployees",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Εργαζόμενοι</span>,
-            cell: ({ row }) => <span className="text-xs font-medium text-[#605E5C]">{row.original.numEmployees ?? "—"}</span>
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Εργαζόμενοι</span>,
+            cell: ({ row }) => <span className="text-xs font-medium text-muted-foreground">{row.original.numEmployees ?? "—"}</span>
         },
         {
             id: "TRDPGROUP",
             accessorKey: "TRDPGROUP",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Τρ.Όμιλος</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Τρ.Όμιλος</span>,
             cell: ({ row }) => {
                 const code = (row.original as Customer).TRDPGROUP
                 const name = code != null ? lookups.trdpGroups[code] : null
-                return <span className="text-xs text-[#605E5C]">{name ?? (code != null ? String(code) : "—")}</span>
+                return <span className="text-xs text-muted-foreground">{name ?? (code != null ? String(code) : "—")}</span>
             }
         },
         {
             id: "TRDBUSINESS",
             accessorKey: "TRDBUSINESS",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Επιχείρηση</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Επιχείρηση</span>,
             cell: ({ row }) => {
                 const code = (row.original as Customer).TRDBUSINESS
                 const name = code != null ? lookups.trdBusinesses[code] : null
-                return <span className="text-xs text-[#605E5C]">{name ?? (code != null ? String(code) : "—")}</span>
+                return <span className="text-xs text-muted-foreground">{name ?? (code != null ? String(code) : "—")}</span>
             }
         },
         {
             accessorKey: "REMARKS",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Παρατηρήσεις</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Παρατηρήσεις</span>,
             cell: ({ row }) => {
                 const r = (row.original as Customer).REMARKS
-                return r ? <span className="text-xs text-[#A19F9D] max-w-[140px] truncate block" title={r}>{r}</span> : <span className="text-[#A19F9D]">—</span>
+                return r ? <span className="text-xs text-muted-foreground max-w-[8.75rem] truncate block" title={r}>{r}</span> : <span className="text-muted-foreground">—</span>
             }
         },
         {
@@ -689,11 +692,11 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
             cell: ({ row }) => (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
-                        <Button variant="outline" size="sm" className="h-8 px-3 text-[12px] font-semibold text-[#201F1E] border-[#C8C6C4] hover:bg-[#EDEBE9] rounded gap-1">
-                            Ενέργειες <ChevronDown className="w-3.5 h-3.5 text-[#A19F9D]" />
+                        <Button variant="outline" size="sm" className="h-8 px-3 text-xs font-semibold text-foreground border-input hover:bg-border rounded gap-1">
+                            Ενέργειες <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-[180px] text-xs">
+                    <DropdownMenuContent align="end" className="w-[11.25rem] text-xs">
                         <DropdownMenuItem onClick={() => { /* edit */
                             const c = row.original as Customer;
                             setEditingCustomer(c);
@@ -731,7 +734,7 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                 })),
                             } as any);
                             setIsDialogOpen(true);
-                        }}><Edit3 className="w-4 h-4 mr-2 text-[#0078D4]" /> Επεξεργασία</DropdownMenuItem>
+                        }}><Edit3 className="w-4 h-4 mr-2 text-primary" /> Επεξεργασία</DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -748,7 +751,7 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                     error: (err) => err?.message ?? "Sync failed",
                                 });
                             }}
-                            className="text-[#0078D4]"
+                            className="text-primary"
                         >
                             <Zap className="w-4 h-4 mr-2" /> Συγχρ. KADs
                         </DropdownMenuItem>
@@ -794,46 +797,46 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
         const trdpGroupName = customer.TRDPGROUP != null ? lookups.trdpGroups[customer.TRDPGROUP] : null
         const trdBusinessName = customer.TRDBUSINESS != null ? lookups.trdBusinesses[customer.TRDBUSINESS] : null
         return (
-            <div className="mx-4 mb-3 mt-1 rounded-lg border border-[#EDEBE9] bg-[#F3F2F1] overflow-hidden">
+            <div className="mx-4 mb-3 mt-1 rounded-lg border border-border bg-muted overflow-hidden">
                 <Tabs value={expandedRowTab} onValueChange={(v) => setExpandedRowTab(v as "stats" | "map" | "kads")}>
                     <div className="px-4 pt-3">
-                        <TabsList className="mb-0 bg-white border border-[#EDEBE9] p-0.5 h-8 rounded gap-0.5 w-fit">
-                            <TabsTrigger value="stats" className="data-[state=active]:bg-[#F3F2F1] data-[state=active]:text-[#201F1E] text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">Στοιχεία</TabsTrigger>
-                            <TabsTrigger value="kads" className="data-[state=active]:bg-[#F3F2F1] data-[state=active]:text-[#201F1E] text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">KAD ({customer.kads?.length || 0})</TabsTrigger>
-                            <TabsTrigger value="map" className="data-[state=active]:bg-[#F3F2F1] data-[state=active]:text-[#201F1E] text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">Χάρτης</TabsTrigger>
+                        <TabsList className="mb-0 bg-white border border-border p-0.5 h-8 rounded gap-0.5 w-fit">
+                            <TabsTrigger value="stats" className="data-[state=active]:bg-muted data-[state=active]:text-foreground text-xs font-semibold px-4 rounded h-7">Στοιχεία</TabsTrigger>
+                            <TabsTrigger value="kads" className="data-[state=active]:bg-muted data-[state=active]:text-foreground text-xs font-semibold px-4 rounded h-7">KAD ({customer.kads?.length || 0})</TabsTrigger>
+                            <TabsTrigger value="map" className="data-[state=active]:bg-muted data-[state=active]:text-foreground text-xs font-semibold px-4 rounded h-7">Χάρτης</TabsTrigger>
                         </TabsList>
                     </div>
 
                     <TabsContent value="stats" className="animate-in fade-in duration-300 p-4">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#EDEBE9] rounded-lg overflow-hidden mb-3">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border rounded-lg overflow-hidden mb-3">
                             <div className="bg-white px-3 py-2">
-                                <p className="flex items-center gap-1 text-[10px] font-bold text-[#A19F9D] uppercase tracking-wide mb-1"><Users2 className="w-3 h-3" /> Εργαζόμενοι</p>
+                                <p className="flex items-center gap-1 text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1"><Users2 className="w-3 h-3" /> Εργαζόμενοι</p>
                                 <div className="flex items-baseline gap-1">
-                                    <span className="text-sm font-bold text-[#201F1E]">{customer.numEmployees ?? "0"}</span>
-                                    <span className="text-[11px] text-[#A19F9D]">FTEs</span>
+                                    <span className="text-sm font-bold text-foreground">{customer.numEmployees ?? "0"}</span>
+                                    <span className="text-xs text-muted-foreground">FTEs</span>
                                 </div>
                             </div>
                             <div className="bg-white px-3 py-2">
-                                <p className="flex items-center gap-1 text-[10px] font-bold text-[#A19F9D] uppercase tracking-wide mb-1"><Calendar className="w-3 h-3" /> Ίδρυση</p>
-                                <span className="text-sm font-semibold text-[#201F1E]">{toDateInputValue(customer.registDate) || "—"}</span>
+                                <p className="flex items-center gap-1 text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1"><Calendar className="w-3 h-3" /> Ίδρυση</p>
+                                <span className="text-sm font-semibold text-foreground">{toDateInputValue(customer.registDate) || "—"}</span>
                             </div>
                             <div className="bg-white px-3 py-2">
-                                <p className="text-[10px] font-bold text-[#A19F9D] uppercase tracking-wide mb-1">Χώρα</p>
-                                <span className="text-xs font-semibold text-[#605E5C]">{countryName ?? (customer.COUNTRY != null ? String(customer.COUNTRY) : "—")}</span>
+                                <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1">Χώρα</p>
+                                <span className="text-xs font-semibold text-muted-foreground">{countryName ?? (customer.COUNTRY != null ? String(customer.COUNTRY) : "—")}</span>
                             </div>
                             <div className="bg-white px-3 py-2">
-                                <p className="text-[10px] font-bold text-[#A19F9D] uppercase tracking-wide mb-1">Όμιλος / Επιχείρηση</p>
-                                <p className="text-xs font-semibold text-[#605E5C]">{trdpGroupName ?? "—"}{trdBusinessName ? ` · ${trdBusinessName}` : ""}</p>
+                                <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1">Όμιλος / Επιχείρηση</p>
+                                <p className="text-xs font-semibold text-muted-foreground">{trdpGroupName ?? "—"}{trdBusinessName ? ` · ${trdBusinessName}` : ""}</p>
                             </div>
                             <div className="md:col-span-2 bg-white px-3 py-2 grid grid-cols-2 gap-3">
                                 <div>
-                                    <p className="text-[10px] font-bold text-[#A19F9D] uppercase tracking-wide mb-1">Τοποθεσία</p>
-                                    <p className="text-xs font-semibold text-[#605E5C] flex items-center gap-1"><MapPin className="w-2.5 h-2.5 text-red-400 shrink-0" />{[customer.ADDRESS, customer.CITY].map((v) => (v != null && typeof v === "string" ? v : "")).filter(Boolean).join(", ") || "—"}</p>
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1">Τοποθεσία</p>
+                                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1"><MapPin className="w-2.5 h-2.5 text-red-400 shrink-0" />{[customer.ADDRESS, customer.CITY].map((v) => (v != null && typeof v === "string" ? v : "")).filter(Boolean).join(", ") || "—"}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-[#A19F9D] uppercase tracking-wide mb-1">Νομικό Καθεστώς</p>
-                                    <p className="text-xs font-semibold text-[#0078D4]">{customer.legalStatus != null && typeof customer.legalStatus === "string" ? customer.legalStatus : "—"}</p>
-                                    <p className="text-[11px] text-[#A19F9D] mt-0.5">Μορφή: {legalFormLabel((customer as any).legalForm)}</p>
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1">Νομικό Καθεστώς</p>
+                                    <p className="text-xs font-semibold text-primary">{customer.legalStatus != null && typeof customer.legalStatus === "string" ? customer.legalStatus : "—"}</p>
+                                    <p className="text-xs text-muted-foreground mt-0.5">Μορφή: {legalFormLabel((customer as any).legalForm)}</p>
                                 </div>
                             </div>
                             {addressRegionMap && (() => {
@@ -842,47 +845,47 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                 if (!mapping) return null
                                 return (
                                     <div className="md:col-span-2 bg-amber-50/50 px-3 py-2 border-l-2 border-amber-300">
-                                        <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wide mb-1">Περιφέρεια</p>
+                                        <p className="text-[length:var(--text-2xs)] font-bold text-amber-600 mb-1">Περιφέρεια</p>
                                         <p className="text-xs font-semibold text-amber-800">{mapping.path}</p>
                                     </div>
                                 )
                             })()}
                         </div>
-                        <div className="flex flex-wrap gap-0 bg-[#201F1E] rounded-lg overflow-hidden">
-                            <div className="flex items-center gap-2 px-3 py-2 text-xs border-r border-white/10"><Mail className="w-3 h-3 text-[#C7E0F4] shrink-0" /><span className="font-medium text-white">{customer.EMAIL ?? "—"}</span></div>
+                        <div className="flex flex-wrap gap-0 bg-foreground rounded-lg overflow-hidden">
+                            <div className="flex items-center gap-2 px-3 py-2 text-xs border-r border-white/10"><Mail className="w-3 h-3 text-primary/30 shrink-0" /><span className="font-medium text-white">{customer.EMAIL ?? "—"}</span></div>
                             <div className="flex items-center gap-2 px-3 py-2 border-r border-white/10 text-xs"><Phone className="w-3 h-3 text-emerald-400 shrink-0" /><span className="font-medium text-white">{customer.PHONE01 ?? "—"}</span></div>
                             <div className="flex items-center gap-2 px-3 py-2 text-xs ml-auto"><Globe className="w-3 h-3 text-sky-400 shrink-0" /><a href={customer.website || "#"} target="_blank" rel="noopener noreferrer" className="font-medium text-white underline decoration-sky-400/30 hover:text-sky-400">{customer.website ? "Web" : "—"}</a></div>
                         </div>
                     </TabsContent>
 
-                    <TabsContent value="map" className="mt-0 p-4 min-h-[250px]">
+                    <TabsContent value="map" className="mt-0 p-4 min-h-[15.625rem]">
                         {expandedRowTab === "map" && <CustomerMapTab customer={customer} />}
                     </TabsContent>
 
                     <TabsContent value="kads" className="p-4">
-                        <div className="bg-white rounded-lg border border-[#EDEBE9] overflow-hidden">
+                        <div className="bg-white rounded-lg border border-border overflow-hidden">
                             <table className="w-full text-xs">
-                                <thead className="bg-[#F3F2F1] border-b border-[#EDEBE9]">
+                                <thead className="bg-muted border-b border-border">
                                     <tr>
-                                        <th className="px-4 py-2 text-left text-[10px] font-bold uppercase text-[#A19F9D] tracking-wide">Κωδικός</th>
-                                        <th className="px-4 py-2 text-left text-[10px] font-bold uppercase text-[#A19F9D] tracking-wide">Περιγραφή</th>
-                                        <th className="px-4 py-2 text-right text-[10px] font-bold uppercase text-[#A19F9D] tracking-wide">Κατάσταση</th>
+                                        <th className="px-4 py-2 text-left text-[length:var(--text-2xs)] font-bold text-muted-foreground">Κωδικός</th>
+                                        <th className="px-4 py-2 text-left text-[length:var(--text-2xs)] font-bold text-muted-foreground">Περιγραφή</th>
+                                        <th className="px-4 py-2 text-right text-[length:var(--text-2xs)] font-bold text-muted-foreground">Κατάσταση</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#EDEBE9]">
+                                <tbody className="divide-y divide-border">
                                     {customer.kads?.map((k, i) => (
-                                        <tr key={i} className="hover:bg-[#F3F2F1]/50">
-                                            <td className="px-4 py-2 font-mono text-xs font-semibold text-[#0078D4]">{k.firm_act_code}</td>
-                                            <td className="px-4 py-2 text-xs text-[#605E5C]">{k.firm_act_descr}</td>
+                                        <tr key={i} className="hover:bg-muted/50">
+                                            <td className="px-4 py-2 font-mono text-xs font-semibold text-primary">{k.firm_act_code}</td>
+                                            <td className="px-4 py-2 text-xs text-muted-foreground">{k.firm_act_descr}</td>
                                             <td className="px-4 py-2 text-right">{k.firm_act_kind
-                                                ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />Κύριος</span>
-                                                : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#F3F2F1] text-[#A19F9D] border border-[#EDEBE9]"><span className="w-1.5 h-1.5 rounded-full bg-[#C8C6C4] shrink-0" />Δευτερεύων</span>
+                                                ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />Κύριος</span>
+                                                : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground border border-border"><span className="w-1.5 h-1.5 rounded-full bg-input shrink-0" />Δευτερεύων</span>
                                             }</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
-                            {customer.kads?.length === 0 && <div className="p-4 text-center text-[#A19F9D] text-xs font-semibold uppercase tracking-wide">Δεν υπάρχουν ΚΑΔ.</div>}
+                            {customer.kads?.length === 0 && <div className="p-4 text-center text-muted-foreground text-xs font-semibold">Δεν υπάρχουν ΚΑΔ.</div>}
                         </div>
                     </TabsContent>
                 </Tabs>
@@ -898,7 +901,7 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
         <div className="flex flex-col min-h-0 flex-1 gap-3">
             {/* Filter bar */}
             <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
-                <span className="text-[11px] font-semibold text-[#605E5C] mr-1">Εμφάνιση μόνο με:</span>
+                <span className="text-xs font-semibold text-muted-foreground mr-1">Εμφάνιση μόνο με:</span>
                 {([
                     { key: "avatar" as CustomerFilter, icon: <Image className="w-3 h-3 mr-1" />, label: "Λογότυπο" },
                     { key: "webpage" as CustomerFilter, icon: <Link className="w-3 h-3 mr-1" />, label: "Ιστότοπος" },
@@ -909,13 +912,13 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                         key={key}
                         variant={filters[key] ? "default" : "outline"}
                         size="sm"
-                        className={`h-7 px-2.5 text-[11px] font-semibold rounded border ${filters[key] ? 'bg-[#0078D4] text-white border-[#0078D4]' : 'text-[#605E5C] border-[#C8C6C4] hover:bg-[#EDEBE9]'}`}
+                        className={`h-7 px-2.5 text-xs font-semibold rounded border ${filters[key] ? 'bg-primary text-white border-primary' : 'text-muted-foreground border-input hover:bg-border'}`}
                         onClick={() => toggleFilter(key)}
                     >
                         {icon} {label}
                     </Button>
                 ))}
-                <span className="text-[#A19F9D] ml-1 text-[11px]">({filteredData.length} of {data.length})</span>
+                <span className="text-muted-foreground ml-1 text-xs">{filteredData.length.toLocaleString("el-GR")} από {data.length.toLocaleString("el-GR")}</span>
             </div>
 
             <div className="min-h-0 flex-1 flex flex-col">
@@ -923,6 +926,7 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                     columns={columns} data={filteredData} searchPlaceholder="Αναζήτηση με όνομα ή ΑΦΜ..." searchColumn="NAME"
                     onAddClick={() => { setEditingCustomer(null); setFormData(emptyFormData()); setIsDialogOpen(true); }}
                     addButtonLabel="Νέος Πελάτης"
+                    initialColumnVisibility={RARE_COLUMNS}
                     renderExpandedRow={renderExpandedRow}
                 />
             </div>
@@ -930,22 +934,22 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
             {/* Customer Edit Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="max-w-3xl p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-                    <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+                    <DialogHeader className="px-5 py-4 border-b border-border bg-white">
                         <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                                <Building2 className="w-4 h-4 text-[#0078D4]" />
+                            <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                                <Building2 className="w-4 h-4 text-primary" />
                             </div>
                             <div>
-                                <DialogTitle className="text-sm font-bold text-[#201F1E]">
+                                <DialogTitle className="text-sm font-bold text-foreground">
                                     {editingCustomer ? "Επεξεργασία Πελάτη" : "Νέος Πελάτης"}
                                 </DialogTitle>
-                                <DialogDescription className="text-[11px] text-[#A19F9D]">Αποθήκευση: μόνο βάση. Αποθήκευση & ERP: ενημερώνει και το SoftOne.</DialogDescription>
+                                <DialogDescription className="text-xs text-muted-foreground">Αποθήκευση: μόνο βάση. Αποθήκευση & ERP: ενημερώνει και το SoftOne.</DialogDescription>
                             </div>
                         </div>
                     </DialogHeader>
 
                     <Tabs defaultValue="identity" className="w-full">
-                        <div className="bg-white border-b border-[#EDEBE9] px-4">
+                        <div className="bg-white border-b border-border px-4">
                             <TabsList className="w-full justify-start rounded-none bg-transparent p-0 gap-0 h-9">
                                 {[
                                     { value: "identity", label: "Ταυτότητα" },
@@ -954,47 +958,47 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                     { value: "financials", label: "Οικονομικά" },
                                     { value: "branding", label: "Εταιρική Ταυτότητα" },
                                 ].map(tab => (
-                                    <TabsTrigger key={tab.value} value={tab.value} className="text-[11px] font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-[#0078D4] data-[state=active]:bg-transparent data-[state=active]:text-[#0078D4] h-9 px-3 text-[#605E5C]">
+                                    <TabsTrigger key={tab.value} value={tab.value} className="text-xs font-semibold rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary h-9 px-3 text-muted-foreground">
                                         {tab.label}
                                     </TabsTrigger>
                                 ))}
                             </TabsList>
                         </div>
 
-                        <div className="max-h-[55vh] overflow-y-auto bg-[#F3F2F1] px-4 py-4 space-y-3">
+                        <div className="max-h-[55vh] overflow-y-auto bg-muted px-4 py-4 space-y-3">
                             <TabsContent value="identity" className="mt-0 space-y-3">
                                 {/* Company */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Εταιρεία</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Εταιρεία</p>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Επωνυμία</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.NAME ?? ""} onChange={e => setFormData({ ...formData, NAME: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Επωνυμία</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.NAME ?? ""} onChange={e => setFormData({ ...formData, NAME: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Κωδικός ERP</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm font-mono" value={formData.CODE ?? ""} onChange={e => setFormData({ ...formData, CODE: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Κωδικός ERP</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm font-mono" value={formData.CODE ?? ""} onChange={e => setFormData({ ...formData, CODE: e.target.value })} />
                                         </div>
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">AFM (VAT)</Label>
+                                        <Label className="text-xs font-semibold text-muted-foreground">AFM (VAT)</Label>
                                         <div className="flex gap-2 items-center">
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm font-mono flex-1" value={formData.AFM ?? ""} onChange={e => setFormData({ ...formData, AFM: e.target.value })} placeholder="801946016" />
-                                            <Button type="button" size="sm" disabled={isSearchingVat || !formData.AFM?.trim()} onClick={handleFetchVat} className="h-9 px-3 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded">
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm font-mono flex-1" value={formData.AFM ?? ""} onChange={e => setFormData({ ...formData, AFM: e.target.value })} placeholder="801946016" />
+                                            <Button type="button" size="sm" disabled={isSearchingVat || !formData.AFM?.trim()} onClick={handleFetchVat} className="h-9 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded">
                                                 {isSearchingVat ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
                                             </Button>
                                         </div>
-                                        <p className="text-[10px] text-[#A19F9D]">Ανάκτηση στοιχείων από ΓΓΠΣ (ΑΦΜ).</p>
+                                        <p className="text-[length:var(--text-2xs)] text-muted-foreground">Ανάκτηση στοιχείων από ΓΓΠΣ (ΑΦΜ).</p>
                                     </div>
                                 </div>
                                 {/* Classification */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Ταξινόμηση</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Ταξινόμηση</p>
                                     <div className="grid grid-cols-3 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Χώρα</Label>
+                                            <Label className="text-xs font-semibold text-muted-foreground">Χώρα</Label>
                                             <Select value={formData.COUNTRY && String(formData.COUNTRY).trim() ? String(formData.COUNTRY) : "none"} onValueChange={(v) => setFormData({ ...formData, COUNTRY: v === "none" ? "" : v })}>
-                                                <SelectTrigger className="h-9 rounded border-[#C8C6C4] text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
+                                                <SelectTrigger className="h-9 rounded border-input text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="none">—</SelectItem>
                                                     {formData.COUNTRY && String(formData.COUNTRY).trim() && lookups.countries[Number(formData.COUNTRY)] === undefined && (
@@ -1007,9 +1011,9 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                             </Select>
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">TRDPGROUP</Label>
+                                            <Label className="text-xs font-semibold text-muted-foreground">TRDPGROUP</Label>
                                             <Select value={formData.TRDPGROUP && String(formData.TRDPGROUP).trim() ? String(formData.TRDPGROUP) : "none"} onValueChange={(v) => setFormData({ ...formData, TRDPGROUP: v === "none" ? "" : v })}>
-                                                <SelectTrigger className="h-9 rounded border-[#C8C6C4] text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
+                                                <SelectTrigger className="h-9 rounded border-input text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="none">—</SelectItem>
                                                     {formData.TRDPGROUP && String(formData.TRDPGROUP).trim() && lookups.trdpGroups[Number(formData.TRDPGROUP)] === undefined && (
@@ -1022,9 +1026,9 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                             </Select>
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">TRDBUSINESS</Label>
+                                            <Label className="text-xs font-semibold text-muted-foreground">TRDBUSINESS</Label>
                                             <Select value={formData.TRDBUSINESS && String(formData.TRDBUSINESS).trim() ? String(formData.TRDBUSINESS) : "none"} onValueChange={(v) => setFormData({ ...formData, TRDBUSINESS: v === "none" ? "" : v })}>
-                                                <SelectTrigger className="h-9 rounded border-[#C8C6C4] text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
+                                                <SelectTrigger className="h-9 rounded border-input text-sm"><SelectValue placeholder="Select…" /></SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="none">—</SelectItem>
                                                     {formData.TRDBUSINESS && String(formData.TRDBUSINESS).trim() && lookups.trdBusinesses[Number(formData.TRDBUSINESS)] === undefined && (
@@ -1039,27 +1043,27 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Εργαζόμενοι</Label>
-                                            <Input type="number" className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm w-24" value={formData.numEmployees ?? ""} onChange={e => setFormData({ ...formData, numEmployees: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Εργαζόμενοι</Label>
+                                            <Input type="number" className="h-9 rounded border-input focus-visible:ring-primary text-sm w-24" value={formData.numEmployees ?? ""} onChange={e => setFormData({ ...formData, numEmployees: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Ημ. Εγγραφής</Label>
-                                            <Input type="date" className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.registDate ?? ""} onChange={e => setFormData({ ...formData, registDate: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Ημ. Εγγραφής</Label>
+                                            <Input type="date" className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.registDate ?? ""} onChange={e => setFormData({ ...formData, registDate: e.target.value })} />
                                         </div>
                                     </div>
                                 </div>
                                 {/* Legal */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Νομικά Στοιχεία</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Νομικά Στοιχεία</p>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Νομικό καθεστώς</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.legalStatus ?? ""} onChange={e => setFormData({ ...formData, legalStatus: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Νομικό καθεστώς</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.legalStatus ?? ""} onChange={e => setFormData({ ...formData, legalStatus: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Νομική μορφή</Label>
+                                            <Label className="text-xs font-semibold text-muted-foreground">Νομική μορφή</Label>
                                             <Select value={(formData.legalForm && String(formData.legalForm).trim()) ? String(formData.legalForm) : "none"} onValueChange={(v) => setFormData({ ...formData, legalForm: v === "none" ? "" : v })}>
-                                                <SelectTrigger className="h-9 rounded border-[#C8C6C4] text-sm"><SelectValue placeholder="Επιλογή νομικής μορφής…" /></SelectTrigger>
+                                                <SelectTrigger className="h-9 rounded border-input text-sm"><SelectValue placeholder="Επιλογή νομικής μορφής…" /></SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="none">—</SelectItem>
                                                     {LEGAL_FORM_OPTIONS.map((item) => (
@@ -1070,19 +1074,19 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="flex items-center justify-between py-2 px-3 bg-[#F3F2F1] rounded-lg">
+                                        <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                                             <div>
-                                                <Label className="text-[11px] font-semibold text-[#605E5C]">Franchise</Label>
-                                                <p className="text-[10px] text-[#A19F9D]">Λειτουργία franchise</p>
+                                                <Label className="text-xs font-semibold text-muted-foreground">Franchise</Label>
+                                                <p className="text-[length:var(--text-2xs)] text-muted-foreground">Λειτουργία franchise</p>
                                             </div>
-                                            <Switch checked={!!formData.isFranchise} onCheckedChange={(v) => setFormData({ ...formData, isFranchise: !!v })} className="data-[state=checked]:bg-[#0078D4]" />
+                                            <Switch checked={!!formData.isFranchise} onCheckedChange={(v) => setFormData({ ...formData, isFranchise: !!v })} className="data-[state=checked]:bg-primary" />
                                         </div>
-                                        <div className="flex items-center justify-between py-2 px-3 bg-[#F3F2F1] rounded-lg">
+                                        <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                                             <div>
-                                                <Label className="text-[11px] font-semibold text-[#605E5C]">Οικεία Διεύθυνση</Label>
-                                                <p className="text-[10px] text-[#A19F9D]">Κατοικία</p>
+                                                <Label className="text-xs font-semibold text-muted-foreground">Οικεία Διεύθυνση</Label>
+                                                <p className="text-[length:var(--text-2xs)] text-muted-foreground">Κατοικία</p>
                                             </div>
-                                            <Switch checked={!!formData.isHomeAddress} onCheckedChange={(v) => setFormData({ ...formData, isHomeAddress: !!v })} className="data-[state=checked]:bg-[#0078D4]" />
+                                            <Switch checked={!!formData.isHomeAddress} onCheckedChange={(v) => setFormData({ ...formData, isHomeAddress: !!v })} className="data-[state=checked]:bg-primary" />
                                         </div>
                                     </div>
                                 </div>
@@ -1090,91 +1094,91 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
 
                             <TabsContent value="contact" className="mt-0 space-y-3">
                                 {/* Email Addresses */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Διευθύνσεις Email</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Διευθύνσεις Email</p>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">Email</Label>
-                                        <Input type="text" className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.EMAIL ?? ""} onChange={e => setFormData({ ...formData, EMAIL: e.target.value })} placeholder="Πολλαπλά με ;" />
+                                        <Label className="text-xs font-semibold text-muted-foreground">Email</Label>
+                                        <Input type="text" className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.EMAIL ?? ""} onChange={e => setFormData({ ...formData, EMAIL: e.target.value })} placeholder="Πολλαπλά με ;" />
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">Email (λογιστήριο)</Label>
-                                        <Input type="text" className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.EMAILACC ?? ""} onChange={e => setFormData({ ...formData, EMAILACC: e.target.value })} placeholder="Λογ. email (multiple with ;)" />
+                                        <Label className="text-xs font-semibold text-muted-foreground">Email (λογιστήριο)</Label>
+                                        <Input type="text" className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.EMAILACC ?? ""} onChange={e => setFormData({ ...formData, EMAILACC: e.target.value })} placeholder="Λογ. email (multiple with ;)" />
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">CCCEMAILMAR</Label>
-                                        <Input type="text" className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.CCCEMAILMAR ?? ""} onChange={e => setFormData({ ...formData, CCCEMAILMAR: e.target.value })} placeholder="Email Μαρ. (multiple with ;)" />
+                                        <Label className="text-xs font-semibold text-muted-foreground">CCCEMAILMAR</Label>
+                                        <Input type="text" className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.CCCEMAILMAR ?? ""} onChange={e => setFormData({ ...formData, CCCEMAILMAR: e.target.value })} placeholder="Email Μαρ. (multiple with ;)" />
                                     </div>
                                 </div>
                                 {/* Phone & Web */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Τηλέφωνο & Ιστότοπος</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Τηλέφωνο & Ιστότοπος</p>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Τηλέφωνο 1</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.PHONE01 ?? ""} onChange={e => setFormData({ ...formData, PHONE01: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Τηλέφωνο 1</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.PHONE01 ?? ""} onChange={e => setFormData({ ...formData, PHONE01: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Τηλέφωνο 2</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.PHONE02 ?? ""} onChange={e => setFormData({ ...formData, PHONE02: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Τηλέφωνο 2</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.PHONE02 ?? ""} onChange={e => setFormData({ ...formData, PHONE02: e.target.value })} />
                                         </div>
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">Ιστότοπος</Label>
-                                        <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.website ?? ""} onChange={e => setFormData({ ...formData, website: e.target.value })} placeholder="https://…" />
+                                        <Label className="text-xs font-semibold text-muted-foreground">Ιστότοπος</Label>
+                                        <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.website ?? ""} onChange={e => setFormData({ ...formData, website: e.target.value })} placeholder="https://…" />
                                     </div>
                                 </div>
                             </TabsContent>
 
                             <TabsContent value="address" className="mt-0 space-y-3">
                                 {/* Address */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Διεύθυνση</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Διεύθυνση</p>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">Οδός</Label>
-                                        <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.ADDRESS ?? ""} onChange={e => setFormData({ ...formData, ADDRESS: e.target.value })} />
+                                        <Label className="text-xs font-semibold text-muted-foreground">Οδός</Label>
+                                        <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.ADDRESS ?? ""} onChange={e => setFormData({ ...formData, ADDRESS: e.target.value })} />
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">ΤΚ</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.ZIP ?? ""} onChange={e => setFormData({ ...formData, ZIP: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">ΤΚ</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.ZIP ?? ""} onChange={e => setFormData({ ...formData, ZIP: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Πόλη</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.CITY ?? ""} onChange={e => setFormData({ ...formData, CITY: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Πόλη</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.CITY ?? ""} onChange={e => setFormData({ ...formData, CITY: e.target.value })} />
                                         </div>
                                     </div>
                                 </div>
                                 {/* Coordinates */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Συντεταγμένες</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Συντεταγμένες</p>
                                     <div className="flex gap-3 items-end flex-wrap">
-                                        <div className="space-y-1 flex-1 min-w-[120px]">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Γεωγρ. Πλάτος</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm font-mono" value={formData.latitude ?? ""} onChange={e => setFormData({ ...formData, latitude: e.target.value })} placeholder="π.χ. 37.9838" />
+                                        <div className="space-y-1 flex-1 min-w-[7.5rem]">
+                                            <Label className="text-xs font-semibold text-muted-foreground">Γεωγρ. Πλάτος</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm font-mono" value={formData.latitude ?? ""} onChange={e => setFormData({ ...formData, latitude: e.target.value })} placeholder="π.χ. 37.9838" />
                                         </div>
-                                        <div className="space-y-1 flex-1 min-w-[120px]">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Γεωγρ. Μήκος</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm font-mono" value={formData.longitude ?? ""} onChange={e => setFormData({ ...formData, longitude: e.target.value })} placeholder="π.χ. 23.7275" />
+                                        <div className="space-y-1 flex-1 min-w-[7.5rem]">
+                                            <Label className="text-xs font-semibold text-muted-foreground">Γεωγρ. Μήκος</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm font-mono" value={formData.longitude ?? ""} onChange={e => setFormData({ ...formData, longitude: e.target.value })} placeholder="π.χ. 23.7275" />
                                         </div>
-                                        <Button type="button" size="sm" disabled={isResolvingCoords} onClick={handleGetCoordinates} className="h-9 px-3 text-[12px] font-semibold text-[#201F1E] border-[#C8C6C4] hover:bg-[#EDEBE9] rounded border gap-1.5">
+                                        <Button type="button" size="sm" disabled={isResolvingCoords} onClick={handleGetCoordinates} className="h-9 px-3 text-xs font-semibold text-foreground border-input hover:bg-border rounded border gap-1.5">
                                             {isResolvingCoords ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" /> : <MapPin className="w-3.5 h-3.5" />}
                                             Λήψη συντεταγμένων
                                         </Button>
                                     </div>
-                                    <p className="text-[10px] text-[#A19F9D]">Χρησιμοποιεί διεύθυνση/πόλη/ΤΚ για γεωκωδικοποίηση.</p>
+                                    <p className="text-[length:var(--text-2xs)] text-muted-foreground">Χρησιμοποιεί διεύθυνση/πόλη/ΤΚ για γεωκωδικοποίηση.</p>
                                 </div>
                             </TabsContent>
 
                             <TabsContent value="financials" className="mt-0 space-y-3">
                                 {/* Annual Figures */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
                                     <div className="flex items-center justify-between mb-1">
-                                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Ετήσια Στοιχεία</p>
+                                        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Ετήσια Στοιχεία</p>
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            className="h-8 px-3 text-[12px] font-semibold text-[#201F1E] border-[#C8C6C4] hover:bg-[#EDEBE9] rounded"
+                                            className="h-8 px-3 text-xs font-semibold text-foreground border-input hover:bg-border rounded"
                                             onClick={() => setFormData((prev) => ({
                                                 ...prev,
                                                 financials: [...prev.financials, { year: String(new Date().getFullYear() - 1), turnover: "", ebitda: "", netProfit: "", eme: "", assets: "", equity: "", totalDeMinimis3Years: "" }],
@@ -1183,25 +1187,25 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                             <Plus className="w-3 h-3 mr-1" /> Προσθήκη έτους
                                         </Button>
                                     </div>
-                                    <p className="text-[11px] text-[#605E5C]">Ετήσια στοιχεία για τον έλεγχο επιλεξιμότητας.</p>
+                                    <p className="text-xs text-muted-foreground">Ετήσια στοιχεία για τον έλεγχο επιλεξιμότητας.</p>
                                     <div className="space-y-2">
                                         {formData.financials.map((f, index) => (
-                                            <div key={`${f.year}-${index}`} className="grid grid-cols-14 gap-2 px-3 py-2 bg-[#F3F2F1] rounded-lg border border-[#EDEBE9]">
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="Year" value={f.year} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], year: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="Turnover" value={f.turnover} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], turnover: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="EBITDA" value={f.ebitda} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], ebitda: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="Net profit" value={f.netProfit} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], netProfit: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-1 h-8 text-xs rounded border-[#C8C6C4]" placeholder="EME" value={f.eme} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], eme: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="Assets" value={f.assets} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], assets: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="Equity" value={f.equity} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], equity: e.target.value }; return { ...prev, financials: next } })} />
-                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-[#C8C6C4]" placeholder="De Minimis 3y" value={f.totalDeMinimis3Years} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], totalDeMinimis3Years: e.target.value }; return { ...prev, financials: next } })} />
+                                            <div key={`${f.year}-${index}`} className="grid grid-cols-14 gap-2 px-3 py-2 bg-muted rounded-lg border border-border">
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="Year" value={f.year} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], year: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="Turnover" value={f.turnover} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], turnover: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="EBITDA" value={f.ebitda} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], ebitda: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="Net profit" value={f.netProfit} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], netProfit: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-1 h-8 text-xs rounded border-input" placeholder="EME" value={f.eme} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], eme: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="Assets" value={f.assets} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], assets: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="Equity" value={f.equity} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], equity: e.target.value }; return { ...prev, financials: next } })} />
+                                                <Input type="number" className="col-span-2 h-8 text-xs rounded border-input" placeholder="De Minimis 3y" value={f.totalDeMinimis3Years} onChange={(e) => setFormData((prev) => { const next = [...prev.financials]; next[index] = { ...next[index], totalDeMinimis3Years: e.target.value }; return { ...prev, financials: next } })} />
                                                 <Button type="button" variant="ghost" size="icon" className="col-span-1 h-8 w-8" onClick={() => setFormData((prev) => ({ ...prev, financials: prev.financials.filter((_, i) => i !== index) }))}>
                                                     <Trash2 className="w-4 h-4 text-red-500" />
                                                 </Button>
                                             </div>
                                         ))}
                                         {formData.financials.length === 0 && (
-                                            <div className="text-xs text-[#A19F9D] bg-[#F3F2F1] border border-[#EDEBE9] rounded-lg p-3">Δεν έχουν προστεθεί οικονομικά στοιχεία.</div>
+                                            <div className="text-xs text-muted-foreground bg-muted border border-border rounded-lg p-3">Δεν έχουν προστεθεί οικονομικά στοιχεία.</div>
                                         )}
                                     </div>
                                 </div>
@@ -1209,22 +1213,22 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
 
                             <TabsContent value="branding" className="mt-0 space-y-3">
                                 {/* Logo */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Λογότυπο</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Λογότυπο</p>
                                     <div className="flex items-center gap-4">
-                                        <div className="w-16 h-16 rounded-lg border border-[#EDEBE9] bg-[#F3F2F1] flex items-center justify-center overflow-hidden p-1.5">
-                                            {formData.logo ? <img src={formData.logo} alt="" className="w-full h-full object-contain" /> : <Building2 className="w-6 h-6 text-[#C8C6C4]" />}
+                                        <div className="w-16 h-16 rounded-lg border border-border bg-muted flex items-center justify-center overflow-hidden p-1.5">
+                                            {formData.logo ? <img src={formData.logo} alt="" className="w-full h-full object-contain" /> : <Building2 className="w-6 h-6 text-muted-foreground" />}
                                         </div>
                                         <div className="space-y-2">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <Label className="inline-flex h-8 items-center justify-center rounded bg-[#0078D4] hover:bg-[#106EBE] px-4 text-[12px] font-semibold text-white cursor-pointer active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+                                                <Label className="inline-flex h-8 items-center justify-center rounded bg-primary hover:bg-primary/90 px-4 text-xs font-semibold text-white cursor-pointer active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
                                                     Μεταφόρτωση
                                                     <input type="file" className="hidden" accept="image/*" onChange={handleUploadLogo} disabled={isUploading} />
                                                 </Label>
                                                 <button
                                                     type="button"
                                                     onClick={() => setLogoPickerOpen(true)}
-                                                    className="inline-flex h-8 items-center justify-center rounded border border-[#C8C6C4] px-3 text-[12px] font-semibold text-[#605E5C] hover:border-[#0078D4] hover:text-[#0078D4] transition-colors"
+                                                    className="inline-flex h-8 items-center justify-center rounded border border-input px-3 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary transition-colors"
                                                 >
                                                     Βιβλιοθήκη
                                                 </button>
@@ -1239,18 +1243,18 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                                             />
                                             <div className="flex items-center gap-2">
                                                 <Checkbox id="rmbg" checked={formData.removeBackgroundLogo} onCheckedChange={v => setFormData({ ...formData, removeBackgroundLogo: !!v })} />
-                                                <Label htmlFor="rmbg" className="text-[11px] text-[#605E5C] cursor-pointer">Αφαίρεση φόντου</Label>
+                                                <Label htmlFor="rmbg" className="text-xs text-muted-foreground cursor-pointer">Αφαίρεση φόντου</Label>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 {/* Homepage */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Αρχική Σελίδα</p>
-                                    <div className="flex items-center justify-between py-2 px-3 bg-[#F3F2F1] rounded-lg">
+                                <div className="bg-white border border-border rounded-lg p-4">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Αρχική Σελίδα</p>
+                                    <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                                         <div>
-                                            <p className="text-[11px] font-semibold text-[#201F1E]">Εμφάνιση στο scroller αρχικής</p>
-                                            <p className="text-[10px] text-[#A19F9D]">Απαιτείται λογότυπο.</p>
+                                            <p className="text-xs font-semibold text-foreground">Εμφάνιση στο scroller αρχικής</p>
+                                            <p className="text-[length:var(--text-2xs)] text-muted-foreground">Απαιτείται λογότυπο.</p>
                                         </div>
                                         <Switch checked={formData.displayAtCarousel} onCheckedChange={v => setFormData({ ...formData, displayAtCarousel: v })} className="data-[state=checked]:bg-emerald-500" />
                                     </div>
@@ -1260,13 +1264,13 @@ export function CustomersDataTable({ data: initialData, lookups = defaultLookups
                     </Tabs>
 
                     {/* Dialog Footer */}
-                    <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => setIsDialogOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">Ακύρωση</Button>
-                        <Button size="sm" disabled={isSaving || isUploading} onClick={() => handleSave(false)} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] active:scale-95">
+                    <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => setIsDialogOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">Ακύρωση</Button>
+                        <Button size="sm" disabled={isSaving || isUploading} onClick={() => handleSave(false)} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] active:scale-95">
                             {isSaving ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" /> : editingCustomer ? "Αποθήκευση" : "Δημιουργία"}
                         </Button>
                         {editingCustomer && (
-                            <Button size="sm" disabled={isSaving || isUploading} onClick={() => handleSave(true)} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] active:scale-95">
+                            <Button size="sm" disabled={isSaving || isUploading} onClick={() => handleSave(true)} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] active:scale-95">
                                 {isSaving ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" /> : "Αποθήκευση & ERP"}
                             </Button>
                         )}

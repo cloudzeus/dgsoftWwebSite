@@ -2,7 +2,7 @@
 import { AI_SKILLS } from "./ai-skills-content";
 import { closedYears } from "./ai-skills-check";
 
-export const DOC_STEPS = { company: "Εταιρικά", finance: "Οικονομικά", declarations: "Δηλώσεις" } as const;
+export const DOC_STEPS = { company: "Εταιρικά", finance: "Οικονομικά", declarations: "Υπογραφές", gov: "gov.gr" } as const;
 export type DocStep = keyof typeof DOC_STEPS;
 
 type Doc = {
@@ -13,6 +13,8 @@ type Doc = {
   signed?: boolean;
   /** Usually in the accountant's hands. */
   accountant?: boolean;
+  /** For the admin: what our own forms declare. */
+  about?: string;
   /** Official form, in public/ai-skills/entypa. */
   form?: string;
   /** Belongs to other businesses, so another ΑΦΜ is expected. */
@@ -25,21 +27,27 @@ export const DOCS = {
   shareholders: { step: "company", title: "Πρακτικό Γενικής Συνέλευσης", hint: "Το πιο πρόσφατο, με τη μετοχική σύνθεση. Αν άλλαξε μετά, και απόσπασμα του βιβλίου μετόχων", look: "Πρακτικό Γενικής Συνέλευσης με τη μετοχική σύνθεση, ή απόσπασμα βιβλίου μετόχων", accountant: true },
   representation: { step: "company", title: "Πράξη εκπροσώπησης", hint: "Μόνο αν ο εκπρόσωπος δεν φαίνεται στο καταστατικό", look: "Πράξη ή πιστοποιητικό εκπροσώπησης εταιρείας (ορισμός διαχειριστή ή νομίμου εκπροσώπου)" },
   kalo: { step: "company", title: "Πιστοποιητικό Μητρώου ΚΑΛΟ", hint: "Σε ισχύ, από το Μητρώο Κοινωνικής και Αλληλέγγυας Οικονομίας", look: "Πιστοποιητικό εγγραφής στο Γενικό Μητρώο Φορέων Κοινωνικής και Αλληλέγγυας Οικονομίας" },
-  licence: { step: "company", title: "Άδεια ή γνωστοποίηση λειτουργίας", hint: "Αν δεν απαιτείται άδεια, υπεύθυνη δήλωση που εξηγεί γιατί", look: "Άδεια λειτουργίας, γνωστοποίηση ή έγκριση λειτουργίας, απαλλαγή από άδεια, αίτηση έκδοσης ή ανανέωσης άδειας, ή υπεύθυνη δήλωση ότι δεν απαιτείται άδεια λειτουργίας" },
+  licence: { step: "company", title: "Άδεια ή γνωστοποίηση λειτουργίας", hint: "Αν δεν χρειάζεστε άδεια, πείτε μας το και ετοιμάζουμε εμείς τη δήλωση", look: "Άδεια λειτουργίας, γνωστοποίηση ή έγκριση λειτουργίας, απαλλαγή από άδεια, αίτηση έκδοσης ή ανανέωσης άδειας, ή υπεύθυνη δήλωση ότι δεν απαιτείται άδεια λειτουργίας" },
   owners: { step: "company", title: "Πραγματικοί δικαιούχοι", hint: "Εκτύπωση από το Μητρώο, με τα ονόματα", look: "Βεβαίωση ή εκτύπωση καταχώρισης στο Κεντρικό Μητρώο Πραγματικών Δικαιούχων", accountant: true },
   accounts2025: { step: "finance", title: "Οικονομικές καταστάσεις 2025", hint: "Όπως δημοσιεύτηκαν στο ΓΕΜΗ", look: "Οικονομικές καταστάσεις (ισολογισμός, κατάσταση αποτελεσμάτων), οποιασδήποτε χρήσης", year: "2025", accountant: true },
   accounts2024: { step: "finance", title: "Οικονομικές καταστάσεις 2024", hint: "Όπως δημοσιεύτηκαν στο ΓΕΜΗ", look: "Οικονομικές καταστάσεις (ισολογισμός, κατάσταση αποτελεσμάτων), οποιασδήποτε χρήσης", year: "2024", accountant: true },
-  linked: { step: "finance", title: "Συνδεδεμένες επιχειρήσεις", hint: "Για καθεμία: μετοχική σύνθεση, εικόνα επιχείρησης από την ΑΑΔΕ, Ε3 και οικονομικές καταστάσεις δύο χρήσεων", look: "Εταιρικό ή οικονομικό έγγραφο συνδεδεμένης ή συνεργαζόμενης επιχείρησης: καταστατικό, μετοχική σύνθεση, βεβαίωση τρέχουσας εικόνας από την ΑΑΔΕ, έντυπο Ε3 ή οικονομικές καταστάσεις", accountant: true, others: true },
-  goal: { step: "declarations", title: "Έντυπο στόχου τεχνητής νοημοσύνης", hint: "Το συμπληρώνουμε μαζί. Χωρίς αυτό η αίτηση απορρίπτεται", look: "Έντυπο Περιγραφής και Τεκμηρίωσης Στόχου Εφαρμογής Τεχνητής Νοημοσύνης (Παράρτημα ΙΧ, Μέρος Α), συμπληρωμένο", signed: true, form: "stochos-tn" },
-  declA: { step: "declarations", title: "Υπεύθυνη δήλωση Α", hint: "Για την αίτηση. Μία από κάθε νόμιμο εκπρόσωπο, αν υπογράφουν από κοινού", look: "Υπεύθυνη δήλωση ν. 1599/1986 του νομίμου εκπροσώπου για την αίτηση στη δράση AI SKILLS (Υπόδειγμα Α), συμπληρωμένη", signed: true, form: "dilosi-a" },
-  declB: { step: "declarations", title: "Δήλωση Β, μέγεθος επιχείρησης", hint: "Για την ιδιότητα μικρομεσαίας. Σε δίκτυα franchise υπογράφει ορκωτός ελεγκτής", look: "Υπεύθυνη δήλωση για την ιδιότητα ΜμΕ, μικρομεσαίας επιχείρησης (Υπόδειγμα Β), συμπληρωμένη", signed: true, accountant: true, form: "dilosi-b" },
-  declC: { step: "declarations", title: "Δήλωση Γ, ενισχύσεις De Minimis", hint: "Όσες ενισχύσεις πήρε η επιχείρηση και οι συνδεδεμένες της", look: "Υπεύθυνη δήλωση σώρευσης για ενισχύσεις ήσσονος σημασίας, de minimis (Υπόδειγμα Γ), συμπληρωμένη", signed: true, accountant: true, form: "dilosi-g" },
-  declD: { step: "declarations", title: "Δήλωση Δ, νέα θέση εργασίας", hint: "Δέσμευση για τη θέση τεχνητής νοημοσύνης", look: "Υπεύθυνη δήλωση δέσμευσης δημιουργίας και διατήρησης νέας θέσης εργασίας ΤΝ (Υπόδειγμα Δ), συμπληρωμένη", signed: true, form: "dilosi-d" },
-  maturity: { step: "declarations", title: "Τεχνολογική ωριμότητα", hint: "Απόφαση ολοκλήρωσης έργου ΕΣΠΑ ή τιμολόγια ψηφιακής επένδυσης. Δεν χρειάζεται αν έχετε ΚΑΔ 62 ή 63", look: "Απόφαση ολοκλήρωσης πράξης ΕΣΠΑ, τιμολόγιο λογισμικού ή εξοπλισμού πληροφορικής, ή άλλο αποδεικτικό ψηφιακού μετασχηματισμού" },
+  linked: { step: "finance", title: "Συνδεδεμένες επιχειρήσεις", hint: "Μετοχική σύνθεση, εικόνα από την ΑΑΔΕ και οικονομικά των δύο τελευταίων χρήσεων για καθεμία. Συνήθως τα έχει ο λογιστής", look: "Εταιρικό ή οικονομικό έγγραφο συνδεδεμένης ή συνεργαζόμενης επιχείρησης: καταστατικό, μετοχική σύνθεση, βεβαίωση τρέχουσας εικόνας από την ΑΑΔΕ, έντυπο Ε3 ή οικονομικές καταστάσεις", accountant: true, others: true },
+  goal: { step: "declarations", title: "Έντυπο στόχου τεχνητής νοημοσύνης", hint: "Είναι η μελέτη που σας ετοιμάσαμε. Υπογράψτε την και ανεβάστε την", look: "Έντυπο Περιγραφής και Τεκμηρίωσης Στόχου Εφαρμογής Τεχνητής Νοημοσύνης (Παράρτημα ΙΧ, Μέρος Α), συμπληρωμένο", signed: true, form: "stochos-tn", about: "Η μελέτη: ανάγκες, στόχος AI και σχέδιο κατάρτισης. Χωρίς αυτήν η αίτηση απορρίπτεται" },
+  declA: { step: "gov", title: "Υπεύθυνη δήλωση Α", hint: "Έχουμε έτοιμο το κείμενο, την εκδίδετε στο gov.gr. Αν οι εκπρόσωποι υπογράφουν από κοινού, μία από τον καθένα", look: "Υπεύθυνη δήλωση ν. 1599/1986 του νομίμου εκπροσώπου για την αίτηση στη δράση AI SKILLS (Υπόδειγμα Α), συμπληρωμένη", signed: true, form: "dilosi-a", about: "Ότι τα στοιχεία της αίτησης είναι αληθή και η επιχείρηση πληροί τους όρους. Την εκδίδει ο πελάτης στο gov.gr" },
+  declB: { step: "declarations", title: "Δήλωση Β, μέγεθος επιχείρησης", hint: "Σας τη στέλνουμε συμπληρωμένη. Αρκεί απλή υπογραφή. Σε δίκτυα franchise υπογράφει ορκωτός ελεγκτής", look: "Υπεύθυνη δήλωση για την ιδιότητα ΜμΕ, μικρομεσαίας επιχείρησης (Υπόδειγμα Β), συμπληρωμένη", signed: true, accountant: true, form: "dilosi-b", about: "Ότι είναι μικρομεσαία, με εργαζόμενους, τζίρο και ενεργητικό, μαζί με τις συνδεδεμένες. Αρκεί απλή υπογραφή" },
+  declC: { step: "declarations", title: "Δήλωση Γ, ενισχύσεις De Minimis", hint: "Σας τη στέλνουμε συμπληρωμένη. Ελέγξτε τα ποσά και υπογράψτε", look: "Υπεύθυνη δήλωση σώρευσης για ενισχύσεις ήσσονος σημασίας, de minimis (Υπόδειγμα Γ), συμπληρωμένη", signed: true, accountant: true, form: "dilosi-g", about: "Ποιες ενισχύσεις De Minimis έχουν πάρει η ίδια και οι συνδεδεμένες της" },
+  declD: { step: "gov", title: "Δήλωση Δ, νέα θέση εργασίας", hint: "Έχουμε έτοιμο το κείμενο, την εκδίδετε στο gov.gr", look: "Υπεύθυνη δήλωση δέσμευσης δημιουργίας και διατήρησης νέας θέσης εργασίας ΤΝ (Υπόδειγμα Δ), συμπληρωμένη", signed: true, form: "dilosi-d", about: "Ότι θα δημιουργήσει τη νέα θέση AI και θα την κρατήσει τρία χρόνια μετά. Την εκδίδει ο πελάτης στο gov.gr" },
+  maturity: { step: "company", title: "Τεχνολογική ωριμότητα", hint: "Απόφαση ολοκλήρωσης έργου ΕΣΠΑ ή τιμολόγια ψηφιακής επένδυσης. Δεν χρειάζεται αν έχετε ΚΑΔ 62 ή 63", look: "Απόφαση ολοκλήρωσης πράξης ΕΣΠΑ, τιμολόγιο λογισμικού ή εξοπλισμού πληροφορικής, ή άλλο αποδεικτικό ψηφιακού μετασχηματισμού" },
 } satisfies Record<string, Doc>;
 export type DocKey = keyof typeof DOCS;
 export const DOC_KEYS = Object.keys(DOCS) as DocKey[];
 export const docOf = (key: DocKey): Doc => DOCS[key];
+/** Who has to bring a document. The customer never sees what is ours. */
+export type By = "customer" | "accountant" | "dgsoft";
+/** We write the study and the declarations, the customer only signs them. */
+export const isOurs = (key: DocKey) => docOf(key).step === "declarations" || isGov(key);
+/** Issued by the customer on gov.gr, with a text of ours. */
+export const isGov = (key: DocKey): key is "declA" | "declD" => docOf(key).step === "gov";
 
 export const MAX_FILE = 10 * 1024 * 1024;
 export const MAX_FILES = 5;
@@ -55,7 +63,7 @@ export function fileType(head: Uint8Array): "application/pdf" | "image/jpeg" | "
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ.]/g, "").toUpperCase();
 const t = AI_SKILLS.el.check;
 
-/** Suggested from the legal form and the answers. The admin has the last word. */
+/** Suggested from the legal form and the answers: at first only what the customer alone has. The admin has the last word. */
 export function suggestDocs(request: { answers: [string, string][]; facts: [string, string][]; founded?: string | null }): { key: DocKey; on: boolean; why: string }[] {
   const form = plain(request.facts.find(([k]) => k === t.afm.fields.form)?.[1] ?? "");
   const answer = (q: "linked" | "job") => request.answers.find(([k]) => k === t.q[q].q)?.[1];
@@ -70,22 +78,22 @@ export function suggestDocs(request: { answers: [string, string][]; facts: [stri
   const linked = answer("linked") !== t.no;
   const job = answer("job") === t.yes;
   const books = double ? "Τηρεί διπλογραφικά βιβλία" : "Μόνο αν τηρεί διπλογραφικά βιβλία";
-  const all = "Το χρειάζονται όλοι";
+  const tech = /^6[23]/.test(request.answers.find(([k]) => k === t.kad.q)?.[1] ?? "");
   const list: [DocKey, boolean, string][] = [
     ["statute", !sole, sole ? "Δεν χρειάζεται σε ατομική επιχείρηση" : form ? "Δεν είναι ατομική επιχείρηση" : "Δεν ξέρουμε τη νομική μορφή"],
     ["board", ae, ae ? "Επειδή είναι ΑΕ" : "Μόνο για ΑΕ"],
     ["shareholders", ae, ae ? "Επειδή είναι ΑΕ" : "Μόνο για ΑΕ"],
     ["representation", epe, "Για ΕΠΕ, αν δεν φαίνεται στο καταστατικό"],
     ["kalo", social, "Μόνο για κοινωνικές επιχειρήσεις"],
-    ["licence", true, "Ή δήλωση ότι δεν απαιτείται"],
+    ["licence", true, "Αν δεν απαιτείται, ετοιμάζουμε εμείς δήλωση"],
     ["owners", !sole, sole ? "Συνήθως δεν είναι υπόχρεη" : "Για όσους είναι υπόχρεοι"],
     ["accounts2025", double && years >= 1, books],
     ["accounts2024", double && years >= 2, years >= 2 ? books : "Δεν είχε κλεισμένη χρήση το 2024"],
     ["linked", linked, linked ? "Δεν αποκλείστηκε στο ερωτηματολόγιο" : "Απάντησε ότι δεν έχει"],
-    ["goal", true, "Χωρίς αυτό η αίτηση απορρίπτεται"],
-    ["declA", true, all], ["declB", true, all], ["declC", true, all],
-    ["declD", job, job ? "Σκέφτεται πρόσληψη" : "Μόνο αν γίνει πρόσληψη"],
-    ["maturity", job, job ? "Σκέφτεται πρόσληψη" : "Μόνο αν γίνει πρόσληψη"],
+    ["goal", true, DOCS.goal.about],
+    ["declA", true, DOCS.declA.about], ["declB", true, DOCS.declB.about], ["declC", true, DOCS.declC.about],
+    ["declD", job, job ? DOCS.declD.about : "Μόνο αν γίνει πρόσληψη"],
+    ["maturity", job && !tech, !job ? "Μόνο αν γίνει πρόσληψη" : tech ? "Δεν χρειάζεται, έχει ΚΑΔ 62 ή 63" : "Σκέφτεται πρόσληψη"],
   ];
   return list.map(([key, on, why]) => ({ key, on, why }));
 }
@@ -104,7 +112,7 @@ export function judge(key: DocKey, reply: AiReply, afm: string): { state: "ok" |
   const doc = docOf(key);
   const seen = short(reply.seen);
   if (reply.readable === "no") return { state: "wrong", note: "Δεν διαβάζεται. Ανεβάστε πιο καθαρή εικόνα ή το αρχικό PDF." };
-  if (doc.form && reply.blank === "yes") return { state: "wrong", note: "Είναι το κενό έντυπο. Συμπληρώστε το, υπογράψτε το και ανεβάστε το ξανά." };
+  if (doc.form && reply.blank === "yes") return { state: "wrong", note: "Είναι το κενό έντυπο. Ανεβάστε αυτό που σας στείλαμε συμπληρωμένο, με υπογραφή." };
   if (reply.match === "no") return { state: "wrong", note: seen ? `Μοιάζει με άλλο έγγραφο: ${seen}` : "Μοιάζει με άλλο έγγραφο." };
   if (reply.match !== "yes" || reply.readable !== "yes") return { state: "review", note: "Δεν είμαστε βέβαιοι ότι είναι το σωστό. Θα το δούμε εμείς." };
   const years = list(reply.years).filter((y) => y.length === 4);

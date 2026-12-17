@@ -17,10 +17,9 @@ export default async function EuListsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">EU Lists</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Λίστες ΕΕ</h1>
         <p className="text-muted-foreground text-sm">
-          Saved recipient lists built from EU program KAD and regional eligibility. Use EU Programs → Generate email list
-          to create new lists.
+          Παραλήπτες που ταιριάζουν σε ένα πρόγραμμα, με βάση ΚΑΔ και περιφέρεια
         </p>
       </div>
       <EuListsClient initialLists={lists} />

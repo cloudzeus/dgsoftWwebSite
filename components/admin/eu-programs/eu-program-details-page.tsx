@@ -222,27 +222,26 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
 
     return (
         <div className="space-y-8">
-            <div className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-slate-50/90 via-card to-violet-50/35 dark:from-slate-950 dark:via-card dark:to-violet-950/25 shadow-md shadow-primary/5">
-                <div className="h-1 w-full shrink-0 bg-gradient-to-r from-amber-400 via-violet-500 to-emerald-500" aria-hidden />
+            <div className="overflow-hidden rounded-lg border border-primary/15 shadow-sm bg-card">
                 <div className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
                     <div className="flex min-w-0 flex-1 gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/18 to-violet-500/18 text-primary ring-1 ring-primary/20">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-primary ring-1 ring-primary/20 bg-primary/10">
                             <Sparkles className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 space-y-1">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">EU program</p>
-                            <h1 className="text-[13px] font-semibold leading-snug tracking-tight text-foreground line-clamp-4">
+                            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">EU program</p>
+                            <h1 className="text-sm font-semibold leading-snug tracking-tight text-foreground line-clamp-4">
                                 {program.nameEL || "Program details"}
                             </h1>
                             {program.nameEN ? (
-                                <p className="text-[11px] leading-snug text-muted-foreground line-clamp-2">{program.nameEN}</p>
+                                <p className="text-xs leading-snug text-muted-foreground line-clamp-2">{program.nameEN}</p>
                             ) : null}
                         </div>
                     </div>
                     <Badge
                         className={
                             program.active
-                                ? "shrink-0 border-0 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm ring-1 ring-emerald-700/30 hover:from-emerald-600 hover:to-teal-600"
+                                ? "shrink-0 border-0 text-white shadow-sm bg-emerald-700 hover:bg-emerald-700"
                                 : "shrink-0"
                         }
                         variant={program.active ? "default" : "secondary"}
@@ -253,8 +252,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
             </div>
 
             {/* General — names & descriptions */}
-            <Card className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-slate-50/80 via-card to-violet-50/25 dark:from-slate-950 dark:via-card dark:to-violet-950/20 shadow-md shadow-primary/5">
-                <div className="h-0.5 w-full bg-gradient-to-r from-primary/40 via-violet-500/50 to-emerald-500/40" aria-hidden />
+            <Card className="overflow-hidden rounded-lg border border-primary/15 shadow-sm bg-card">
                 <CardHeader className="pb-2 pt-4">
                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
                         <FileText className="h-4 w-4 text-primary" /> General
@@ -277,7 +275,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    className="h-7 gap-1 border-violet-500/25 bg-violet-500/8 text-[10px] font-medium text-violet-900 hover:bg-violet-500/15 dark:text-violet-100 dark:bg-violet-500/12"
+                                    className="h-7 gap-1 border-primary/25 bg-primary/10 text-[length:var(--text-2xs)] font-medium text-primary hover:bg-primary/10"
                                     title="Calls /api/admin/translate with an English-quality prompt, routed through OpenRouter."
                                     disabled={translatingEN !== null || !(program.nameEL ?? "").trim()}
                                     onClick={() => translateElToEn(program.nameEL ?? "", "nameEN")}
@@ -302,7 +300,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
                         <div className="space-y-2">
                             <Label className="text-xs">Short description (EL)</Label>
                             <Textarea
-                                className="text-sm min-h-[72px]"
+                                className="text-sm min-h-[4.5rem]"
                                 value={program.shortDescriptionEL ?? ""}
                                 onChange={(e) => setProgram((p: Program) => ({ ...p, shortDescriptionEL: e.target.value }))}
                                 rows={2}
@@ -315,7 +313,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    className="h-7 gap-1 border-violet-500/25 bg-violet-500/8 text-[10px] font-medium text-violet-900 hover:bg-violet-500/15 dark:text-violet-100 dark:bg-violet-500/12"
+                                    className="h-7 gap-1 border-primary/25 bg-primary/10 text-[length:var(--text-2xs)] font-medium text-primary hover:bg-primary/10"
                                     title="Same translate API with EU / funding English instructions."
                                     disabled={translatingEN !== null || !(program.shortDescriptionEL ?? "").trim()}
                                     onClick={() => translateElToEn(program.shortDescriptionEL ?? "", "shortDescriptionEN")}
@@ -329,7 +327,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
                                 </Button>
                             </div>
                             <Textarea
-                                className="text-sm min-h-[72px]"
+                                className="text-sm min-h-[4.5rem]"
                                 value={program.shortDescriptionEN ?? ""}
                                 onChange={(e) => setProgram((p: Program) => ({ ...p, shortDescriptionEN: e.target.value }))}
                                 rows={2}
@@ -354,7 +352,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    className="h-7 gap-1 border-violet-500/25 bg-violet-500/8 text-[10px] font-medium text-violet-900 hover:bg-violet-500/15 dark:text-violet-100 dark:bg-violet-500/12"
+                                    className="h-7 gap-1 border-primary/25 bg-primary/10 text-[length:var(--text-2xs)] font-medium text-primary hover:bg-primary/10"
                                     title="Same translate API; preserves HTML tags in body copy."
                                     disabled={translatingEN !== null || !(program.descriptionEL ?? "").trim()}
                                     onClick={() => translateElToEn(program.descriptionEL ?? "", "descriptionEN")}
@@ -376,7 +374,7 @@ export function EuProgramDetailsPage({ program: initialProgram }: { program: Non
                             />
                         </div>
                     </div>
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                    <p className="text-[length:var(--text-2xs)] text-muted-foreground leading-relaxed">
                         English uses the admin translate API with a careful EU/funding English prompt, routed through
                         OpenRouter with{" "}
                         <code className="rounded bg-muted px-1">OPENROUTER_API_KEY</code>. The model is chosen

@@ -2,7 +2,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
-import { DOC_KEYS, progress, type DocKey } from "@/lib/ai-skills-documents";
+import { declarationText, type GovFields } from "@/lib/ai-skills-declarations";
+import { DOC_KEYS, isGov, progress, type By, type DocKey } from "@/lib/ai-skills-documents";
 import { documentsEmail, teamDocumentsEmail, type DocumentsMail } from "@/lib/ai-skills-document-emails";
 import { sendMailgun } from "@/lib/mailgun";
 import { getSiteUrl } from "@/lib/site-url";
@@ -12,7 +13,7 @@ export const ADMIN_PATH = "/admin/eu-programs/ai-skills";
 /** Enough for every document several times over. */
 export const MAX_UPLOADS = 200;
 export type Who = "customer" | "accountant";
-export type DocEntry = { key: DocKey; by: Who };
+export type DocEntry = { key: DocKey; by: By; /** Our answers for a gov.gr text. */ fields?: GovFields };
 
 const sign = (value: string) => {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
@@ -47,7 +48,16 @@ export type Dossier = NonNullable<Awaited<ReturnType<typeof loadDossier>>>;
 
 export const settle = <T extends { state: string; createdAt: Date }>(files: T[]) =>
   files.map((f) => (f.state === "checking" && Date.now() - f.createdAt.getTime() > 180_000 ? { ...f, state: "review" } : f));
-export const readDocs = (json: unknown): DocEntry[] => (Array.isArray(json) ? json : []).filter((x) => DOC_KEYS.includes(x?.key));
+export const readDocs = (json: unknown): DocEntry[] => (Array.isArray(json) ? json : []).filter((x) => DOC_KEYS.includes(x?.key))
+  // Without a text the customer has nothing to issue.
+  .map((x) => (isGov(x.key) && !x.fields ? { ...x, by: "dgsoft" } : x));
+export const govText = (d: Dossier, key: DocKey) => {
+  const fields = d.docs.find((x) => x.key === key)?.fields;
+  const made = isGov(key) && fields ? declarationText(key, fields, companyOf(d), d.request.afm ?? "") : null;
+  return made && "text" in made ? made.text : null;
+};
+/** What the customer has to bring, alone or through the accountant. */
+export const requested = (docs: DocEntry[]) => docs.filter((x) => x.by !== "dgsoft");
 export const companyOf = (d: { request: { company: string | null; name: string } }) => d.request.company ?? d.request.name;
 
 /** The visitor behind the cookie, and the documents they may touch. */
@@ -58,21 +68,21 @@ export async function currentVisitor() {
   return {
     who: token.who, dossier,
     closed: dossier.request.status === "closed" || dossier.request.status === "submitted",
-    mine: dossier.docs.filter((x) => token.who === "customer" || x.by === "accountant").map((x) => x.key),
+    mine: requested(dossier.docs).filter((x) => token.who === "customer" || x.by === "accountant").map((x) => x.key),
   };
 }
 
 const from = () => ({ from: `noreply@${process.env.MAILGUN_DOMAIN}`, fromName: "DGSOFT" });
 const inbox = () => process.env.CONTACT_EMAIL ?? "info@dgsoft.gr";
 
-export function standing(d: Dossier, keys = d.docs.map((x) => x.key)) {
+export function standing(d: Dossier, keys = requested(d.docs).map((x) => x.key)) {
   const now = progress({ ...d, sentAt: d.sentAt ?? d.createdAt, docs: keys })!;
   const review = keys.filter((k) => !now.missing.includes(k) && d.files.some((f) => f.docKey === k && f.state === "review"));
   return { ...now, reviewKeys: review, receivedKeys: keys.filter((k) => !now.missing.includes(k)) };
 }
 
 export async function mailDocuments(d: Dossier, kind: DocumentsMail["kind"], to: Who) {
-  const keys = d.docs.filter((x) => to === "customer" || x.by === "accountant").map((x) => x.key);
+  const keys = requested(d.docs).filter((x) => to === "customer" || x.by === "accountant").map((x) => x.key);
   const { missing, receivedKeys } = standing(d, keys);
   const email = to === "customer" ? d.request.email : d.accountantEmail;
   if (!email) return { success: false as const, error: "Δεν υπάρχει email" };

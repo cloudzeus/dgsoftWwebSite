@@ -10,7 +10,7 @@ export default async function NewsletterBaseTemplatesPage() {
   if (!session || session.user?.role !== "ADMIN") redirect("/admin/login");
   const [templates, settings] = await Promise.all([listNewsletterBaseTemplates(), getNewsletterBaseSettings()]);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6 p-4 md:p-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-6">
       <NewsletterBaseTemplatesClient initialTemplates={templates} initialSettings={settings} />
     </div>
   );

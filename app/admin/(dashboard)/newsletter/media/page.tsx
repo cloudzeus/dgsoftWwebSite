@@ -41,9 +41,9 @@ export default async function NewsletterMediaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Media gallery</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Γκαλερί Μέσων</h1>
         <p className="text-muted-foreground text-sm">
-          Manage images and graphics for newsletter templates. Organize with folders and reuse across templates.
+          Οι εικόνες που μπαίνουν στα newsletter, σε φακέλους
         </p>
       </div>
       <NewsletterMediaClient initialMedia={initialMedia} initialFolders={initialFolders} />

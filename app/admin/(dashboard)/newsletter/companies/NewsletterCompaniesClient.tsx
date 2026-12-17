@@ -113,47 +113,47 @@ function ProfileCard({
   const logoDisplay = fields.logoUrl || profile.presenceLogoFallback
 
   return (
-    <div className="bg-white border border-[#EDEBE9] rounded-lg overflow-hidden">
+    <div className="bg-white border border-border rounded-lg overflow-hidden">
       {/* Header */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[#F3F2F1] transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
       >
-        <div className="w-9 h-9 rounded border border-[#EDEBE9] bg-[#F3F2F1] overflow-hidden shrink-0 flex items-center justify-center">
+        <div className="w-9 h-9 rounded border border-border bg-muted overflow-hidden shrink-0 flex items-center justify-center">
           {logoDisplay
             ? <img src={logoDisplay} alt="" className="w-full h-full object-contain" />
-            : <BuildingIcon className="w-4 h-4 text-[#A19F9D]" />}
+            : <BuildingIcon className="w-4 h-4 text-muted-foreground" />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-[#201F1E] truncate">{fields.senderName || profile.presenceName}</p>
-          <p className="text-[11px] text-[#A19F9D] truncate">{fields.senderEmail || "—"}</p>
+          <p className="text-sm font-semibold text-foreground truncate">{fields.senderName || profile.presenceName}</p>
+          <p className="text-xs text-muted-foreground truncate">{fields.senderEmail || "—"}</p>
         </div>
         {open
-          ? <ChevronUpIcon className="w-4 h-4 text-[#A19F9D] shrink-0" />
-          : <ChevronDownIcon className="w-4 h-4 text-[#A19F9D] shrink-0" />}
+          ? <ChevronUpIcon className="w-4 h-4 text-muted-foreground shrink-0" />
+          : <ChevronDownIcon className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
 
       {/* Fields */}
       {open && (
-        <div className="border-t border-[#EDEBE9] p-4 bg-[#F3F2F1] space-y-4">
+        <div className="border-t border-border p-4 bg-muted space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             {FIELD_META.map(({ key, label, media, type }) => (
               <div key={key} className="space-y-1">
-                <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">{label}</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
                 <div className="flex gap-1.5">
                   <Input
                     type={type ?? "text"}
                     value={fields[key]}
                     onChange={(e) => update(key, e.target.value)}
-                    className="h-8 text-sm bg-white border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+                    className="h-8 text-sm bg-white border-input focus-visible:ring-primary"
                   />
                   {media && (
                     <button
                       type="button"
                       onClick={() => setMediaTarget(key)}
                       title="Επιλογή από γκαλερί"
-                      className="h-8 w-8 shrink-0 flex items-center justify-center border border-[#C8C6C4] rounded bg-white hover:bg-[#EDEBE9] text-[#605E5C] transition-colors"
+                      className="h-8 w-8 shrink-0 flex items-center justify-center border border-input rounded bg-white hover:bg-border text-muted-foreground transition-colors"
                     >
                       <ImagesIcon className="w-3.5 h-3.5" />
                     </button>
@@ -165,9 +165,9 @@ function ProfileCard({
 
           {/* Preview of logo */}
           {fields.logoUrl && (
-            <div className="flex items-center gap-3 p-3 bg-white border border-[#EDEBE9] rounded">
-              <img src={fields.logoUrl} alt="Logo preview" className="h-10 max-w-[120px] object-contain" />
-              <p className="text-[11px] text-[#A19F9D]">Προεπισκόπηση λογότυπου</p>
+            <div className="flex items-center gap-3 p-3 bg-white border border-border rounded">
+              <img src={fields.logoUrl} alt="Logo preview" className="h-10 max-w-[7.5rem] object-contain" />
+              <p className="text-xs text-muted-foreground">Προεπισκόπηση λογότυπου</p>
             </div>
           )}
 
@@ -178,7 +178,7 @@ function ProfileCard({
               size="sm"
               onClick={handleDelete}
               disabled={deleting}
-              className="h-8 text-[12px] text-red-500 border-red-200 hover:bg-red-50 hover:border-red-300 gap-1.5"
+              className="h-8 text-xs text-red-500 border-red-200 hover:bg-red-50 hover:border-red-300 gap-1.5"
             >
               {deleting ? <Loader2Icon className="w-3.5 h-3.5 animate-spin" /> : <Trash2Icon className="w-3.5 h-3.5" />}
               Διαγραφή
@@ -187,7 +187,7 @@ function ProfileCard({
               size="sm"
               onClick={handleSave}
               disabled={saving}
-              className="h-8 text-[12px] bg-[#0078D4] hover:bg-[#106EBE] text-white gap-1.5"
+              className="h-8 text-xs bg-primary hover:bg-primary/90 text-white gap-1.5"
             >
               {saving ? <Loader2Icon className="w-3.5 h-3.5 animate-spin" /> : <SaveIcon className="w-3.5 h-3.5" />}
               Αποθήκευση
@@ -258,23 +258,23 @@ function AddProfileDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-white rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.16)] w-full max-w-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#EDEBE9] flex items-center gap-3 shrink-0">
-          <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center">
-            <BuildingIcon className="w-4 h-4 text-[#0078D4]" />
+        <div className="px-5 py-4 border-b border-border flex items-center gap-3 shrink-0">
+          <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center">
+            <BuildingIcon className="w-4 h-4 text-primary" />
           </div>
-          <h2 className="text-sm font-bold text-[#201F1E]">Προσθήκη εταιρείας αποστολής</h2>
-          <button onClick={onClose} className="ml-auto text-[#A19F9D] hover:text-[#201F1E] text-lg leading-none">×</button>
+          <h2 className="text-sm font-bold text-foreground">Προσθήκη εταιρείας αποστολής</h2>
+          <button onClick={onClose} className="ml-auto text-muted-foreground hover:text-foreground text-lg leading-none">×</button>
         </div>
 
         <div className="overflow-y-auto flex-1 p-5 space-y-5">
           {/* Step 1: pick location */}
           {!selected ? (
             <div className="space-y-3">
-              <p className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Επιλέξτε τοποθεσία
               </p>
               {locations.length === 0 ? (
-                <p className="text-sm text-[#A19F9D] py-6 text-center">
+                <p className="text-sm text-muted-foreground py-6 text-center">
                   Όλες οι τοποθεσίες έχουν ήδη προφίλ newsletter.
                 </p>
               ) : (
@@ -284,16 +284,16 @@ function AddProfileDialog({
                       key={loc.id}
                       type="button"
                       onClick={() => handleSelect(loc)}
-                      className="flex items-center gap-3 p-3 border border-[#EDEBE9] rounded-lg hover:border-[#0078D4] hover:bg-[#EFF6FC] transition-colors text-left"
+                      className="flex items-center gap-3 p-3 border border-border rounded-lg hover:border-primary hover:bg-primary/10 transition-colors text-left"
                     >
-                      <div className="w-9 h-9 rounded border border-[#EDEBE9] bg-[#F3F2F1] overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded border border-border bg-muted overflow-hidden shrink-0 flex items-center justify-center">
                         {loc.logo
                           ? <img src={loc.logo} alt="" className="w-full h-full object-contain" />
-                          : <BuildingIcon className="w-4 h-4 text-[#A19F9D]" />}
+                          : <BuildingIcon className="w-4 h-4 text-muted-foreground" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-[#201F1E]">{loc.nameEL}</p>
-                        <p className="text-[11px] text-[#A19F9D] truncate">
+                        <p className="text-sm font-semibold text-foreground">{loc.nameEL}</p>
+                        <p className="text-xs text-muted-foreground truncate">
                           {[loc.addressEL, loc.cityEL].filter(Boolean).join(", ") || "—"}
                         </p>
                       </div>
@@ -305,16 +305,16 @@ function AddProfileDialog({
           ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded border border-[#EDEBE9] bg-[#F3F2F1] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-7 h-7 rounded border border-border bg-muted overflow-hidden shrink-0 flex items-center justify-center">
                   {selected.logo
                     ? <img src={selected.logo} alt="" className="w-full h-full object-contain" />
-                    : <BuildingIcon className="w-3.5 h-3.5 text-[#A19F9D]" />}
+                    : <BuildingIcon className="w-3.5 h-3.5 text-muted-foreground" />}
                 </div>
-                <p className="text-sm font-semibold text-[#201F1E]">{selected.nameEL}</p>
+                <p className="text-sm font-semibold text-foreground">{selected.nameEL}</p>
                 <button
                   type="button"
                   onClick={() => { setSelected(null); setFields(null) }}
-                  className="ml-auto text-[11px] text-[#0078D4] hover:underline"
+                  className="ml-auto text-xs text-primary hover:underline"
                 >
                   Αλλαγή
                 </button>
@@ -324,19 +324,19 @@ function AddProfileDialog({
                 <div className="grid gap-3 sm:grid-cols-2">
                   {FIELD_META.map(({ key, label, media, type }) => (
                     <div key={key} className="space-y-1">
-                      <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">{label}</Label>
+                      <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
                       <div className="flex gap-1.5">
                         <Input
                           type={type ?? "text"}
                           value={fields[key]}
                           onChange={(e) => update(key, e.target.value)}
-                          className="h-8 text-sm bg-white border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+                          className="h-8 text-sm bg-white border-input focus-visible:ring-primary"
                         />
                         {media && (
                           <button
                             type="button"
                             onClick={() => setMediaTarget(key)}
-                            className="h-8 w-8 shrink-0 flex items-center justify-center border border-[#C8C6C4] rounded bg-white hover:bg-[#EDEBE9] text-[#605E5C] transition-colors"
+                            className="h-8 w-8 shrink-0 flex items-center justify-center border border-input rounded bg-white hover:bg-border text-muted-foreground transition-colors"
                           >
                             <ImagesIcon className="w-3.5 h-3.5" />
                           </button>
@@ -352,14 +352,14 @@ function AddProfileDialog({
 
         {/* Footer */}
         {selected && (
-          <div className="px-5 py-4 border-t border-[#EDEBE9] flex justify-end gap-2 shrink-0">
-            <Button variant="outline" onClick={onClose} className="h-9 text-[12px] border-[#C8C6C4]">
+          <div className="px-5 py-4 border-t border-border flex justify-end gap-2 shrink-0">
+            <Button variant="outline" onClick={onClose} className="h-9 text-xs border-input">
               Ακύρωση
             </Button>
             <Button
               onClick={handleCreate}
               disabled={saving}
-              className="h-9 text-[12px] bg-[#0078D4] hover:bg-[#106EBE] text-white gap-1.5"
+              className="h-9 text-xs bg-primary hover:bg-primary/90 text-white gap-1.5"
             >
               {saving ? <Loader2Icon className="w-3.5 h-3.5 animate-spin" /> : <PlusIcon className="w-3.5 h-3.5" />}
               Δημιουργία προφίλ
@@ -426,14 +426,14 @@ export function NewsletterCompaniesClient({
     <div className="space-y-4 max-w-3xl">
       {/* Toolbar */}
       <div className="flex items-center justify-between">
-        <p className="text-[11px] text-[#A19F9D]">
+        <p className="text-xs text-muted-foreground">
           {profiles.length} εταιρεί{profiles.length === 1 ? "α" : "ες"} · κλικ για ανάπτυξη
         </p>
         <Button
           size="sm"
           onClick={() => setAdding(true)}
           disabled={available.length === 0}
-          className="h-8 text-[12px] bg-[#0078D4] hover:bg-[#106EBE] text-white gap-1.5"
+          className="h-8 text-xs bg-primary hover:bg-primary/90 text-white gap-1.5"
         >
           <PlusIcon className="w-3.5 h-3.5" />
           Προσθήκη εταιρείας
@@ -442,10 +442,10 @@ export function NewsletterCompaniesClient({
 
       {/* Profile cards */}
       {profiles.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-[#A19F9D] bg-white border border-[#EDEBE9] rounded-lg">
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground bg-white border border-border rounded-lg">
           <BuildingIcon className="w-10 h-10 mb-3 opacity-40" />
           <p className="text-sm font-medium">Δεν υπάρχουν εταιρείες αποστολής.</p>
-          <p className="text-[11px] mt-1">Προσθέστε μια τοποθεσία για να ξεκινήσετε.</p>
+          <p className="text-xs mt-1">Προσθέστε μια τοποθεσία για να ξεκινήσετε.</p>
         </div>
       ) : (
         <div className="space-y-2">

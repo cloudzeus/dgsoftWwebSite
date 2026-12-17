@@ -23,7 +23,7 @@ export function SyncEmailAccButton() {
           if (result.updated > 0) router.refresh()
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Email fields sync failed")
+        toast.error(e instanceof Error ? e.message : "Τα email δεν ενημερώθηκαν")
       }
     })
   }
@@ -43,7 +43,7 @@ export function SyncEmailAccButton() {
       ) : (
         <Mail className="mr-1.5 h-3.5 w-3.5" />
       )}
-      Update email fields
+      Ενημέρωση email
     </Button>
   )
 }

@@ -13,8 +13,8 @@ export default async function WorksPage() {
   ])
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Διαχείριση Έργων</h1>
           <p className="text-sm text-muted-foreground mt-1">Διαχείριση έργων χαρτοφυλακίου, μελετών περίπτωσης και ιστοριών επιτυχίας.</p>

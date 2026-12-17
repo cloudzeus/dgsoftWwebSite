@@ -365,10 +365,10 @@ export default function TeamsCalendarPage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-0 h-[calc(100vh-8rem)] min-h-[500px]">
-      <div className="flex flex-1 min-h-0 gap-4">
+    <div className="flex flex-1 flex-col gap-0 min-h-[31.25rem] lg:h-[calc(100vh-8rem)]">
+      <div className="flex flex-1 min-h-0 flex-col gap-4 lg:flex-row">
         {/* Left sidebar - Our team (DGSMART) that handles customer requests from the website */}
-        <aside className="w-56 shrink-0 flex flex-col gap-4 border-r border-border pr-4">
+        <aside className="w-full shrink-0 flex flex-col gap-4 border-border max-lg:border-b max-lg:pb-4 lg:w-56 lg:border-r lg:pr-4">
           <p className="text-xs text-muted-foreground">
             Η ομάδα DGSMART (dgsmart.gr) που εξυπηρετεί αιτήματα πελατών από τον ιστότοπο.
           </p>
@@ -387,7 +387,7 @@ export default function TeamsCalendarPage() {
             Νέο ραντεβού
           </Button>
           <div>
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2 mb-2">
+            <h3 className="text-xs font-semibold text-muted-foreground flex items-center gap-2 mb-2">
               <Users className="h-3.5 w-3" />
               Υπεύθυνα email (ημερολόγια Teams)
             </h3>
@@ -429,7 +429,7 @@ export default function TeamsCalendarPage() {
 
         {/* Main calendar */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="flex items-center justify-between gap-4 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
                 <CalendarDays className="h-5 w-5 text-muted-foreground" />
@@ -439,7 +439,7 @@ export default function TeamsCalendarPage() {
                 Ομάδα που εξυπηρετεί αιτήματα πελατών από τον ιστότοπο (dgsmart.gr)
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex rounded-md border border-border overflow-hidden">
                 <button
                   type="button"
@@ -471,7 +471,7 @@ export default function TeamsCalendarPage() {
               <Button variant="outline" size="icon" onClick={goNext}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
-              <span className="min-w-[200px] text-center font-medium capitalize text-sm">
+              <span className="min-w-[12.5rem] text-center font-medium capitalize text-sm">
                 {view === "week" ? weekTitle : monthTitle}
               </span>
             </div>
@@ -515,7 +515,7 @@ export default function TeamsCalendarPage() {
                           <td
                             key={di}
                             className={cn(
-                              "border-b border-r border-border align-top p-1 min-h-[80px]",
+                              "border-b border-r border-border align-top p-1 min-h-[5rem]",
                               !day && "bg-muted/20",
                               isToday && "bg-primary/5"
                             )}
@@ -615,7 +615,7 @@ export default function TeamsCalendarPage() {
                       return (
                         <div
                           key={`${day.toISOString()}-${hour}`}
-                          className="min-h-[32px] border-b border-border/50 p-0.5"
+                          className="min-h-[2rem] border-b border-border/50 p-0.5"
                         >
                           {slotEvents.map((ev) => {
                             const fromWeb = isFromWebsite(ev);
@@ -684,7 +684,7 @@ export default function TeamsCalendarPage() {
                   if (details.length > 0) {
                     return (
                       <div className="rounded-lg border border-border bg-muted/30 overflow-hidden">
-                        <div className="bg-muted/50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <div className="bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground">
                           Στοιχεία αιτήματος / εταιρείας
                         </div>
                         <dl className="divide-y divide-border">
@@ -701,7 +701,7 @@ export default function TeamsCalendarPage() {
                   if (selectedEvent.body?.trim()) {
                     return (
                       <div className="rounded-lg border border-border bg-muted/30 p-4">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                        <div className="text-xs font-semibold text-muted-foreground mb-2">
                           Λεπτομέρειες
                         </div>
                         <div
@@ -716,7 +716,7 @@ export default function TeamsCalendarPage() {
 
                 {(kadsLoading || (kadsForAfm && kadsForAfm.kads.length > 0)) && (
                   <div className="rounded-lg border border-border bg-muted/30 overflow-hidden">
-                    <div className="bg-muted/50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <div className="bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground flex items-center gap-2">
                       KAD (από TRDR)
                       {kadsLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     </div>

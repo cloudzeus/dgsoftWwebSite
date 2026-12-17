@@ -30,11 +30,11 @@ export function SyncAllFromSoftOneButton() {
           toast.success(parts.join(" · "), { duration: 5000 })
           router.refresh()
         } else {
-          toast.error(result.message ?? "Sync failed", { duration: 5000 })
+          toast.error(result.message ?? "Η ενημέρωση δεν ολοκληρώθηκε", { duration: 5000 })
           if (result.lookups?.counts) router.refresh()
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Sync failed")
+        toast.error(e instanceof Error ? e.message : "Η ενημέρωση δεν ολοκληρώθηκε")
       }
     })
   }
@@ -48,10 +48,10 @@ export function SyncAllFromSoftOneButton() {
         aria-busy="true"
         aria-live="polite"
       >
-        <div className="bg-card border rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 space-y-6">
+        <div className="bg-card border rounded-lg shadow-2xl p-8 max-w-md w-full mx-4 space-y-6">
           <div className="flex items-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary shrink-0" />
-            <h3 className="text-lg font-semibold">Sync all from SoftOne</h3>
+            <h3 className="text-lg font-semibold">Ενημέρωση από SoftOne</h3>
           </div>
           <p className="text-sm text-muted-foreground">
             Syncing lookups (country, group, business) then customers. This may take a moment.
@@ -64,7 +64,7 @@ export function SyncAllFromSoftOneButton() {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">Do not close this page.</p>
+          <p className="text-xs text-muted-foreground">Μην κλείσετε τη σελίδα.</p>
         </div>
       </div>,
       document.body
@@ -86,7 +86,7 @@ export function SyncAllFromSoftOneButton() {
         ) : (
           <CloudDownload className="mr-1.5 h-3.5 w-3.5" />
         )}
-        Sync all from SoftOne
+        Ενημέρωση από SoftOne
       </Button>
       {preloader}
     </>

@@ -162,7 +162,7 @@ export function SoftOneObjectCard({ object }: Props) {
             </p>
           </DialogHeader>
 
-          <div className="min-h-[200px] flex-1 shrink overflow-y-auto rounded-md border bg-muted/30 p-2 text-xs">
+          <div className="min-h-[12.5rem] flex-1 shrink overflow-y-auto rounded-md border bg-muted/30 p-2 text-xs">
             {loadingTables && (
               <div className="flex items-center justify-center py-12 text-muted-foreground text-xs">
                 <Loader2Icon className="h-6 w-6 animate-spin" />
@@ -203,18 +203,18 @@ export function SoftOneObjectCard({ object }: Props) {
                       </AccordionTrigger>
                       <AccordionContent className="pb-2 pt-0.5 text-xs">
                         {loadingTable === table.name && (
-                          <div className="flex items-center gap-2 py-1.5 text-muted-foreground text-[10px]">
+                          <div className="flex items-center gap-2 py-1.5 text-muted-foreground text-[length:var(--text-2xs)]">
                             <Loader2Icon className="h-4 w-4 animate-spin" />
                             <span>Loading fields…</span>
                           </div>
                         )}
                         {fieldErrorsByTable[table.name] && (
-                          <p className="py-1.5 text-[10px] text-destructive">{fieldErrorsByTable[table.name]}</p>
+                          <p className="py-1.5 text-[length:var(--text-2xs)] text-destructive">{fieldErrorsByTable[table.name]}</p>
                         )}
                         {fieldsByTable[table.name] && (
                           <>
-                            <p className="mb-1.5 text-[10px] font-medium text-muted-foreground">Fields</p>
-                            <ul className="space-y-0.5 text-[10px]">
+                            <p className="mb-1.5 text-[length:var(--text-2xs)] font-medium text-muted-foreground">Fields</p>
+                            <ul className="space-y-0.5 text-[length:var(--text-2xs)]">
                               {fieldsByTable[table.name].map((field) => (
                                 <li
                                   key={field.name}
@@ -229,7 +229,7 @@ export function SoftOneObjectCard({ object }: Props) {
                                     </span>
                                   )}
                                   {field.type && (
-                                    <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[9px] text-muted-foreground">
+                                    <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[length:var(--text-2xs)] text-muted-foreground">
                                       {field.type}
                                     </span>
                                   )}

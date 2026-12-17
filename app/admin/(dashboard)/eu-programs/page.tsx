@@ -8,9 +8,9 @@ export default async function EuProgramsPage() {
   const programs = await getEuPrograms()
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">EU Programs Management</h1>
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Προγράμματα ΕΕ</h1>
       </div>
       <EuProgramsClient data={programs} />
     </div>

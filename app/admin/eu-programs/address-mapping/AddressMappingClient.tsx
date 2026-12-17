@@ -166,41 +166,40 @@ export function AddressMappingClient({
 
   return (
     <div className="flex min-h-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/10 bg-gradient-to-r from-violet-500/5 via-transparent to-emerald-500/5 px-3 py-2.5 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/10 px-3 py-2.5 shadow-sm bg-card">
         <Button
           size="sm"
           variant="outline"
           onClick={handleSuggestAll}
-          className="h-8 gap-1.5 border-emerald-500/25 bg-gradient-to-r from-emerald-500/12 to-teal-500/8 text-[11px] font-medium text-emerald-900 hover:from-emerald-500/18 hover:to-teal-500/12 dark:text-emerald-100 dark:from-emerald-500/15 dark:to-teal-500/10"
+          className="h-8 gap-1.5 border-emerald-500/25 text-xs font-medium text-emerald-900 bg-emerald-50"
         >
           <Sparkles className="h-3.5 w-3.5" />
-          Suggest all with AI
+          Πρόταση για όλες με AI
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => router.refresh()}
-          className="h-8 gap-1.5 text-[11px] border-slate-200/80 bg-background/80 hover:bg-muted/50 dark:border-slate-700"
+          className="h-8 gap-1.5 text-xs border-slate-200/80 bg-background/80 hover:bg-muted/50"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
+          Ανανέωση
         </Button>
-        <span className="ml-auto text-[10px] text-muted-foreground tabular-nums">
-          {addresses.length} distinct address{addresses.length !== 1 ? "es" : ""}
+        <span className="ml-auto text-[length:var(--text-2xs)] text-muted-foreground tabular-nums">
+          {addresses.length.toLocaleString("el-GR")} διευθύνσεις
         </span>
       </div>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-auto pb-4">
         {addresses.length === 0 ? (
-          <Card className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-slate-50/80 via-card to-violet-50/20 dark:from-slate-950 dark:via-card dark:to-violet-950/15 shadow-md">
-            <div className="h-0.5 w-full bg-gradient-to-r from-violet-400/60 to-emerald-400/60" aria-hidden />
+          <Card className="overflow-hidden rounded-lg border border-primary/15 shadow-md bg-card">
             <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted/80 text-muted-foreground ring-1 ring-border">
                 <MapPin className="h-5 w-5" />
               </span>
-              <p className="text-[13px] font-medium text-foreground">No distinct addresses</p>
-              <p className="max-w-sm text-[11px] leading-relaxed text-muted-foreground">
-                Sync customers from ERP first, then return here to map regions.
+              <p className="text-sm font-medium text-foreground">Δεν υπάρχουν διευθύνσεις</p>
+              <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+                Ενημερώστε πρώτα τους πελάτες από το SoftOne.
               </p>
             </CardContent>
           </Card>
@@ -208,32 +207,28 @@ export function AddressMappingClient({
           addresses.map((row) => (
             <Card
               key={row.addressKey}
-              className="group overflow-hidden rounded-2xl border border-primary/12 bg-card/80 shadow-md shadow-primary/5 transition-all hover:border-primary/20 hover:shadow-lg"
+              className="group overflow-hidden rounded-lg border border-primary/12 bg-card/80 shadow-sm transition-all hover:border-primary/20 hover:shadow-lg"
             >
-              <div
-                className="h-0.5 w-full shrink-0 bg-gradient-to-r from-sky-400/70 via-violet-500/60 to-emerald-400/70"
-                aria-hidden
-              />
-              <CardHeader className="border-b border-border/60 bg-gradient-to-r from-slate-50/90 via-card to-violet-50/20 py-3 pl-4 pr-3 dark:from-slate-900/60 dark:via-card dark:to-violet-950/20">
+              <CardHeader className="border-b border-border/60 py-3 pl-4 pr-3 bg-card">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15 transition-transform group-hover:scale-[1.02]">
                       <MapPin className="h-4 w-4" />
                     </span>
-                    <span className="text-[13px] font-semibold leading-snug tracking-tight text-foreground">
+                    <span className="text-sm font-semibold leading-snug tracking-tight text-foreground">
                       {[row.rawAddress, row.rawCity, row.rawZip].filter(Boolean).join(", ") || "(no address)"}
                     </span>
-                    <Badge className="h-6 shrink-0 gap-1 border-0 bg-gradient-to-r from-emerald-600 to-teal-600 px-2 text-[10px] font-medium text-white shadow-sm ring-1 ring-emerald-700/30">
-                      {row.customerCount} customer{row.customerCount !== 1 ? "s" : ""}
+                    <Badge className="h-6 shrink-0 gap-1 border-0 px-2 text-[length:var(--text-2xs)] font-medium text-white shadow-sm bg-emerald-700 hover:bg-emerald-700">
+                      {row.customerCount} {row.customerCount === 1 ? "πελάτης" : "πελάτες"}
                     </Badge>
                     {(row.latitude != null || row.longitude != null) && (
-                      <span className="text-[10px] font-mono text-muted-foreground">
+                      <span className="text-[length:var(--text-2xs)] font-mono text-muted-foreground">
                         {row.latitude?.toFixed(4)}, {row.longitude?.toFixed(4)}
                       </span>
                     )}
                   </div>
                   {row.confirmed && (
-                    <Badge className="h-6 shrink-0 gap-1 border-0 bg-gradient-to-r from-emerald-600 to-teal-600 text-[10px] text-white shadow-sm">
+                    <Badge className="h-6 shrink-0 gap-1 border-0 text-[length:var(--text-2xs)] text-white shadow-sm bg-emerald-700 hover:bg-emerald-700">
                       <CheckCircle2 className="h-3 w-3" /> Confirmed
                     </Badge>
                   )}
@@ -241,9 +236,9 @@ export function AddressMappingClient({
               </CardHeader>
               <CardContent className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-[200px] flex-1 space-y-1.5">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-violet-700/80 dark:text-violet-300/90">
-                      Region (Περιφέρεια → Νομός → Δήμος)
+                  <div className="min-w-[12.5rem] flex-1 space-y-1.5">
+                    <Label className="text-[length:var(--text-2xs)] font-bold text-primary">
+                      Περιφέρεια, νομός, δήμος
                     </Label>
                     {editingKey === row.addressKey ? (
                       <div className="flex flex-wrap items-center gap-2">
@@ -256,7 +251,7 @@ export function AddressMappingClient({
                             }))
                           }
                         >
-                          <SelectTrigger className="h-8 w-[280px] max-w-full text-[12px]">
+                          <SelectTrigger className="h-8 w-[17.5rem] max-w-full text-xs">
                             <SelectValue placeholder="Select Δήμος…" />
                           </SelectTrigger>
                           <SelectContent>
@@ -269,7 +264,7 @@ export function AddressMappingClient({
                         </Select>
                         <Button
                           size="sm"
-                          className="h-8 gap-1 text-[11px]"
+                          className="h-8 gap-1 text-xs"
                           disabled={savingKey === row.addressKey}
                           onClick={() => {
                             const pid = selectedPeriferia[row.addressKey] ?? row.periferiaId;
@@ -281,15 +276,15 @@ export function AddressMappingClient({
                           ) : (
                             <Save className="h-3.5 w-3.5" />
                           )}
-                          Save
+                          Αποθήκευση
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-8 text-[11px]" onClick={() => setEditingKey(null)}>
-                          Cancel
+                        <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setEditingKey(null)}>
+                          Ακύρωση
                         </Button>
                       </div>
                     ) : (
-                      <p className="text-[12px] leading-relaxed text-foreground/90">
-                        {row.periferiaPath ?? <span className="italic text-muted-foreground">Not mapped</span>}
+                      <p className="text-xs leading-relaxed text-foreground/90">
+                        {row.periferiaPath ?? <span className="italic text-muted-foreground">Δεν έχει οριστεί</span>}
                       </p>
                     )}
                   </div>
@@ -299,7 +294,7 @@ export function AddressMappingClient({
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 gap-1 border-slate-200/90 text-[11px] dark:border-slate-700"
+                          className="h-8 gap-1 border-slate-200/90 text-xs"
                           onClick={() => {
                             setEditingKey(row.addressKey);
                             if (row.periferiaId)
@@ -310,12 +305,12 @@ export function AddressMappingClient({
                           }}
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          Edit
+                          Αλλαγή
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 gap-1 border-violet-500/25 bg-violet-500/8 text-[11px] font-medium text-violet-900 hover:bg-violet-500/14 dark:text-violet-100 dark:bg-violet-500/12"
+                          className="h-8 gap-1 border-primary/25 bg-primary/10 text-xs font-medium text-primary hover:bg-primary/10"
                           disabled={suggestingKey !== null}
                           onClick={() => handleSuggest(row)}
                         >
@@ -324,13 +319,13 @@ export function AddressMappingClient({
                           ) : (
                             <Sparkles className="h-3.5 w-3.5" />
                           )}
-                          Suggest with AI
+                          Πρόταση με AI
                         </Button>
                         {row.periferiaId && (
                           <Button
                             size="sm"
                             variant={row.confirmed ? "secondary" : "default"}
-                            className={`h-8 gap-1 text-[11px] ${!row.confirmed ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-600 hover:to-teal-600 border-0" : ""}`}
+                            className={`h-8 gap-1 text-xs ${!row.confirmed ? "text-white border-0 bg-emerald-700 hover:bg-emerald-700" : ""}`}
                             onClick={() => handleConfirm(row, !row.confirmed)}
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />

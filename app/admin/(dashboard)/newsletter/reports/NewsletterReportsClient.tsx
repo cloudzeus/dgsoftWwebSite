@@ -3,20 +3,14 @@
 import * as React from "react";
 import {
   AlertCircle,
-  BarChart3,
   CheckCircle2,
-  ExternalLink,
   Loader2,
   Mail,
   MousePointerClick,
-  Send,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -35,7 +29,7 @@ import {
 import { getMailgunNewsletterReports, type MailgunReportsPayload } from "@/app/lib/actions/mailgun-reports";
 import type { MailgunStatsBucket } from "@/lib/mailgun-reporting";
 
-const EVENT_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
+const EVENT_TIME_FMT = new Intl.DateTimeFormat("el-GR", {
   timeZone: "Europe/Athens",
   dateStyle: "medium",
   timeStyle: "short",
@@ -92,302 +86,96 @@ export function NewsletterReportsClient({ initial }: { initial: MailgunReportsPa
     });
   };
 
-  const showApiDocs = () => {
-    window.open("https://documentation.mailgun.com/", "_blank");
-  };
+  const { accepted, delivered, failed, opened, clicked, unsubscribed, complained } = data.totals;
+  const share = (part: number, whole: number) => (whole ? Math.min(100, Math.round((part / whole) * 1000) / 10) : 0);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-slate-50/90 via-card to-violet-50/30 dark:from-slate-950 dark:via-card dark:to-violet-950/20 shadow-md shadow-primary/5">
-        <div className="h-1 w-full shrink-0 bg-gradient-to-r from-amber-400 via-violet-500 to-emerald-500" aria-hidden />
-        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
-          <div className="flex min-w-0 flex-1 gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/18 to-violet-500/18 text-primary ring-1 ring-primary/20">
-              <BarChart3 className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 space-y-2">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                <Sparkles className="h-3.5 w-3.5 text-violet-500" />
-                Newsletter · Delivery analytics
-              </p>
-              <h1 className="text-[15px] font-semibold leading-snug tracking-tight text-foreground sm:text-base">
-                Mailgun reports
-              </h1>
-              <p className="max-w-3xl text-[11px] leading-relaxed text-muted-foreground">
-                Domain-wide statistics from Mailgun&apos;s Stats and Events APIs: accepted, delivered, failures, opens,
-                clicks, and a live event log. Data reflects your configured{" "}
-                <code className="rounded bg-muted px-1 py-0.5 text-[10px]">MAILGUN_DOMAIN</code> (sending domain).
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-7 gap-1.5 text-[10px]"
-                onClick={showApiDocs}
-              >
-                Mailgun Stats API docs
-                <ExternalLink className="h-3 w-3" />
-              </Button>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Select value={duration} onValueChange={load} disabled={pending}>
-              <SelectTrigger className="h-9 w-[140px] text-[11px]">
-                <SelectValue placeholder="Range" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="24h">Last 24 hours</SelectItem>
-                <SelectItem value="7d">Last 7 days</SelectItem>
-                <SelectItem value="1m">Last month (~30d)</SelectItem>
-                <SelectItem value="3m">Last 3 months (~90d)</SelectItem>
-              </SelectContent>
-            </Select>
-            {pending ? (
-              <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Loading…
-              </span>
-            ) : null}
-          </div>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Αναφορές αποστολών</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">Όλα τα email που έφυγαν από το {data.domainName || "Mailgun"}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {pending && <Loader2 className="h-4 w-4 animate-spin" aria-label="Φορτώνει" />}
+          <Select value={duration} onValueChange={load} disabled={pending}>
+            <SelectTrigger aria-label="Περίοδος" className="h-11 w-44 bg-card lg:h-9"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="24h">Τελευταίο 24ωρο</SelectItem>
+              <SelectItem value="7d">Τελευταίες 7 ημέρες</SelectItem>
+              <SelectItem value="1m">Τελευταίος μήνας</SelectItem>
+              <SelectItem value="3m">Τελευταίοι 3 μήνες</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       {!data.configured ? (
-        <Card className="border-amber-500/30 bg-amber-500/5">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm text-amber-900 dark:text-amber-100">
-              <AlertCircle className="h-4 w-4" />
-              Mailgun not configured
-            </CardTitle>
-            <CardDescription className="text-[11px] leading-relaxed">
-              Set <code className="rounded bg-muted px-1">MAILGUN_API_KEY</code> and{" "}
-              <code className="rounded bg-muted px-1">MAILGUN_DOMAIN</code> in your environment (use{" "}
-              <code className="rounded bg-muted px-1">MAILGUN_ENDPOINT=https://api.eu.mailgun.net</code> for EU). Restart
-              the server and reload.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <p className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"><AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />Το Mailgun δεν έχει ρυθμιστεί. Χρειάζονται οι μεταβλητές MAILGUN_API_KEY και MAILGUN_DOMAIN.</p>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-            <span className="font-mono text-foreground/90">{data.domainName}</span>
-            {data.domainState ? (
-              <Badge
-                variant="outline"
-                className="h-6 border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-900 dark:text-emerald-100"
-              >
-                {data.domainState}
-              </Badge>
-            ) : null}
-            {data.domainError ? (
-              <span className="text-destructive">{data.domainError}</span>
-            ) : null}
-            {data.resolution ? (
-              <span>
-                Resolution: <strong className="text-foreground">{data.resolution}</strong>
-              </span>
-            ) : null}
-            {data.statsEnd ? (
-              <span className="text-[10px]">
-                Stats window ends: {formatBucketTime(data.statsEnd)}
-              </span>
-            ) : null}
+          {[data.domainError, data.statsError, data.eventsError].filter(Boolean).map((e) => <p key={e} className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800">Το Mailgun δεν απάντησε σωστά: {e}</p>)}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <MetricCard label="Παραδόθηκαν" value={delivered} icon={<CheckCircle2 className="h-4 w-4" />} share={share(delivered, accepted)} hint={`${share(delivered, accepted).toLocaleString("el-GR")}% από ${accepted.toLocaleString("el-GR")} που στάλθηκαν`} />
+            <MetricCard label="Ανοίγματα" value={opened} icon={<Mail className="h-4 w-4" />} share={share(opened, delivered)} hint={`${share(opened, delivered).toLocaleString("el-GR")} ανά 100 παραδοτέα`} />
+            <MetricCard label="Κλικ σε σύνδεσμο" value={clicked} icon={<MousePointerClick className="h-4 w-4" />} share={share(clicked, delivered)} hint={`${share(clicked, delivered).toLocaleString("el-GR")} ανά 100 παραδοτέα`} />
+            <MetricCard label="Δεν παραδόθηκαν" value={failed} icon={<XCircle className="h-4 w-4" />} hint={`${unsubscribed.toLocaleString("el-GR")} διαγραφές, ${complained.toLocaleString("el-GR")} αναφορές ως spam`} />
           </div>
 
-          {data.statsError ? (
-            <Card className="border-destructive/40 bg-destructive/5">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm text-destructive">
-                  <XCircle className="h-4 w-4" />
-                  Stats API error
-                </CardTitle>
-                <CardDescription className="font-mono text-[11px] text-destructive/90">{data.statsError}</CardDescription>
-              </CardHeader>
-            </Card>
-          ) : null}
+          <section className="overflow-hidden rounded-lg border bg-card">
+            <h2 className="px-4 py-3 text-base font-semibold">Ανά ημέρα</h2>
+            <div className="overflow-x-auto border-t">
+              <Table>
+                <TableHeader><TableRow className="bg-muted/50 hover:bg-muted/50"><TableHead className="pl-4">Πότε</TableHead>{["Στάλθηκαν", "Παραδόθηκαν", "Απέτυχαν", "Ανοίγματα", "Κλικ"].map((h) => <TableHead key={h} className="text-right last:pr-4">{h}</TableHead>)}</TableRow></TableHeader>
+                <TableBody>
+                  {data.statsRows.length === 0 && <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">Δεν στάλθηκαν email σε αυτή την περίοδο.</TableCell></TableRow>}
+                  {[...data.statsRows].sort((x, y) => new Date(y.time).getTime() - new Date(x.time).getTime()).map((row) => {
+                    const m = bucketMetrics(row);
+                    return <TableRow key={row.time}><TableCell className="whitespace-nowrap pl-4">{formatBucketTime(row.time)}</TableCell>{[m.accepted, m.delivered, m.failed, m.opened, m.clicked].map((v, i) => <TableCell key={i} className="text-right tabular-nums last:pr-4">{v.toLocaleString("el-GR")}</TableCell>)}</TableRow>;
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <MetricCard
-              label="Accepted"
-              value={data.totals.accepted}
-              icon={<Send className="h-4 w-4" />}
-              className="from-sky-500/15 to-sky-600/5"
-            />
-            <MetricCard
-              label="Delivered"
-              value={data.totals.delivered}
-              icon={<CheckCircle2 className="h-4 w-4" />}
-              className="from-emerald-500/15 to-teal-600/5"
-            />
-            <MetricCard
-              label="Failed"
-              value={data.totals.failed}
-              icon={<XCircle className="h-4 w-4" />}
-              className="from-red-500/15 to-amber-500/5"
-            />
-            <MetricCard
-              label="Opened"
-              value={data.totals.opened}
-              icon={<Mail className="h-4 w-4" />}
-              className="from-violet-500/15 to-violet-600/5"
-            />
-            <MetricCard
-              label="Clicked"
-              value={data.totals.clicked}
-              icon={<MousePointerClick className="h-4 w-4" />}
-              className="from-indigo-500/15 to-indigo-600/5"
-            />
-            <MetricCard
-              label="Unsub / spam"
-              value={data.totals.unsubscribed + data.totals.complained}
-              icon={<AlertCircle className="h-4 w-4" />}
-              className="from-orange-500/15 to-orange-600/5"
-              hint={`${data.totals.unsubscribed} unsub · ${data.totals.complained} complaints`}
-            />
-          </div>
-
-          <Card className="overflow-hidden rounded-2xl border border-primary/12 shadow-md">
-            <div className="h-0.5 w-full bg-gradient-to-r from-sky-400/70 via-violet-500/60 to-emerald-400/70" aria-hidden />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Time series (Mailgun stats/total)</CardTitle>
-              <CardDescription className="text-[11px]">
-                One row per resolution bucket. Totals above sum these rows for the selected range.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="max-h-[420px] overflow-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="text-[10px] font-bold uppercase tracking-wider">Time</TableHead>
-                      <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Acc.</TableHead>
-                      <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Del.</TableHead>
-                      <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Fail</TableHead>
-                      <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Open</TableHead>
-                      <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider">Click</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.statsRows.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="py-10 text-center text-[11px] text-muted-foreground">
-                          No stats buckets for this period (or no activity yet).
-                        </TableCell>
+          <section className="overflow-hidden rounded-lg border bg-card">
+            <h2 className="px-4 py-3 text-base font-semibold">Τελευταίες κινήσεις</h2>
+            <div className="overflow-x-auto border-t">
+              <Table>
+                <TableHeader><TableRow className="bg-muted/50 hover:bg-muted/50"><TableHead className="pl-4">Πότε</TableHead><TableHead>Τι έγινε</TableHead><TableHead>Παραλήπτης</TableHead><TableHead className="pr-4">Θέμα</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {data.events.length === 0 && <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">Δεν υπάρχουν κινήσεις.</TableCell></TableRow>}
+                  {data.events.map((ev, i) => {
+                    const subject = ev.message?.headers?.subject ?? "—";
+                    const to = ev.recipient ?? ev.message?.headers?.to ?? "—";
+                    return (
+                      <TableRow key={ev.id ?? `${ev.timestamp}-${i}`}>
+                        <TableCell className="whitespace-nowrap pl-4">{formatEventTime(ev.timestamp)}</TableCell>
+                        <TableCell><Badge variant="secondary">{EVENTS[ev.event ?? ""] ?? ev.event ?? "—"}</Badge></TableCell>
+                        <TableCell className="max-w-[18rem] truncate" title={to}>{to}</TableCell>
+                        <TableCell className="max-w-[min(32rem,40vw)] truncate pr-4" title={subject}>{subject}</TableCell>
                       </TableRow>
-                    ) : (
-                      [...data.statsRows]
-                        .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime())
-                        .map((row) => {
-                          const m = bucketMetrics(row);
-                          return (
-                            <TableRow key={row.time} className="text-[11px]">
-                              <TableCell className="font-mono text-[10px] text-muted-foreground whitespace-nowrap">
-                                {formatBucketTime(row.time)}
-                              </TableCell>
-                              <TableCell className="text-right tabular-nums">{m.accepted}</TableCell>
-                              <TableCell className="text-right tabular-nums">{m.delivered}</TableCell>
-                              <TableCell className="text-right tabular-nums">{m.failed}</TableCell>
-                              <TableCell className="text-right tabular-nums">{m.opened}</TableCell>
-                              <TableCell className="text-right tabular-nums">{m.clicked}</TableCell>
-                            </TableRow>
-                          );
-                        })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-
-          {data.eventsError ? (
-            <p className="text-[11px] text-destructive">Events: {data.eventsError}</p>
-          ) : null}
-
-          <Card className="overflow-hidden rounded-2xl border border-primary/12 shadow-md">
-            <div className="h-0.5 w-full bg-gradient-to-r from-violet-400/70 to-emerald-400/70" aria-hidden />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Recent events (log)</CardTitle>
-              <CardDescription className="text-[11px]">
-                Latest entries from <code className="rounded bg-muted px-1 text-[10px]">GET /v3/…/events</code> — newest
-                first (up to 50).
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="max-h-[min(60vh,520px)] overflow-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="text-[10px] font-bold uppercase tracking-wider">Time (Europe/Athens)</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-wider">Event</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-wider">Recipient</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-wider">Subject</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.events.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={4} className="py-10 text-center text-[11px] text-muted-foreground">
-                          No events returned.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      data.events.map((ev, i) => {
-                        const subj = ev.message?.headers?.subject ?? "—";
-                        const to = ev.recipient ?? ev.message?.headers?.to ?? "—";
-                        return (
-                          <TableRow key={ev.id ?? `${ev.timestamp}-${i}`} className="text-[11px]">
-                            <TableCell className="whitespace-nowrap font-mono text-[10px] text-muted-foreground">
-                              {formatEventTime(ev.timestamp)}
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="secondary" className="text-[10px] font-normal">
-                                {ev.event ?? "—"}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="max-w-[200px] truncate text-[10px]" title={to}>
-                              {to}
-                            </TableCell>
-                            <TableCell className="max-w-[min(24rem,40vw)] truncate" title={subj}>
-                              {subj}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
         </>
       )}
     </div>
   );
 }
 
-function MetricCard({
-  label,
-  value,
-  icon,
-  className,
-  hint,
-}: {
-  label: string;
-  value: number;
-  icon: React.ReactNode;
-  className?: string;
-  hint?: string;
-}) {
+const EVENTS: Record<string, string> = { accepted: "Στάλθηκε", delivered: "Παραδόθηκε", failed: "Δεν παραδόθηκε", rejected: "Απορρίφθηκε", opened: "Άνοιξε", clicked: "Κλικ", unsubscribed: "Διαγραφή", complained: "Αναφορά spam", stored: "Αποθηκεύτηκε" };
+
+function MetricCard({ label, value, icon, hint, share }: { label: string; value: number; icon: React.ReactNode; hint: string; share?: number }) {
   return (
-    <div
-      className={`rounded-xl border border-border/60 bg-gradient-to-br p-3 shadow-sm ${className ?? "from-muted/40 to-card"}`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{label}</span>
-        <span className="text-muted-foreground opacity-80">{icon}</span>
-      </div>
-      <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {hint ? <p className="mt-0.5 text-[9px] text-muted-foreground">{hint}</p> : null}
+    <div className="rounded-lg border bg-card p-4">
+      <p className="flex items-center justify-between gap-2 text-sm text-muted-foreground">{label}<span aria-hidden="true">{icon}</span></p>
+      <p className="mt-1 text-3xl font-bold tabular-nums">{value.toLocaleString("el-GR")}</p>
+      {share !== undefined && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-r-full bg-primary" style={{ width: `${share}%` }} /></div>}
+      <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 }

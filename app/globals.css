@@ -254,8 +254,10 @@ article li {
   }
 
   /* Admin section: TWISTY-style dashboard theme (light blue-grey bg, white cards, charcoal text) */
-  .admin-theme {
-    --background: 214 25% 92%;
+  /* body: menus and dialogs render outside .admin-theme and must look the same */
+  .admin-theme,
+  body:has(.admin-theme) {
+    --background: 214 25% 95%;
     --foreground: 0 0% 20%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 20%;
@@ -266,7 +268,7 @@ article li {
     --secondary: 214 25% 94%;
     --secondary-foreground: 0 0% 20%;
     --muted: 214 20% 95%;
-    --muted-foreground: 218 12% 54%;
+    --muted-foreground: 215 12% 38%;
     --accent: 209 72% 59%;
     --accent-foreground: 0 0% 100%;
     --border: 214 20% 88%;
@@ -349,4 +351,60 @@ article li {
 @media (prefers-reduced-motion: reduce) {
   .ais-scan { display: none; }
   .ais-wave, .ais-route { animation: none; }
+}
+
+/* Admin size. The whole page hangs on the root: text, controls, gaps and cards are in rem and shrink together.
+   Phones and tablets: root 16px for fingers. Desktop: root 12.5px, a little more on very wide screens.
+   Percentages keep the size the user has set in the browser. */
+:root:has(.admin-theme) {
+  font-size: 100%;
+  --text-2xs: 0.75rem;
+  --text-xs: 0.78125rem;
+  --leading-xs: 1rem;
+  --text-sm: 0.84375rem;
+  --leading-sm: 1.25rem;
+  --text-base: 0.9375rem;
+  --leading-base: 1.4rem;
+  --text-lg: 1rem;
+  --leading-lg: 1.5rem;
+  --text-xl: 1.125rem;
+  --leading-xl: 1.5rem;
+  --text-2xl: 1.1875rem;
+  --leading-2xl: 1.6rem;
+  --text-3xl: 1.375rem;
+  --leading-3xl: 1.75rem;
+  --nav-row: clamp(1.6rem, 4.1dvh, 2.75rem);
+}
+@media (min-width: 1024px) {
+  :root:has(.admin-theme) {
+    font-size: clamp(78.125%, 62.5% + 0.13vw, 87.5%);
+    --text-2xs: 0.88rem;
+    --text-xs: 0.92rem;
+    --leading-xs: 1.3rem;
+    --text-sm: 1rem;
+    --leading-sm: 1.45rem;
+    --text-base: 1.08rem;
+    --leading-base: 1.6rem;
+    --text-lg: 1.16rem;
+    --leading-lg: 1.6rem;
+    --text-xl: 1.28rem;
+    --leading-xl: 1.7rem;
+    --text-2xl: 1.44rem;
+    --leading-2xl: 1.9rem;
+    --text-3xl: 1.76rem;
+    --leading-3xl: 2.2rem;
+    --nav-row: clamp(1.6rem, 4dvh, 2.3rem);
+  }
+}
+body:has(.admin-theme) {
+  font-size: var(--text-sm);
+}
+@media (max-width: 1023px) {
+  body:has(.admin-theme) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+    font-size: max(1rem, 1em);
+  }
+}
+/* Lower than about 480px, a phone on its side: the rows cannot get any smaller. */
+@media (max-height: 480px) {
+  .admin-nav { overflow-y: auto; }
 }

@@ -55,40 +55,40 @@ export function NewsletterMediaPickerDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] max-w-3xl flex-col gap-0 overflow-hidden p-0 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-        <DialogHeader className="shrink-0 px-5 py-4 border-b border-[#EDEBE9] bg-white">
+        <DialogHeader className="shrink-0 px-5 py-4 border-b border-border bg-white">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-              <ImageIcon className="w-4 h-4 text-[#0078D4]" />
+            <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+              <ImageIcon className="w-4 h-4 text-primary" />
             </div>
             <div>
-              <DialogTitle className="text-sm font-bold text-[#201F1E]">
+              <DialogTitle className="text-sm font-bold text-foreground">
                 {title ?? "Newsletter media gallery"}
               </DialogTitle>
-              <DialogDescription className="text-[11px] text-[#A19F9D]">
+              <DialogDescription className="text-[length:var(--text-2xs)] text-muted-foreground">
                 Choose an image from the media library. Upload more under Newsletter → Media gallery.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
-        <div className="bg-[#F3F2F1] min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-3">
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-3">
-            <Input placeholder="Filter by name or URL…" value={query} onChange={(e) => setQuery(e.target.value)} className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" />
+        <div className="bg-muted min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          <div className="bg-white border border-border rounded-lg p-3">
+            <Input placeholder="Filter by name or URL…" value={query} onChange={(e) => setQuery(e.target.value)} className="h-9 rounded border-input focus-visible:ring-primary text-sm" />
           </div>
-          <div className="bg-white border border-[#EDEBE9] rounded-lg overflow-hidden min-h-[200px]">
+          <div className="bg-white border border-border rounded-lg overflow-hidden min-h-[200px]">
             {loading ? (
-              <div className="flex items-center justify-center py-16 text-[#A19F9D] gap-2">
+              <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
                 <Loader2 className="h-6 w-6 animate-spin" />
-                <span className="text-[11px] font-semibold">Loading media…</span>
+                <span className="text-[length:var(--text-2xs)] font-semibold">Loading media…</span>
               </div>
             ) : filtered.length === 0 ? (
-              <p className="py-12 text-center text-[11px] text-[#A19F9D]">No media matches. Upload images in the media gallery.</p>
+              <p className="py-12 text-center text-[length:var(--text-2xs)] text-muted-foreground">No media matches. Upload images in the media gallery.</p>
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 p-3">
                 {filtered.map((m) => (
                   <button
                     key={m.id}
                     type="button"
-                    className="group flex flex-col overflow-hidden rounded-lg border border-[#EDEBE9] bg-[#F3F2F1] text-left transition hover:border-[#0078D4] hover:ring-1 hover:ring-[#0078D4]/20"
+                    className="group flex flex-col overflow-hidden rounded-lg border border-border bg-muted text-left transition hover:border-primary hover:ring-1 hover:ring-primary/20"
                     onClick={() => {
                       onSelect(m.url);
                       onOpenChange(false);
@@ -96,7 +96,7 @@ export function NewsletterMediaPickerDialog({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={m.url} alt="" className="aspect-square w-full object-cover" />
-                    <span className="line-clamp-1 px-1 py-1 text-[10px] text-[#A19F9D] group-hover:text-[#201F1E]">
+                    <span className="line-clamp-1 px-1 py-1 text-[length:var(--text-2xs)] text-muted-foreground group-hover:text-foreground">
                       {m.name ?? m.url.slice(-20)}
                     </span>
                   </button>
@@ -105,8 +105,8 @@ export function NewsletterMediaPickerDialog({
             )}
           </div>
         </div>
-        <div className="shrink-0 px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end">
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">
+        <div className="shrink-0 px-5 py-3 border-t border-border bg-white flex justify-end">
+          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">
             Cancel
           </Button>
         </div>

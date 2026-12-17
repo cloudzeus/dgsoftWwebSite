@@ -156,7 +156,7 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
                 const meta = LEVEL_META[row.original.level] || LEVEL_META[6]
                 const Icon = meta.icon
                 return (
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${meta.color} bg-white border border-current/20`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${meta.color} bg-white border border-current/20`}>
                         <Icon className="w-3 h-3" /> {meta.label}
                     </span>
                 )
@@ -167,22 +167,22 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
             header: "Όνομα Περιοχής",
             cell: ({ row }) => (
                 <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-semibold text-[#201F1E]">{row.original.nameEL}</span>
-                    {row.original.nameEN && <span className="text-[11px] text-[#A19F9D]">{row.original.nameEN}</span>}
+                    <span className="text-sm font-semibold text-foreground">{row.original.nameEL}</span>
+                    {row.original.nameEN && <span className="text-xs text-muted-foreground">{row.original.nameEN}</span>}
                 </div>
             )
         },
         {
             accessorKey: "code",
             header: "Κωδικός Καλλικράτη",
-            cell: ({ row }) => <code className="text-[10px] font-mono bg-[#F3F2F1] px-2 py-0.5 rounded text-[#605E5C]">{row.original.code}</code>
+            cell: ({ row }) => <code className="text-[length:var(--text-2xs)] font-mono bg-muted px-2 py-0.5 rounded text-muted-foreground">{row.original.code}</code>
         },
         {
             id: "actions",
             cell: ({ row }) => (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
-                        <Button variant="outline" size="sm" className="h-8 px-3 text-[12px] font-semibold border-[#C8C6C4] hover:bg-[#EDEBE9] rounded">
+                        <Button variant="outline" size="sm" className="h-8 px-3 text-xs font-semibold border-input hover:bg-border rounded">
                             Ενέργειες <ChevronDown className="h-4 w-4 ml-1" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -200,19 +200,19 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
     return (
         <div className="space-y-4">
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white rounded-lg border border-[#EDEBE9]">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white rounded-lg border border-border">
                 <div className="flex flex-wrap gap-2">
                     {Object.entries(LEVEL_META).map(([lvl, meta]) => (
-                        <div key={lvl} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-[11px] font-semibold ${meta.color} border border-current/20 bg-white`}>
+                        <div key={lvl} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-semibold ${meta.color} border border-current/20 bg-white`}>
                             <meta.icon className="w-3 h-3" /> {meta.label}
                         </div>
                     ))}
                 </div>
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={handleTranslateAll} disabled={isTranslating} className="h-8 px-3 text-[12px] font-semibold border-[#C8C6C4] hover:bg-[#EDEBE9] rounded">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handleTranslateAll} disabled={isTranslating} className="h-8 px-3 text-xs font-semibold border-input hover:bg-border rounded">
                         {isTranslating ? <RefreshCcw className="w-3 h-3 animate-spin mr-2" /> : <Globe className="w-3 h-3 mr-2" />} Μετάφραση Όλων
                     </Button>
-                    <Button size="sm" onClick={handleImport} disabled={isImporting} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+                    <Button size="sm" onClick={handleImport} disabled={isImporting} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
                         {isImporting ? <RefreshCcw className="w-3 h-3 animate-spin mr-2" /> : <DownloadCloud className="w-3 h-3 mr-2" />} Συγχρονισμός Καλλικράτη
                     </Button>
                     <GeocodePeriferiesButton />
@@ -229,18 +229,18 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
                 getSubRows={row => row.children}
                 getRowClassName={row => LEVEL_META[row.level]?.bg || ""}
                 renderExpandedRow={(region) => (
-                    <div className="mx-4 mb-3 mt-1 rounded-lg border border-[#EDEBE9] bg-[#F3F2F1] overflow-hidden">
-                        <div className="grid grid-cols-2 divide-x divide-[#EDEBE9]">
+                    <div className="mx-4 mb-3 mt-1 rounded-lg border border-border bg-muted overflow-hidden">
+                        <div className="grid grid-cols-2 divide-x divide-border">
                             <div className="p-4 space-y-2">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] flex items-center gap-2"><Layers className="w-3 h-3" /> Μεταδεδομένα Περιοχής</p>
+                                <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground flex items-center gap-2"><Layers className="w-3 h-3" /> Μεταδεδομένα Περιοχής</p>
                                 <div className="space-y-2 text-sm">
                                     <div>
-                                        <Label className="text-[11px] font-semibold text-[#605E5C] block mb-0.5">Ιεραρχική Διαδρομή</Label>
-                                        <p className="font-mono text-[11px] text-[#201F1E]">{region.parentCode ? `${region.parentCode} → ${region.code}` : region.code}</p>
+                                        <Label className="text-xs font-semibold text-muted-foreground block mb-0.5">Ιεραρχική Διαδρομή</Label>
+                                        <p className="font-mono text-xs text-foreground">{region.parentCode ? `${region.parentCode} → ${region.code}` : region.code}</p>
                                     </div>
                                     <div>
-                                        <Label className="text-[11px] font-semibold text-[#605E5C] block mb-0.5">Συντεταγμένες</Label>
-                                        <p className="font-mono text-[11px] text-[#201F1E]">
+                                        <Label className="text-xs font-semibold text-muted-foreground block mb-0.5">Συντεταγμένες</Label>
+                                        <p className="font-mono text-xs text-foreground">
                                             {region.latitude != null && region.longitude != null
                                                 ? `${region.latitude.toFixed(4)}, ${region.longitude.toFixed(4)}`
                                                 : "—"}
@@ -249,10 +249,10 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
                                 </div>
                             </div>
                             <div className="p-4 space-y-2">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Υποπεριοχές</p>
+                                <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Υποπεριοχές</p>
                                 <div>
-                                    <Label className="text-[11px] font-semibold text-[#605E5C] block mb-0.5">Σύνολο Υποπεριοχών</Label>
-                                    <p className="text-sm font-bold text-[#0078D4]">{region.children?.length || 0} Υποπεριοχές</p>
+                                    <Label className="text-xs font-semibold text-muted-foreground block mb-0.5">Σύνολο Υποπεριοχών</Label>
+                                    <p className="text-sm font-bold text-primary">{region.children?.length || 0} Υποπεριοχές</p>
                                 </div>
                             </div>
                         </div>
@@ -263,33 +263,33 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
             {/* Edit / Create dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="max-w-xl p-0 overflow-hidden rounded-lg">
-                    <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+                    <DialogHeader className="px-5 py-4 border-b border-border bg-white">
                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                                <MapPin className="w-4 h-4 text-[#0078D4]" />
+                            <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                                <MapPin className="w-4 h-4 text-primary" />
                             </div>
                             <div>
-                                <DialogTitle className="text-sm font-bold text-[#201F1E]">
+                                <DialogTitle className="text-sm font-bold text-foreground">
                                     {editingItem ? `Επεξεργασία: ${editingItem.nameEL}` : addingToParent ? `Προσθήκη υποπεριοχής στη ${addingToParent.nameEL}` : "Δημιουργία Κύριας Περιοχής"}
                                 </DialogTitle>
-                                <p className="text-[11px] text-[#A19F9D]">
+                                <p className="text-xs text-muted-foreground">
                                     {editingItem ? "Ενημέρωση στοιχείων περιοχής" : addingToParent ? `Κωδικός γονέα: ${addingToParent.code}` : "Προσθήκη περιοχής κορυφής ιεραρχίας"}
                                 </p>
                             </div>
                         </div>
                     </DialogHeader>
 
-                    <div className="bg-[#F3F2F1] p-4">
-                        <div className="bg-white rounded-lg border border-[#EDEBE9] p-4 space-y-4">
+                    <div className="bg-muted p-4">
+                        <div className="bg-white rounded-lg border border-border p-4 space-y-4">
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <Label className="text-[11px] font-semibold text-[#605E5C]">Κωδικός</Label>
-                                    <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm font-mono" value={formData.code} onChange={e => setFormData(f => ({ ...f, code: e.target.value }))} />
+                                    <Label className="text-xs font-semibold text-muted-foreground">Κωδικός</Label>
+                                    <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm font-mono" value={formData.code} onChange={e => setFormData(f => ({ ...f, code: e.target.value }))} />
                                 </div>
                                 <div className="space-y-1">
-                                    <Label className="text-[11px] font-semibold text-[#605E5C]">Επίπεδο Περιοχής</Label>
+                                    <Label className="text-xs font-semibold text-muted-foreground">Επίπεδο Περιοχής</Label>
                                     <Select value={String(formData.level)} onValueChange={v => setFormData(f => ({ ...f, level: parseInt(v) }))}>
-                                        <SelectTrigger className="h-9 rounded border-[#C8C6C4] focus:ring-[#0078D4] text-sm">
+                                        <SelectTrigger className="h-9 rounded border-input focus:ring-primary text-sm">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -302,19 +302,19 @@ export function DataTablePeriferies({ data: initialData }: { data: PeriferiaType
                                 </div>
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-[11px] font-semibold text-[#605E5C]">Πλήρες Όνομα (Ελληνικά)</Label>
-                                <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.nameEL} onChange={e => setFormData(f => ({ ...f, nameEL: e.target.value }))} />
+                                <Label className="text-xs font-semibold text-muted-foreground">Πλήρες Όνομα (Ελληνικά)</Label>
+                                <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.nameEL} onChange={e => setFormData(f => ({ ...f, nameEL: e.target.value }))} />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-[11px] font-semibold text-[#605E5C]">Πλήρες Όνομα (Αγγλικά)</Label>
-                                <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={formData.nameEN} onChange={e => setFormData(f => ({ ...f, nameEN: e.target.value }))} />
+                                <Label className="text-xs font-semibold text-muted-foreground">Πλήρες Όνομα (Αγγλικά)</Label>
+                                <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={formData.nameEN} onChange={e => setFormData(f => ({ ...f, nameEN: e.target.value }))} />
                             </div>
                         </div>
                     </div>
 
-                    <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-                        <Button variant="ghost" onClick={() => setIsDialogOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">Ακύρωση</Button>
-                        <Button disabled={isSaving} onClick={handleSave} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+                    <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setIsDialogOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">Ακύρωση</Button>
+                        <Button disabled={isSaving} onClick={handleSave} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
                             {isSaving ? <RefreshCcw className="w-3 h-3 animate-spin mr-2" /> : null}
                             {isSaving ? "Αποθήκευση..." : "Αποθήκευση Περιοχής"}
                         </Button>

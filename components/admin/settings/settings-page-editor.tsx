@@ -167,7 +167,7 @@ export function SettingsPageEditor({ initial }: { initial: SiteSettings }) {
               <p className="text-sm text-muted-foreground">
                 Το conversion label είναι το κομμάτι <strong>μετά την κάθετο</strong> στο
                 snippet που δίνει το Google Ads:{" "}
-                <code className="rounded bg-muted px-1 text-[11px]">
+                <code className="rounded bg-muted px-1 text-xs">
                   send_to: &apos;AW-10899195968/<strong>AbC-D_efGh</strong>&apos;
                 </code>
                 . Βάλτε μόνο το label — το AW- το ξέρει ήδη το σύστημα. Όποιο πεδίο
@@ -333,7 +333,7 @@ function TagCard({
             value={tag.scriptBody ?? ""}
             onChange={(e) => onChange({ scriptBody: e.target.value })}
             placeholder="<script>...</script> ή σκέτο JS"
-            className="font-mono text-xs min-h-[140px]"
+            className="font-mono text-xs min-h-[8.75rem]"
           />
         </div>
       )}
@@ -344,7 +344,7 @@ function TagCard({
           value={tag.noscriptBody ?? ""}
           onChange={(e) => onChange({ noscriptBody: e.target.value })}
           placeholder='<img height="1" width="1" ... />'
-          className="font-mono text-xs min-h-[80px]"
+          className="font-mono text-xs min-h-[5rem]"
         />
       </div>
 

@@ -14,6 +14,9 @@ import { registryRows, type RegistryFacts } from "@/lib/ai-skills-registry";
 import { isSuperAdmin } from "@/lib/super-admin";
 import { Remind } from "./[id]/DossierControls";
 import { DocumentsStatus, summary, type DossierSummary } from "./DocumentsStatus";
+import { readDocs } from "@/lib/ai-skills-dossier";
+import { scoreStart, type SavedScore } from "@/lib/ai-skills-score";
+import { RequestMenu } from "./RequestMenu";
 import { DeleteRequest, RefreshRegistry, RequestNotes, RequestStatus } from "./RequestControls";
 
 export const metadata: Metadata = { title: "Αιτήματα AI SKILLS | Admin" };
@@ -97,10 +100,10 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
         {status && <input type="hidden" name="status" value={status} />}
         <div className="relative w-full sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" aria-hidden="true" />
-          <Input name="q" type="search" defaultValue={q} aria-label="Αναζήτηση με όνομα, επιχείρηση, ΑΦΜ, email ή τηλέφωνο" placeholder="Όνομα, επιχείρηση, ΑΦΜ" className="h-11 bg-card pl-9" />
+          <Input name="q" type="search" defaultValue={q} aria-label="Αναζήτηση με όνομα, επιχείρηση, ΑΦΜ, email ή τηλέφωνο" placeholder="Όνομα, επιχείρηση, ΑΦΜ" className="h-11 md:h-9 bg-card pl-9" />
         </div>
-        <Button type="submit" variant="outline" className="h-11">Αναζήτηση</Button>
-        {(q || status) && <Link href={PATH} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Δείτε όλα τα αιτήματα</Link>}
+        <Button type="submit" variant="outline" className="h-11 md:h-9">Αναζήτηση</Button>
+        {(q || status) && <Link href={PATH} className="inline-flex min-h-11 md:min-h-9 items-center text-sm font-semibold text-primary underline underline-offset-4">Δείτε όλα τα αιτήματα</Link>}
       </form>
 
       {rows.length === 0 ? (
@@ -120,8 +123,8 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
               const cell = "px-4 py-4 align-middle max-lg:block max-lg:px-4 max-lg:py-1.5 lg:first:pl-5 lg:last:pr-5";
               const contact = (
                 <div className="flex flex-wrap gap-2">
-                  {r.phone && <Button asChild variant="outline" className="h-11"><a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}><Phone aria-hidden="true" />{r.phone}</a></Button>}
-                  <Button asChild variant="outline" className="h-11"><a href={`mailto:${r.email}?subject=AI%20SKILLS`}><Mail aria-hidden="true" />Email</a></Button>
+                  {r.phone && <Button asChild variant="outline" className="h-11 md:h-9"><a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}><Phone aria-hidden="true" />{r.phone}</a></Button>}
+                  <Button asChild variant="outline" className="h-11 md:h-9"><a href={`mailto:${r.email}?subject=AI%20SKILLS`}><Mail aria-hidden="true" />Email</a></Button>
                 </div>
               );
               return (
@@ -145,7 +148,7 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
                     {superAdmin ? (
                       <>
                         <td className={cell}><DocumentsStatus dossier={r.dossier} /></td>
-                        <td className={cell}><NextStep id={r.id} dossier={r.dossier} /></td>
+                        <td className={cell}><div className="flex items-center gap-2 lg:justify-between"><NextStep id={r.id} dossier={r.dossier} /><ScoreMenu r={r} /></div></td>
                       </>
                     ) : <td className={cell}>{contact}</td>}
                   </tr>
@@ -183,20 +186,34 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
 
       {pages > 1 && (
         <nav aria-label="Σελίδες" className="flex items-center justify-between gap-3 text-sm">
-          {page > 1 ? <Button asChild variant="outline" className="h-11"><Link href={href({ page: String(page - 1) })}>Νεότερα</Link></Button> : <span />}
+          {page > 1 ? <Button asChild variant="outline" className="h-11 md:h-9"><Link href={href({ page: String(page - 1) })}>Νεότερα</Link></Button> : <span />}
           <span>Σελίδα {page} από {pages}</span>
-          {page < pages ? <Button asChild variant="outline" className="h-11"><Link href={href({ page: String(page + 1) })}>Παλαιότερα</Link></Button> : <span />}
+          {page < pages ? <Button asChild variant="outline" className="h-11 md:h-9"><Link href={href({ page: String(page + 1) })}>Παλαιότερα</Link></Button> : <span />}
         </nav>
       )}
     </div>
   );
 }
 
+/** The questionnaire fills the score, what was saved goes on top. */
+function ScoreMenu({ r }: { r: Prisma.AiSkillsRequestGetPayload<object> & { dossier: DossierSummary | null } }) {
+  const details = r.details as unknown as AiSkillsDetails, saved = r.score as SavedScore | null;
+  const { docs, ready } = summary(r.dossier);
+  const start = scoreStart({ people: r.people, hours: r.hours, answers: details.answers, founded: (r.registry as RegistryFacts | null)?.founded, position: readDocs(r.dossier?.docs).find((x) => x.key === "declD")?.fields });
+  return (
+    <RequestMenu id={r.id} company={r.company ?? r.name} dossierHref={`${PATH}/${r.id}`} context={start.context} goal={saved?.goal ?? {}}
+      inputs={{ ...start.inputs, ...Object.fromEntries(Object.entries(saved?.inputs ?? {}).filter(([, v]) => v)) }}
+      excluded={r.verdict === "bad" ? details.points : []} missingDocs={r.dossier ? docs.length - ready : null}
+      readable={Boolean(r.dossier?.files.some((f) => ["goal", "accounts2025"].includes(f.docKey) && ["ok", "accepted", "review"].includes(f.state)))} />
+  );
+}
+
 /** The one thing to do now about the documents. */
 function NextStep({ id, dossier }: { id: string; dossier: DossierSummary | null }) {
-  const { now } = summary(dossier);
-  if (now?.overdue) return <div className="flex flex-wrap items-center gap-2"><Remind id={id} strong /><Button asChild variant="outline" className="h-11"><Link href={`${PATH}/${id}`}>Φάκελος</Link></Button></div>;
-  return <Button asChild variant={!now || now.review ? "default" : "outline"} className="h-11"><Link href={`${PATH}/${id}`}>{!now ? "Ζητήστε δικαιολογητικά" : now.review ? "Ελέγξτε τα έγγραφα" : "Δείτε τον φάκελο"}</Link></Button>;
+  const { now, review, oursLeft } = summary(dossier);
+  const ourTurn = now && !now.missing.length && oursLeft > 0;
+  if (now?.overdue) return <div className="flex flex-wrap items-center gap-2"><Remind id={id} strong /><Button asChild variant="outline" className="h-11 md:h-9"><Link href={`${PATH}/${id}`}>Φάκελος</Link></Button></div>;
+  return <Button asChild variant={!now || review || ourTurn ? "default" : "outline"} className="h-11 md:h-9"><Link href={`${PATH}/${id}`}>{!now ? "Ζητήστε δικαιολογητικά" : review ? "Ελέγξτε τα έγγραφα" : ourTurn ? "Συμπληρώστε τα δικά μας" : "Δείτε τον φάκελο"}</Link></Button>;
 }
 
 /** GEMI data the customer does not see. */

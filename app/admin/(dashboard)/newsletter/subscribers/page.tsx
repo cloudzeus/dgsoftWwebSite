@@ -64,7 +64,7 @@ export default async function NewsletterSubscribersPage() {
                   <TableCell className="font-mono text-xs">
                     {s.ipAddress || <span className="text-muted-foreground">—</span>}
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground max-w-[260px] truncate" title={s.userAgent || ""}>
+                  <TableCell className="text-xs text-muted-foreground max-w-[16.25rem] truncate" title={s.userAgent || ""}>
                     {s.userAgent || <span className="text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">

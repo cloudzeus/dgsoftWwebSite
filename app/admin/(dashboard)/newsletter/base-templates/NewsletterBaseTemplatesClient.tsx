@@ -309,7 +309,7 @@ export function NewsletterBaseTemplatesClient({
                   <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                     {t.name}
                     {hasOverrides ? (
-                      <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">Προσαρμοσμένη εμφάνιση</span>
+                      <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[length:var(--text-2xs)] font-medium text-primary">Προσαρμοσμένη εμφάνιση</span>
                     ) : null}
                   </CardTitle>
                   {t.description ? <p className="mt-1 text-xs text-muted-foreground">{t.description}</p> : null}
@@ -343,12 +343,12 @@ export function NewsletterBaseTemplatesClient({
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-auto bg-[#f1f5f9] dark:bg-slate-900/50">
-                  <div className="mx-auto w-full max-w-[600px] bg-white shadow-inner dark:bg-transparent">
-                    <iframe title={t.name} className="min-h-[1100px] w-full border-0" srcDoc={teaserSrc} sandbox="allow-scripts allow-same-origin" />
+                  <div className="mx-auto w-full max-w-[37.5rem] bg-white shadow-inner dark:bg-transparent">
+                    <iframe title={t.name} className="min-h-[68.75rem] w-full border-0" srcDoc={teaserSrc} sandbox="allow-scripts allow-same-origin" />
                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="text-[10px] text-muted-foreground">
+              <CardFooter className="text-[length:var(--text-2xs)] text-muted-foreground">
                 Κυλήστε στην γκρι περιοχή για το πλήρες ύψος. Το πλάτος αντιστοιχεί σε συνηθισμένη στήλη email (~600px), όχι σε ακριβές στιγμιότυπο.
               </CardFooter>
             </Card>
@@ -364,11 +364,11 @@ export function NewsletterBaseTemplatesClient({
             <p className="mt-1 text-xs font-normal text-muted-foreground">Προεπισκόπηση ~600px πλάτος· δεν είναι ταυτόσημη με την εμφάνιση στο email client.</p>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto bg-muted/40">
-            <div className="mx-auto w-full max-w-[600px] bg-white py-2">
+            <div className="mx-auto w-full max-w-[37.5rem] bg-white py-2">
               {fullPreview ? (
                 <iframe
                   title="Full base template"
-                  className="min-h-[1600px] w-full border-0"
+                  className="min-h-[100rem] w-full border-0"
                   srcDoc={fullPreview.srcDoc}
                   sandbox="allow-scripts allow-same-origin"
                 />
@@ -380,41 +380,41 @@ export function NewsletterBaseTemplatesClient({
 
       <Dialog open={dupOpen} onOpenChange={setDupOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-          <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+          <DialogHeader className="px-5 py-4 border-b border-border bg-white">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <Copy className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <Copy className="w-4 h-4 text-primary" />
               </div>
-              <DialogTitle className="text-sm font-bold text-[#201F1E]">Αντιγραφή βασικού προτύπου</DialogTitle>
+              <DialogTitle className="text-sm font-bold text-foreground">Αντιγραφή βασικού προτύπου</DialogTitle>
               <DialogDescription className="sr-only">Δημιουργήστε αντίγραφο του επιλεγμένου βασικού προτύπου.</DialogDescription>
             </div>
           </DialogHeader>
-          <div className="bg-[#F3F2F1] px-5 py-4 space-y-3">
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Στοιχεία Αντιγράφου</p>
+          <div className="bg-muted px-5 py-4 space-y-3">
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Στοιχεία Αντιγράφου</p>
               <div className="space-y-1">
-                <Label htmlFor="dup-name" className="text-[11px] font-semibold text-[#605E5C]">Νέο όνομα</Label>
-                <Input id="dup-name" value={dupName} onChange={(e) => setDupName(e.target.value)} className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" />
+                <Label htmlFor="dup-name" className="text-xs font-semibold text-muted-foreground">Νέο όνομα</Label>
+                <Input id="dup-name" value={dupName} onChange={(e) => setDupName(e.target.value)} className="h-9 rounded border-input focus-visible:ring-primary text-sm" />
               </div>
               <div className="flex items-start gap-2.5 pt-1">
                 <Checkbox id="dup-bake" checked={dupBake} onCheckedChange={(c) => setDupBake(c === true)} className="mt-0.5" />
                 <div className="space-y-0.5">
-                  <Label htmlFor="dup-bake" className="text-[11px] font-semibold text-[#605E5C] leading-snug">
+                  <Label htmlFor="dup-bake" className="text-xs font-semibold text-muted-foreground leading-snug">
                     Ενσωμάτωση συνδέσμων στο HTML
                   </Label>
-                  <p className="text-[11px] text-[#A19F9D]">
+                  <p className="text-xs text-muted-foreground">
                     Εφαρμόζει καθολικές + παρακαμπτόμενες ρυθμίσεις αυτού του προτύπου.{" "}
-                    <code className="rounded bg-[#F3F2F1] px-1 text-[10px]">{"{{dynamic_content}}"}</code> παραμένει για το σώμα της εκστρατείας.
+                    <code className="rounded bg-muted px-1 text-[length:var(--text-2xs)]">{"{{dynamic_content}}"}</code> παραμένει για το σώμα της εκστρατείας.
                   </p>
                 </div>
               </div>
             </div>
           </div>
-          <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setDupOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">
+          <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setDupOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">
               Ακύρωση
             </Button>
-            <Button disabled={dupSaving || !dupName.trim()} onClick={() => void confirmDuplicate()} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+            <Button disabled={dupSaving || !dupName.trim()} onClick={() => void confirmDuplicate()} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
               {dupSaving ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
               Αποθήκευση αντιγράφου
             </Button>
@@ -443,69 +443,69 @@ export function NewsletterBaseTemplatesClient({
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex max-h-[96vh] max-w-6xl flex-col gap-0 overflow-hidden p-0 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-          <DialogHeader className="shrink-0 px-5 py-4 border-b border-[#EDEBE9] bg-white">
+          <DialogHeader className="shrink-0 px-5 py-4 border-b border-border bg-white">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <MailIcon className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <MailIcon className="w-4 h-4 text-primary" />
               </div>
-              <DialogTitle className="text-sm font-bold text-[#201F1E]">{editingId ? "Επεξεργασία" : "Δημιουργία"} βασικού προτύπου</DialogTitle>
+              <DialogTitle className="text-sm font-bold text-foreground">{editingId ? "Επεξεργασία" : "Δημιουργία"} βασικού προτύπου</DialogTitle>
               <DialogDescription className="sr-only">Επεξεργαστείτε το HTML και τα πεδία του βασικού προτύπου.</DialogDescription>
             </div>
           </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto bg-[#F3F2F1] px-5 py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-muted px-5 py-4">
             <Tabs defaultValue="presets">
-              <TabsList className="h-8 mb-4 gap-0.5 bg-white border border-[#EDEBE9] p-0.5 rounded w-full flex-wrap justify-start">
-                <TabsTrigger value="presets" className="text-[11px] font-semibold px-3 h-7 rounded data-[state=active]:bg-[#F3F2F1] data-[state=active]:shadow-sm">Προεπιλογές</TabsTrigger>
-                <TabsTrigger value="overrides" className="text-[11px] font-semibold px-3 h-7 rounded data-[state=active]:bg-[#F3F2F1] data-[state=active]:shadow-sm">Αυτό το πρότυπο</TabsTrigger>
-                <TabsTrigger value="html" className="text-[11px] font-semibold px-3 h-7 rounded data-[state=active]:bg-[#F3F2F1] data-[state=active]:shadow-sm">HTML</TabsTrigger>
-                <TabsTrigger value="preview" className="text-[11px] font-semibold px-3 h-7 rounded data-[state=active]:bg-[#F3F2F1] data-[state=active]:shadow-sm">Προεπισκόπηση</TabsTrigger>
+              <TabsList className="h-8 mb-4 gap-0.5 bg-white border border-border p-0.5 rounded w-full flex-wrap justify-start">
+                <TabsTrigger value="presets" className="text-xs font-semibold px-3 h-7 rounded data-[state=active]:bg-muted data-[state=active]:shadow-sm">Προεπιλογές</TabsTrigger>
+                <TabsTrigger value="overrides" className="text-xs font-semibold px-3 h-7 rounded data-[state=active]:bg-muted data-[state=active]:shadow-sm">Αυτό το πρότυπο</TabsTrigger>
+                <TabsTrigger value="html" className="text-xs font-semibold px-3 h-7 rounded data-[state=active]:bg-muted data-[state=active]:shadow-sm">HTML</TabsTrigger>
+                <TabsTrigger value="preview" className="text-xs font-semibold px-3 h-7 rounded data-[state=active]:bg-muted data-[state=active]:shadow-sm">Προεπισκόπηση</TabsTrigger>
               </TabsList>
               <TabsContent value="presets" className="mt-0">
-                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Επιλογή αρχικού προτύπου</p>
+                <div className="bg-white border border-border rounded-lg p-4">
+                  <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Επιλογή αρχικού προτύπου</p>
                   <div className="grid gap-3 md:grid-cols-3">
                     {NEWSLETTER_BASE_TEMPLATE_PRESETS.map((p) => (
                       <button
                         key={p.key}
-                        className="rounded-lg border border-[#EDEBE9] bg-[#F3F2F1] p-3 text-left transition hover:border-[#0078D4] hover:bg-[#EFF6FC]"
+                        className="rounded-lg border border-border bg-muted p-3 text-left transition hover:border-primary hover:bg-primary/10"
                         onClick={() => {
                           setName(p.name);
                           setDescription(p.description);
                           setHtmlDocument(p.htmlDocument);
                         }}
                       >
-                        <p className="text-[11px] font-semibold text-[#201F1E]">{p.name}</p>
-                        <p className="text-[10px] text-[#A19F9D] mt-0.5">{p.description}</p>
+                        <p className="text-xs font-semibold text-foreground">{p.name}</p>
+                        <p className="text-[length:var(--text-2xs)] text-muted-foreground mt-0.5">{p.description}</p>
                       </button>
                     ))}
                   </div>
                 </div>
               </TabsContent>
               <TabsContent value="overrides" className="mt-0 space-y-3">
-                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-1">Παρακάμψεις Προτύπου</p>
-                  <p className="text-[11px] text-[#A19F9D]">
-                    Οι τιμές εδώ εφαρμόζονται <strong className="text-[#605E5C]">μόνο σε αυτό το πρότυπο</strong>. Αφήστε ένα πεδίο ίσο με την καθολική τιμή για να καταργηθεί η παράκαμψη. Χρησιμοποιήστε Γκαλερί για επιλογή από τα μέσα.
+                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                  <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1">Παρακάμψεις Προτύπου</p>
+                  <p className="text-xs text-muted-foreground">
+                    Οι τιμές εδώ εφαρμόζονται <strong className="text-muted-foreground">μόνο σε αυτό το πρότυπο</strong>. Αφήστε ένα πεδίο ίσο με την καθολική τιμή για να καταργηθεί η παράκαμψη. Χρησιμοποιήστε Γκαλερί για επιλογή από τα μέσα.
                   </p>
                   <div className="grid gap-3 md:grid-cols-2">
                     {FIELD_META.map(({ key, label, mediaGallery }) => (
                       <div key={key} className="space-y-1">
-                        <Label htmlFor={`ov-${key}`} className="text-[11px] font-semibold text-[#605E5C]">{label}</Label>
+                        <Label htmlFor={`ov-${key}`} className="text-xs font-semibold text-muted-foreground">{label}</Label>
                         <div className="flex gap-2">
                           <Input
                             id={`ov-${key}`}
-                            className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm"
+                            className="h-9 rounded border-input focus-visible:ring-primary text-sm"
                             value={effectiveEditor[key]}
                             onChange={(e) => setTemplateField(key, e.target.value)}
                           />
                           {mediaGallery ? (
-                            <Button type="button" variant="outline" size="sm" className="h-9 shrink-0 border-[#C8C6C4] hover:bg-[#EDEBE9] rounded" onClick={() => setMediaPickerTarget({ context: "template", key })}>
+                            <Button type="button" variant="outline" size="sm" className="h-9 shrink-0 border-input hover:bg-border rounded" onClick={() => setMediaPickerTarget({ context: "template", key })}>
                               Γκαλερί
                             </Button>
                           ) : null}
                         </div>
                         {templateOverrides[key] !== undefined && templateOverrides[key] !== globalFields[key] ? (
-                          <p className="text-[10px] text-[#0078D4]">Παράκαμψη ενεργή (διαφέρει από καθολική)</p>
+                          <p className="text-[length:var(--text-2xs)] text-primary">Παράκαμψη ενεργή (διαφέρει από καθολική)</p>
                         ) : null}
                       </div>
                     ))}
@@ -513,32 +513,32 @@ export function NewsletterBaseTemplatesClient({
                 </div>
               </TabsContent>
               <TabsContent value="html" className="mt-0">
-                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Έγγραφο HTML</p>
-                  <Input placeholder="Όνομα" value={name} onChange={(e) => setName(e.target.value)} className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" />
-                  <Input placeholder="Περιγραφή" value={description} onChange={(e) => setDescription(e.target.value)} className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" />
-                  <Textarea className="min-h-[360px] font-mono text-xs rounded border-[#C8C6C4] focus-visible:ring-[#0078D4]" value={htmlDocument} spellCheck={false} onChange={(e) => setHtmlDocument(e.target.value)} />
+                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                  <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Έγγραφο HTML</p>
+                  <Input placeholder="Όνομα" value={name} onChange={(e) => setName(e.target.value)} className="h-9 rounded border-input focus-visible:ring-primary text-sm" />
+                  <Input placeholder="Περιγραφή" value={description} onChange={(e) => setDescription(e.target.value)} className="h-9 rounded border-input focus-visible:ring-primary text-sm" />
+                  <Textarea className="min-h-[22.5rem] font-mono text-xs rounded border-input focus-visible:ring-primary" value={htmlDocument} spellCheck={false} onChange={(e) => setHtmlDocument(e.target.value)} />
                 </div>
               </TabsContent>
               <TabsContent value="preview" className="mt-0">
-                <div className="bg-white border border-[#EDEBE9] rounded-lg overflow-hidden">
-                  <div className="px-4 py-2 border-b border-[#EDEBE9]">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Προεπισκόπηση Email (~600px πλάτος)</p>
+                <div className="bg-white border border-border rounded-lg overflow-hidden">
+                  <div className="px-4 py-2 border-b border-border">
+                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Προεπισκόπηση Email (~600px πλάτος)</p>
                   </div>
-                  <div className="max-h-[min(80vh,900px)] overflow-y-auto bg-[#F3F2F1]">
-                    <div className="mx-auto max-w-[600px] bg-white">
-                      <iframe title="Editor preview" className="min-h-[1200px] w-full border-0" srcDoc={previewSrcDoc} sandbox="allow-scripts allow-same-origin" />
+                  <div className="max-h-[min(80vh,900px)] overflow-y-auto bg-muted">
+                    <div className="mx-auto max-w-[37.5rem] bg-white">
+                      <iframe title="Editor preview" className="min-h-[75rem] w-full border-0" srcDoc={previewSrcDoc} sandbox="allow-scripts allow-same-origin" />
                     </div>
                   </div>
                 </div>
               </TabsContent>
             </Tabs>
           </div>
-          <div className="shrink-0 px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">
+          <div className="shrink-0 px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">
               Ακύρωση
             </Button>
-            <Button onClick={() => void saveTemplate()} disabled={saving} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+            <Button onClick={() => void saveTemplate()} disabled={saving} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
               {saving ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
               Αποθήκευση
             </Button>

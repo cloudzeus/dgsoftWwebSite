@@ -41,7 +41,7 @@ export function SyncCustomersButton() {
           router.refresh()
           console.log("[Sync] Success toast + router.refresh()")
         } else {
-          toast.error(result.message ?? "Sync failed", {
+          toast.error(result.message ?? "Η ενημέρωση δεν ολοκληρώθηκε", {
             description: result.errors?.length ? result.errors.slice(0, 3).join("; ") : undefined,
             duration: 6000,
           })
@@ -49,7 +49,7 @@ export function SyncCustomersButton() {
         }
       } catch (e) {
         console.error("[Sync] Exception:", e)
-        toast.error(e instanceof Error ? e.message : "Sync failed")
+        toast.error(e instanceof Error ? e.message : "Η ενημέρωση δεν ολοκληρώθηκε")
       }
     })
   }
@@ -66,10 +66,10 @@ export function SyncCustomersButton() {
         aria-busy="true"
         aria-live="polite"
       >
-        <div className="bg-card border rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 space-y-6">
+        <div className="bg-card border rounded-lg shadow-2xl p-8 max-w-md w-full mx-4 space-y-6">
           <div className="flex items-center gap-3">
             <Loader2 className="h-10 w-10 animate-spin text-primary shrink-0" />
-            <h3 className="text-lg font-semibold">Sync with SoftOne</h3>
+            <h3 className="text-lg font-semibold">Ενημέρωση από SoftOne</h3>
           </div>
           <p className="text-sm text-muted-foreground">
             Syncing CUSTOMER object → TRDR table. This may take a moment.
@@ -82,7 +82,7 @@ export function SyncCustomersButton() {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">Do not close this page.</p>
+          <p className="text-xs text-muted-foreground">Μην κλείσετε τη σελίδα.</p>
         </div>
       </div>,
       document.body
@@ -96,14 +96,14 @@ export function SyncCustomersButton() {
         size="sm"
         onClick={handleSync}
         disabled={isPending}
-        title="Sync with SoftOne CUSTOMER object (TRDR table). Uses vat.wwa.gr when available; keeps vat data when different from SoftOne."
+        title="Ενημέρωση από SoftOne CUSTOMER object (TRDR table). Uses vat.wwa.gr when available; keeps vat data when different from SoftOne."
       >
         {isPending ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
           <RefreshCcw className="mr-2 h-4 w-4" />
         )}
-        Sync with SoftOne
+        Ενημέρωση από SoftOne
       </Button>
       {preloader}
     </>

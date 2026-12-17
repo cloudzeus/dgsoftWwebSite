@@ -99,9 +99,9 @@ export function FooterPageEditor({ initialEL, initialEN }: Props) {
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-[#F3F2F1] -m-4 md:-m-6 p-4 md:p-6 min-h-screen">
+    <div className="flex flex-1 flex-col bg-muted -m-4 md:-m-6 p-4 md:p-6 min-h-screen">
       {/* Sticky save bar */}
-      <div className="sticky top-0 z-10 -mx-4 md:-mx-6 mb-6 border-b border-[#EDEBE9] bg-white/95 px-4 md:px-6 py-3 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-4 md:-mx-6 mb-6 border-b border-border bg-white/95 px-4 md:px-6 py-3 backdrop-blur">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold tracking-tight">Υποσέλιδο</h1>
@@ -153,7 +153,7 @@ export function FooterPageEditor({ initialEL, initialEN }: Props) {
         <aside className="hidden xl:block">
           <div className="sticky top-24">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Ζωντανή προεπισκόπηση ({activeTab === "en" ? "EN" : "EL"})
               </p>
               <span className="text-xs text-muted-foreground">
@@ -167,7 +167,7 @@ export function FooterPageEditor({ initialEL, initialEN }: Props) {
 
       {/* Mobile preview below the form */}
       <div className="xl:hidden mt-10">
-        <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">
           Ζωντανή προεπισκόπηση ({activeTab === "en" ? "EN" : "EL"})
         </p>
         <FooterPreview content={activeContent} />
@@ -330,14 +330,14 @@ function SocialRow({
   const external = social.href && isExternal(social.href);
 
   return (
-    <div className="rounded-md border border-[#EDEBE9] bg-[#F9F8F7] p-3 space-y-2">
+    <div className="rounded-md border border-border bg-muted p-3 space-y-2">
       {/* Row 1: icon + select + move/delete */}
       <div className="flex items-center gap-2">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EDEBE9] text-[#605E5C]">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-border text-muted-foreground">
           <Icon className="w-4 h-4" />
         </div>
         <select
-          className="h-8 flex-1 rounded-md border border-input bg-white px-2 text-sm text-[#201F1E]"
+          className="h-8 flex-1 rounded-md border border-input bg-white px-2 text-sm text-foreground"
           value={social.icon}
           onChange={(e) =>
             onChange({ ...social, icon: e.target.value as FooterSocialIcon })
@@ -363,7 +363,7 @@ function SocialRow({
       </div>
       {/* Row 2: URL */}
       <div className="space-y-1">
-        <p className="text-[10px] font-semibold text-[#A19F9D] uppercase tracking-wide">URL</p>
+        <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">URL</p>
         <Input
           value={social.href}
           onChange={(e) => onChange({ ...social, href: e.target.value })}
@@ -373,7 +373,7 @@ function SocialRow({
       </div>
       {/* Row 3: Label */}
       <div className="space-y-1">
-        <p className="text-[10px] font-semibold text-[#A19F9D] uppercase tracking-wide">Aria label</p>
+        <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">Aria label</p>
         <Input
           value={social.label}
           onChange={(e) => onChange({ ...social, label: e.target.value })}
@@ -404,7 +404,7 @@ function ColumnsTabs({
   return (
     <div>
       {/* Tab bar */}
-      <div className="flex gap-1 mb-4 border-b border-[#EDEBE9]">
+      <div className="flex gap-1 mb-4 border-b border-border">
         {columns.map((c, i) => (
           <button
             key={i}
@@ -412,12 +412,12 @@ function ColumnsTabs({
             onClick={() => setActiveCol(i)}
             className={`px-4 py-2 text-sm font-semibold rounded-t-md border-b-2 transition-colors ${
               activeCol === i
-                ? "border-[#0078D4] text-[#0078D4] bg-[#EFF6FC]"
-                : "border-transparent text-[#605E5C] hover:text-[#201F1E] hover:bg-[#F3F2F1]"
+                ? "border-primary text-primary bg-primary/10"
+                : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
           >
             Στήλη {i + 1}
-            {c.heading ? <span className="ml-1.5 text-[11px] font-normal opacity-70">— {c.heading}</span> : null}
+            {c.heading ? <span className="ml-1.5 text-xs font-normal opacity-70">— {c.heading}</span> : null}
           </button>
         ))}
       </div>
@@ -458,14 +458,14 @@ function ColumnCard({
       </Field>
 
       {column.links.length === 0 && (
-        <p className="text-sm text-[#A19F9D] py-2">Δεν υπάρχουν σύνδεσμοι ακόμη.</p>
+        <p className="text-sm text-muted-foreground py-2">Δεν υπάρχουν σύνδεσμοι ακόμη.</p>
       )}
 
       <div className="space-y-2">
         {column.links.map((link, i) => (
-          <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center rounded-md border border-[#EDEBE9] bg-[#F9F8F7] px-3 py-2">
+          <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center rounded-md border border-border bg-muted px-3 py-2">
             <div className="space-y-1 min-w-0">
-              <p className="text-[10px] font-semibold text-[#A19F9D] uppercase tracking-wide">Ετικέτα</p>
+              <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">Ετικέτα</p>
               <Input
                 value={link.name}
                 onChange={(e) => {
@@ -478,7 +478,7 @@ function ColumnCard({
               />
             </div>
             <div className="space-y-1 min-w-0">
-              <p className="text-[10px] font-semibold text-[#A19F9D] uppercase tracking-wide">URL / Διαδρομή</p>
+              <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">URL / Διαδρομή</p>
               <Input
                 value={link.href}
                 onChange={(e) => {
@@ -509,7 +509,7 @@ function ColumnCard({
         type="button"
         size="sm"
         variant="outline"
-        className="border-dashed border-[#C8C6C4] text-[#605E5C] hover:border-[#0078D4] hover:text-[#0078D4]"
+        className="border-dashed border-input text-muted-foreground hover:border-primary hover:text-primary"
         onClick={() => patchLinks([...column.links, { name: "", href: "" }])}
       >
         <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -530,7 +530,7 @@ function FooterPreview({ content: c }: { content: FooterLocaleContent }) {
               <span className="text-white">{c.brandPrefix}</span>
               <span className="gradient-text">{c.brandHighlight}</span>
             </div>
-            <p className="text-[10px] leading-snug text-monks-light mb-3 max-w-[14rem]">
+            <p className="text-[length:var(--text-2xs)] leading-snug text-monks-light mb-3 max-w-[14rem]">
               {c.tagline}
             </p>
             <div className="flex gap-1.5 flex-wrap">
@@ -550,14 +550,14 @@ function FooterPreview({ content: c }: { content: FooterLocaleContent }) {
           </div>
           {c.columns.map((col, ci) => (
             <div key={ci}>
-              <div className="text-white font-semibold mb-2 text-[11px]">
+              <div className="text-white font-semibold mb-2 text-xs">
                 {col.heading}
               </div>
               <ul className="space-y-1.5">
                 {col.links.map((l, li) => (
                   <li
                     key={li}
-                    className="text-[10px] text-monks-light truncate"
+                    className="text-[length:var(--text-2xs)] text-monks-light truncate"
                     title={l.href}
                   >
                     {l.name || <em className="opacity-60">(empty)</em>}
@@ -568,10 +568,10 @@ function FooterPreview({ content: c }: { content: FooterLocaleContent }) {
           ))}
         </div>
         <div className="mt-5 pt-3 border-t border-white/10 flex justify-between items-center">
-          <p className="text-[10px] text-monks-light">
+          <p className="text-[length:var(--text-2xs)] text-monks-light">
             {renderCopyright(c.copyright)}
           </p>
-          <span className="flex items-center gap-1.5 text-[10px] text-monks-light">
+          <span className="flex items-center gap-1.5 text-[length:var(--text-2xs)] text-monks-light">
             {c.backToTop}
             <span className="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center">
               <ArrowUpRight className="w-3 h-3 -rotate-45" />
@@ -597,14 +597,14 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
+    <section className="bg-white border border-border rounded-lg p-4 space-y-3">
       <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-1 flex items-center gap-1.5">
+          <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-1 flex items-center gap-1.5">
             {icon}{title}
           </p>
           {subtitle && (
-            <p className="text-[11px] text-[#A19F9D]">{subtitle}</p>
+            <p className="text-xs text-muted-foreground">{subtitle}</p>
           )}
         </div>
         {actions}
@@ -623,7 +623,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] font-semibold text-[#605E5C]">{label}</Label>
+      <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
       {children}
     </div>
   );

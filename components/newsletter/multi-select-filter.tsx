@@ -88,12 +88,12 @@ export function MultiSelectFilter({
   return (
     <div className={cn("space-y-1.5", className)}>
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">{label}</span>
+        <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">{label}</span>
         {value.length > 0 && (
           <button
             type="button"
             onClick={clearAll}
-            className="text-[10px] text-red-500 hover:text-red-700 flex items-center gap-0.5"
+            className="text-[length:var(--text-2xs)] text-red-500 hover:text-red-700 flex items-center gap-0.5"
           >
             <XIcon className="w-2.5 h-2.5" /> Καθαρισμός
           </button>
@@ -107,31 +107,31 @@ export function MultiSelectFilter({
             role="combobox"
             aria-expanded={open}
             className={cn(
-              "w-full justify-between text-left font-normal h-9 text-sm border-[#C8C6C4] bg-white hover:bg-[#F3F2F1]",
-              value.length > 0 ? "text-[#201F1E]" : "text-[#A19F9D]"
+              "w-full justify-between text-left font-normal h-9 text-sm border-input bg-white hover:bg-muted",
+              value.length > 0 ? "text-foreground" : "text-muted-foreground"
             )}
           >
             <span className="truncate flex-1">{triggerText}</span>
-            <ChevronDownIcon className="w-3.5 h-3.5 text-[#A19F9D] shrink-0 ml-2" />
+            <ChevronDownIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-2" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[320px] p-0" align="start">
           {/* Search */}
-          <div className="p-2 border-b border-[#EDEBE9] sticky top-0 bg-white">
+          <div className="p-2 border-b border-border sticky top-0 bg-white">
             <div className="relative">
-              <SearchIcon className="w-3.5 h-3.5 text-[#A19F9D] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <SearchIcon className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="h-8 pl-8 pr-7 text-[12px] border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+                className="h-8 pl-8 pr-7 text-xs border-input focus-visible:ring-primary"
                 autoFocus
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#A19F9D] hover:text-[#605E5C]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                 >
                   <XIcon className="w-3 h-3" />
                 </button>
@@ -140,8 +140,8 @@ export function MultiSelectFilter({
           </div>
 
           {/* Bulk actions */}
-          <div className="px-2 py-1.5 flex items-center justify-between border-b border-[#EDEBE9] bg-[#FAFAFA]">
-            <span className="text-[10px] text-[#A19F9D]">
+          <div className="px-2 py-1.5 flex items-center justify-between border-b border-border bg-[#FAFAFA]">
+            <span className="text-[length:var(--text-2xs)] text-muted-foreground">
               {filtered.length === options.length
                 ? `${options.length} επιλογές`
                 : `${filtered.length} από ${options.length}`}
@@ -151,7 +151,7 @@ export function MultiSelectFilter({
                 type="button"
                 onClick={selectAllVisible}
                 disabled={visible.length === 0}
-                className="text-[10px] font-semibold text-[#0078D4] hover:underline disabled:opacity-40"
+                className="text-[length:var(--text-2xs)] font-semibold text-primary hover:underline disabled:opacity-40"
               >
                 Επιλογή όλων
               </button>
@@ -159,7 +159,7 @@ export function MultiSelectFilter({
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-[10px] font-semibold text-[#605E5C] hover:underline"
+                  className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground hover:underline"
                 >
                   Καθαρισμός
                 </button>
@@ -170,7 +170,7 @@ export function MultiSelectFilter({
           {/* Option list */}
           <div className="max-h-[280px] overflow-y-auto p-1">
             {visible.length === 0 ? (
-              <p className="text-[11px] text-[#A19F9D] py-3 text-center">
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground py-3 text-center">
                 {options.length === 0 ? "Καμία διαθέσιμη επιλογή" : "Δεν βρέθηκαν αποτελέσματα"}
               </p>
             ) : (
@@ -178,17 +178,17 @@ export function MultiSelectFilter({
                 {visible.map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex items-center gap-2 rounded px-2 py-1.5 cursor-pointer hover:bg-[#F3F2F1] text-[12px]"
+                    className="flex items-center gap-2 rounded px-2 py-1.5 cursor-pointer hover:bg-muted text-xs"
                   >
                     <Checkbox
                       checked={selectedSet.has(opt.value)}
                       onCheckedChange={() => toggle(opt.value)}
                     />
-                    <span className="truncate flex-1 text-[#201F1E]">{opt.label}</span>
+                    <span className="truncate flex-1 text-foreground">{opt.label}</span>
                   </label>
                 ))}
                 {filtered.length > VIRTUAL_THRESHOLD && (
-                  <p className="text-[10px] text-[#A19F9D] text-center py-2 border-t border-[#EDEBE9] mt-1">
+                  <p className="text-[length:var(--text-2xs)] text-muted-foreground text-center py-2 border-t border-border mt-1">
                     Εμφανίζονται τα πρώτα {VIRTUAL_THRESHOLD} από {filtered.length}. Πληκτρολογήστε για να φιλτράρετε.
                   </p>
                 )}
@@ -204,7 +204,7 @@ export function MultiSelectFilter({
           {value.slice(0, 4).map((v) => (
             <span
               key={v}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#EFF6FC] border border-[#C7E0F4] rounded text-[10px] text-[#0078D4] max-w-[180px]"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-[length:var(--text-2xs)] text-primary max-w-[180px]"
             >
               <span className="truncate">{labelByValue.get(v) ?? v}</span>
               <button
@@ -218,7 +218,7 @@ export function MultiSelectFilter({
             </span>
           ))}
           {value.length > 4 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-[#F3F2F1] border border-[#EDEBE9] rounded text-[10px] text-[#605E5C]">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-muted border border-border rounded text-[length:var(--text-2xs)] text-muted-foreground">
               +{value.length - 4}
             </span>
           )}

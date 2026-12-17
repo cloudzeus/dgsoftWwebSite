@@ -147,20 +147,20 @@ export function StepAudience({ state, onChange, euPrograms, subscriberCount, onE
   return (
     <div className="space-y-4">
       {/* Source bar */}
-      <div className="flex items-center justify-between bg-white border border-[#EDEBE9] rounded-lg px-4 py-3">
+      <div className="flex items-center justify-between bg-white border border-border rounded-lg px-4 py-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={clearSource}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#605E5C] hover:text-[#0078D4] transition-colors"
+            className="flex items-center gap-1 text-[length:var(--text-2xs)] font-semibold text-muted-foreground hover:text-primary transition-colors"
           >
             <ChevronLeftIcon className="w-3.5 h-3.5" />
             Αλλαγή πηγής
           </button>
-          <div className="h-4 w-px bg-[#EDEBE9]" />
+          <div className="h-4 w-px bg-border" />
           <div className="flex items-center gap-2 min-w-0">
-            {React.createElement(SOURCE_ICONS[source], { className: "w-4 h-4 text-[#0078D4] shrink-0" })}
-            <span className="text-[13px] font-semibold text-[#201F1E] truncate">
+            {React.createElement(SOURCE_ICONS[source], { className: "w-4 h-4 text-primary shrink-0" })}
+            <span className="text-sm font-semibold text-foreground truncate">
               {SOURCE_LABELS[source]}
             </span>
           </div>
@@ -217,7 +217,7 @@ export function StepAudience({ state, onChange, euPrograms, subscriberCount, onE
 function RecipientChip({ count, estimating }: { count: number | null; estimating: boolean }) {
   if (estimating) {
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F3F2F1] border border-[#EDEBE9] rounded text-[12px] text-[#605E5C]">
+      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-muted border border-border rounded text-xs text-muted-foreground">
         <Loader2Icon className="w-3.5 h-3.5 animate-spin" />
         Υπολογισμός…
       </div>
@@ -225,14 +225,14 @@ function RecipientChip({ count, estimating }: { count: number | null; estimating
   }
   if (count === null) {
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F3F2F1] border border-[#EDEBE9] rounded text-[12px] text-[#A19F9D]">
+      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-muted border border-border rounded text-xs text-muted-foreground">
         <UsersIcon className="w-3.5 h-3.5" />
         Επιλέξτε φίλτρα
       </div>
     );
   }
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#EFF6FC] border border-[#C7E0F4] rounded text-[12px] font-bold text-[#0078D4]">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 border border-primary/30 rounded text-xs font-bold text-primary">
       <UsersIcon className="w-3.5 h-3.5" />
       {count.toLocaleString("el-GR")} παραλήπτες
     </div>
@@ -281,10 +281,10 @@ function SourcePicker({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-[15px] font-bold text-[#201F1E] mb-1">
+        <h2 className="text-base font-bold text-foreground mb-1">
           Σε ποιους θα στείλουμε;
         </h2>
-        <p className="text-[12px] text-[#605E5C]">
+        <p className="text-xs text-muted-foreground">
           Διαλέξτε την κύρια πηγή παραληπτών. Μπορείτε αργότερα να προσθέσετε ή να εξαιρέσετε επαφές.
         </p>
       </div>
@@ -295,24 +295,24 @@ function SourcePicker({
             key={id}
             type="button"
             onClick={() => onPick(id)}
-            className="text-left bg-white border-2 border-[#EDEBE9] rounded-lg p-4 hover:border-[#0078D4] hover:shadow-[0_2px_8px_rgba(0,120,212,0.12)] transition-all flex flex-col gap-3"
+            className="text-left bg-white border-2 border-border rounded-lg p-4 hover:border-primary hover:shadow-[0_2px_8px_rgba(0,120,212,0.12)] transition-all flex flex-col gap-3"
           >
-            <div className="w-10 h-10 rounded-md bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center">
-              <Icon className="w-5 h-5 text-[#0078D4]" />
+            <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center">
+              <Icon className="w-5 h-5 text-primary" />
             </div>
             <div className="space-y-1">
-              <p className="text-[13px] font-bold text-[#201F1E]">{title}</p>
-              <p className="text-[11px] text-[#605E5C] leading-relaxed">{subtitle}</p>
+              <p className="text-sm font-bold text-foreground">{title}</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground leading-relaxed">{subtitle}</p>
             </div>
-            <p className="text-[10px] font-semibold text-[#0078D4] uppercase tracking-wide mt-auto">
+            <p className="text-[length:var(--text-2xs)] font-semibold text-primary mt-auto">
               {meta}
             </p>
           </button>
         ))}
       </div>
 
-      <div className="pt-2 border-t border-[#EDEBE9]">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-2">
+      <div className="pt-2 border-t border-border">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-2">
           Άλλες επιλογές
         </p>
         <div className="flex flex-wrap gap-2">
@@ -321,7 +321,7 @@ function SourcePicker({
               key={id}
               type="button"
               onClick={() => onPick(id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#C8C6C4] rounded text-[12px] font-semibold text-[#605E5C] hover:bg-[#F3F2F1] hover:border-[#A19F9D] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-input rounded text-xs font-semibold text-muted-foreground hover:bg-muted hover:border-muted-foreground transition-colors"
             >
               <Icon className="w-3.5 h-3.5" />
               {label}
@@ -371,9 +371,9 @@ function EuProgramPanel({
   }, [selectedId, opts.kads, euPrograms]);
 
   return (
-    <div className="bg-white border border-[#EDEBE9] rounded-lg p-5 space-y-4">
+    <div className="bg-white border border-border rounded-lg p-5 space-y-4">
       <div className="space-y-1">
-        <Label className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+        <Label className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
           Επιλέξτε πρόγραμμα
         </Label>
         <select
@@ -385,7 +385,7 @@ function EuProgramPanel({
             updateFilter("euProgramId", id);
             updateFilter("kadCodes", prog ? prog.kadCodes : []);
           }}
-          className="w-full h-9 text-sm rounded border border-[#C8C6C4] bg-white px-3 focus:outline-none focus:ring-2 focus:ring-[#0078D4] text-[#201F1E]"
+          className="w-full h-9 text-sm rounded border border-input bg-white px-3 focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
         >
           <option value="">— Επιλέξτε ευρωπαϊκό πρόγραμμα —</option>
           {euPrograms.map((p) => (
@@ -396,7 +396,7 @@ function EuProgramPanel({
 
       {selectedId && (
         <>
-          <p className="text-[11px] text-[#0078D4]">
+          <p className="text-[length:var(--text-2xs)] text-primary">
             Οι ΚΑΔ του προγράμματος έχουν προεπιλεγεί. Μπορείτε προαιρετικά να περιορίσετε γεωγραφικά ή ανά νομική μορφή.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -437,15 +437,15 @@ function SegmentationPanel({
 
   if (filterOptions === null) {
     return (
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-5 flex items-center gap-2 text-[#605E5C] text-sm">
+      <div className="bg-white border border-border rounded-lg p-5 flex items-center gap-2 text-muted-foreground text-sm">
         <Loader2Icon className="w-4 h-4 animate-spin" /> Φόρτωση φίλτρων…
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-[#EDEBE9] rounded-lg p-5 space-y-4">
-      <p className="text-[11px] text-[#605E5C]">
+    <div className="bg-white border border-border rounded-lg p-5 space-y-4">
+      <p className="text-[length:var(--text-2xs)] text-muted-foreground">
         Συνδυάστε φίλτρα για να στοχεύσετε το επιθυμητό segment. Ο μετρητής ενημερώνεται καθώς αλλάζετε επιλογές.
       </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -510,11 +510,11 @@ function SubscribersPanel({
   };
 
   return (
-    <div className="bg-white border border-[#EDEBE9] rounded-lg p-5 space-y-4">
+    <div className="bg-white border border-border rounded-lg p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <MailIcon className="w-4 h-4 text-[#0078D4]" />
-          <p className="text-[13px] font-semibold text-[#201F1E]">
+          <MailIcon className="w-4 h-4 text-primary" />
+          <p className="text-sm font-semibold text-foreground">
             Newsletter Subscribers — {subscriberCount.toLocaleString("el-GR")} εγγεγραμμένοι
           </p>
         </div>
@@ -526,8 +526,8 @@ function SubscribersPanel({
             key={id}
             type="button"
             onClick={() => applyMode(id)}
-            className={`px-4 py-2 text-[12px] font-semibold rounded transition-colors ${
-              mode === id ? "bg-[#0078D4] text-white" : "bg-[#F3F2F1] text-[#605E5C] hover:bg-[#EDEBE9]"
+            className={`px-4 py-2 text-xs font-semibold rounded transition-colors ${
+              mode === id ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:bg-border"
             }`}
           >
             {label}
@@ -536,7 +536,7 @@ function SubscribersPanel({
       </div>
 
       {mode === "all" && (
-        <p className="text-[12px] text-[#605E5C] bg-[#EFF6FC] border border-[#C7E0F4] rounded p-3">
+        <p className="text-xs text-muted-foreground bg-primary/10 border border-primary/30 rounded p-3">
           Θα συμπεριληφθούν όλοι οι ενεργοί subscribers (εξαιρώντας όσους έχουν απεγγραφεί).
         </p>
       )}
@@ -586,19 +586,19 @@ function SubscriberPicker({
   return (
     <div className="space-y-3">
       <div className="relative">
-        <SearchIcon className="w-3.5 h-3.5 text-[#A19F9D] absolute left-3 top-1/2 -translate-y-1/2" />
+        <SearchIcon className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Αναζήτηση με email ή όνομα…"
-          className="h-9 pl-9 text-sm border-[#C8C6C4] focus-visible:ring-[#0078D4]"
+          className="h-9 pl-9 text-sm border-input focus-visible:ring-primary"
         />
       </div>
 
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selected.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1 px-2 py-1 bg-[#EFF6FC] border border-[#C7E0F4] rounded text-[11px] text-[#0078D4]">
+            <span key={s.id} className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 border border-primary/30 rounded text-[length:var(--text-2xs)] text-primary">
               {s.email}
               <button type="button" onClick={() => toggle(s)} className="hover:text-red-600">
                 <XIcon className="w-3 h-3" />
@@ -608,13 +608,13 @@ function SubscriberPicker({
         </div>
       )}
 
-      <div className="border border-[#EDEBE9] rounded max-h-64 overflow-y-auto bg-[#FAFAFA]">
+      <div className="border border-border rounded max-h-64 overflow-y-auto bg-[#FAFAFA]">
         {searching ? (
-          <div className="p-3 text-[11px] text-[#A19F9D] flex items-center gap-2">
+          <div className="p-3 text-[length:var(--text-2xs)] text-muted-foreground flex items-center gap-2">
             <Loader2Icon className="w-3 h-3 animate-spin" /> Αναζήτηση…
           </div>
         ) : results.length === 0 ? (
-          <div className="p-3 text-[11px] text-[#A19F9D]">Καμία εγγραφή.</div>
+          <div className="p-3 text-[length:var(--text-2xs)] text-muted-foreground">Καμία εγγραφή.</div>
         ) : (
           results.map((s) => {
             const isSel = selectedIds.has(s.id);
@@ -623,21 +623,21 @@ function SubscriberPicker({
                 key={s.id}
                 type="button"
                 onClick={() => toggle(s)}
-                className={`w-full text-left px-3 py-2 flex items-center gap-2 border-b border-[#EDEBE9] last:border-b-0 transition-colors ${
-                  isSel ? "bg-[#EFF6FC]" : "hover:bg-white"
+                className={`w-full text-left px-3 py-2 flex items-center gap-2 border-b border-border last:border-b-0 transition-colors ${
+                  isSel ? "bg-primary/10" : "hover:bg-white"
                 }`}
               >
                 <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${
-                  isSel ? "bg-[#0078D4] border-[#0078D4]" : "border-[#C8C6C4]"
+                  isSel ? "bg-primary border-primary" : "border-input"
                 }`}>
                   {isSel && <CheckIcon className="w-2.5 h-2.5 text-white" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[12px] font-semibold text-[#201F1E] truncate">{s.email}</p>
-                  {s.name && <p className="text-[10px] text-[#605E5C] truncate">{s.name}</p>}
+                  <p className="text-xs font-semibold text-foreground truncate">{s.email}</p>
+                  {s.name && <p className="text-[length:var(--text-2xs)] text-muted-foreground truncate">{s.name}</p>}
                 </div>
                 {s.source && (
-                  <span className="text-[9px] uppercase tracking-wide text-[#A19F9D] shrink-0">{s.source}</span>
+                  <span className="text-[length:var(--text-2xs)] text-muted-foreground shrink-0">{s.source}</span>
                 )}
               </button>
             );
@@ -684,7 +684,7 @@ function ExcelPanel({
   };
 
   return (
-    <div className="bg-white border border-[#EDEBE9] rounded-lg p-5 space-y-4">
+    <div className="bg-white border border-border rounded-lg p-5 space-y-4">
       <div
         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
         onDragLeave={() => setIsDragOver(false)}
@@ -696,7 +696,7 @@ function ExcelPanel({
         }}
         onClick={() => fileRef.current?.click()}
         className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-          isDragOver ? "border-[#0078D4] bg-[#EFF6FC]" : "border-[#C8C6C4] hover:border-[#0078D4] hover:bg-[#F3F2F1]"
+          isDragOver ? "border-primary bg-primary/10" : "border-input hover:border-primary hover:bg-muted"
         }`}
       >
         <input
@@ -712,16 +712,16 @@ function ExcelPanel({
         />
         {uploading ? (
           <div className="flex flex-col items-center gap-2">
-            <Loader2Icon className="w-8 h-8 text-[#0078D4] animate-spin" />
-            <p className="text-sm text-[#605E5C]">Επεξεργασία αρχείου…</p>
+            <Loader2Icon className="w-8 h-8 text-primary animate-spin" />
+            <p className="text-sm text-muted-foreground">Επεξεργασία αρχείου…</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <UploadIcon className="w-8 h-8 text-[#A19F9D]" />
-            <p className="text-sm font-semibold text-[#201F1E]">
+            <UploadIcon className="w-8 h-8 text-muted-foreground" />
+            <p className="text-sm font-semibold text-foreground">
               {state.excelFileName || "Σύρτε & αποθέστε ή κάντε κλικ για επιλογή"}
             </p>
-            <p className="text-[11px] text-[#A19F9D]">Υποστηρίζονται: .xlsx, .xls, .csv (στήλη email)</p>
+            <p className="text-[length:var(--text-2xs)] text-muted-foreground">Υποστηρίζονται: .xlsx, .xls, .csv (στήλη email)</p>
           </div>
         )}
       </div>
@@ -731,7 +731,7 @@ function ExcelPanel({
       {state.excelEmails.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">
+            <p className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">
               {state.excelEmails.length} emails βρέθηκαν
             </p>
             <button
@@ -739,15 +739,15 @@ function ExcelPanel({
                 excelEmails: [], excelFileName: "",
                 filters: { ...state.filters, directEmails: [] },
               })}
-              className="text-[11px] text-red-500 hover:text-red-700 flex items-center gap-1"
+              className="text-[length:var(--text-2xs)] text-red-500 hover:text-red-700 flex items-center gap-1"
             >
               <XIcon className="w-3 h-3" /> Εκκαθάριση
             </button>
           </div>
-          <div className="bg-[#F3F2F1] rounded p-3 text-[11px] text-[#605E5C] space-y-0.5 max-h-40 overflow-y-auto">
+          <div className="bg-muted rounded p-3 text-[length:var(--text-2xs)] text-muted-foreground space-y-0.5 max-h-40 overflow-y-auto">
             {state.excelEmails.slice(0, 10).map((email, i) => <div key={i}>{email}</div>)}
             {state.excelEmails.length > 10 && (
-              <div className="text-[#A19F9D] pt-1">…και {state.excelEmails.length - 10} ακόμα</div>
+              <div className="text-muted-foreground pt-1">…και {state.excelEmails.length - 10} ακόμα</div>
             )}
           </div>
         </div>
@@ -769,8 +769,8 @@ function ManualPanel({
   // left as-is since users typically don't reach this panel mid-edit.
 
   return (
-    <div className="bg-white border border-[#EDEBE9] rounded-lg p-5 space-y-3">
-      <p className="text-[11px] text-[#A19F9D]">
+    <div className="bg-white border border-border rounded-lg p-5 space-y-3">
+      <p className="text-[length:var(--text-2xs)] text-muted-foreground">
         Αναζήτηση και επιλογή πελατών από τη βάση δεδομένων.
       </p>
       <CustomerMultiSelect
@@ -821,14 +821,14 @@ function MixedPanel(props: {
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2 bg-white border border-[#EDEBE9] rounded-lg p-1">
+      <div className="flex gap-2 bg-white border border-border rounded-lg p-1">
         {sections.map((s) => (
           <button
             key={s.key}
             type="button"
             onClick={() => setOpenKey(s.key)}
-            className={`flex-1 py-1.5 text-[12px] font-semibold rounded transition-colors ${
-              openKey === s.key ? "bg-[#EFF6FC] text-[#0078D4]" : "text-[#605E5C] hover:bg-[#F3F2F1]"
+            className={`flex-1 py-1.5 text-xs font-semibold rounded transition-colors ${
+              openKey === s.key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
             }`}
           >
             {s.label}
@@ -836,7 +836,7 @@ function MixedPanel(props: {
         ))}
       </div>
       {sections.find((s) => s.key === openKey)?.render()}
-      <p className="text-[11px] text-[#A19F9D] px-1">
+      <p className="text-[length:var(--text-2xs)] text-muted-foreground px-1">
         Όλες οι ενεργές πηγές προστίθενται στο σύνολο παραληπτών (deduped ανά email).
       </p>
     </div>

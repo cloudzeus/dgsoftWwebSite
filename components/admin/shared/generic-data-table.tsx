@@ -91,6 +91,13 @@ interface GenericDataTableProps<TData, TValue> {
     initialColumnVisibility?: VisibilityState
 }
 
+/** The title the table shows. Headers that need the table itself fall back to the id. */
+function columnLabel(column: { id: string; columnDef: { header?: unknown } }): React.ReactNode {
+    const { header } = column.columnDef
+    if (typeof header === "string") return header || column.id
+    return typeof header === "function" && header.length === 0 ? header() : column.id
+}
+
 /** Renders a table header cell: clickable with sort indicator when column supports sorting. */
 function SortableHeaderCell({ header }: { header: any }) {
     if (header.isPlaceholder) return null
@@ -103,7 +110,7 @@ function SortableHeaderCell({ header }: { header: any }) {
         <div
             role="button"
             tabIndex={0}
-            className="flex items-center gap-0.5 font-semibold text-[11px] uppercase tracking-wide text-muted-foreground hover:text-foreground cursor-pointer select-none w-full min-w-0"
+            className="flex items-center gap-0.5 font-semibold text-xs text-muted-foreground hover:text-foreground cursor-pointer select-none w-full min-w-0"
             onClick={() => header.column.toggleSorting(isAsc)}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && header.column.toggleSorting(isAsc)}
         >
@@ -180,7 +187,7 @@ const SortableRow = ({ row, renderExpandedRow, columnsCount, isSortable, rowIdKe
 export function GenericDataTable<TData, TValue>({
     columns,
     data,
-    searchPlaceholder = "Search...",
+    searchPlaceholder = "Αναζήτηση",
     searchColumn,
     renderExpandedRow,
     onAddClick,
@@ -323,7 +330,7 @@ export function GenericDataTable<TData, TValue>({
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id} className="border-b border-border bg-muted/40">
                             {headerGroup.headers.map((header) => (
-                                <TableHead key={header.id} className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground py-2.5 px-3 bg-muted/40">
+                                <TableHead key={header.id} className="text-xs font-semibold text-muted-foreground py-2.5 px-3 bg-muted/40">
                                     <SortableHeaderCell header={header} />
                                 </TableHead>
                             ))}
@@ -351,7 +358,7 @@ export function GenericDataTable<TData, TValue>({
                     ) : (
                         <TableRow>
                             <TableCell colSpan={finalColumns.length} className="h-16 text-center text-xs text-muted-foreground">
-                                No results.
+                                Δεν βρέθηκαν εγγραφές.
                             </TableCell>
                         </TableRow>
                     )}
@@ -366,7 +373,7 @@ export function GenericDataTable<TData, TValue>({
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id} className="border-b border-border bg-muted/40">
                             {headerGroup.headers.map((header) => (
-                                <TableHead key={header.id} className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground py-2.5 px-3 bg-muted/40">
+                                <TableHead key={header.id} className="text-xs font-semibold text-muted-foreground py-2.5 px-3 bg-muted/40">
                                     <SortableHeaderCell header={header} />
                                 </TableHead>
                             ))}
@@ -379,7 +386,7 @@ export function GenericDataTable<TData, TValue>({
                 ) : (
                     <TableRow>
                         <TableCell colSpan={finalColumns.length} className="h-16 text-center text-xs text-muted-foreground">
-                            No results.
+                            Δεν βρέθηκαν εγγραφές.
                         </TableCell>
                     </TableRow>
                 )}
@@ -388,9 +395,9 @@ export function GenericDataTable<TData, TValue>({
     )
 
     return (
-        <div className="w-full flex flex-col min-h-[calc(100vh-10rem)] max-h-[calc(100vh-6rem)]">
-            <div className="flex items-center justify-between gap-2 shrink-0 mb-3">
-                <div className="flex items-center flex-1 gap-2">
+        <div className="w-full flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 shrink-0 mb-3">
+                <div className="flex flex-wrap items-center flex-1 gap-2">
                     <div className="relative w-full max-w-sm">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -401,7 +408,7 @@ export function GenericDataTable<TData, TValue>({
                                     table.getColumn(searchColumn)!.setFilterValue(event.target.value)
                                 }
                             }}
-                            className="pl-9 h-8 text-sm rounded-lg"
+                            className="pl-9 h-8 bg-card text-sm"
                         />
                     </div>
 
@@ -409,10 +416,10 @@ export function GenericDataTable<TData, TValue>({
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" size="sm" className="ml-auto flex h-8 text-xs gap-1.5 border-dashed rounded-lg">
                                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                                Columns
+                                Στήλες
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-[180px] rounded-xl">
+                        <DropdownMenuContent align="end" className="w-[11.25rem] rounded-xl">
                             {table
                                 .getAllColumns()
                                 .filter((column) => column.getCanHide())
@@ -420,11 +427,10 @@ export function GenericDataTable<TData, TValue>({
                                     return (
                                         <DropdownMenuCheckboxItem
                                             key={column.id}
-                                            className="capitalize"
                                             checked={column.getIsVisible()}
                                             onCheckedChange={(value) => column.toggleVisibility(!!value)}
                                         >
-                                            {column.id}
+                                            {columnLabel(column)}
                                         </DropdownMenuCheckboxItem>
                                     )
                                 })}
@@ -439,30 +445,27 @@ export function GenericDataTable<TData, TValue>({
                 )}
             </div>
 
-            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-md overflow-hidden flex-1 min-h-0 flex flex-col">
-                <div
-                    className="overflow-auto min-h-0 flex-1"
-                    onWheel={(e) => e.stopPropagation()}
-                >
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
                     {isSortable ? sortableBody : staticBody}
                 </div>
             </div>
 
-            <div className="flex items-center justify-between px-2 py-2.5 shrink-0 border-t border-border bg-muted/30 rounded-b-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5 shrink-0 border-t border-border bg-muted/30 rounded-b-xl">
                 <div className="flex-1 text-xs text-muted-foreground">
-                    {table.getFilteredSelectedRowModel().rows.length} of{" "}
-                    {table.getFilteredRowModel().rows.length} row(s) selected
+                    {table.getFilteredRowModel().rows.length.toLocaleString("el-GR")} {table.getFilteredRowModel().rows.length === 1 ? "εγγραφή" : "εγγραφές"}
+                    {table.getFilteredSelectedRowModel().rows.length > 0 && `, ${table.getFilteredSelectedRowModel().rows.length} επιλεγμένες`}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                        <p className="text-xs text-muted-foreground">Rows</p>
+                        <p className="text-xs text-muted-foreground">Ανά σελίδα</p>
                         <Select
                             value={`${table.getState().pagination.pageSize}`}
                             onValueChange={(value) => {
                                 table.setPageSize(Number(value))
                             }}
                         >
-                            <SelectTrigger className="h-7 w-[65px] rounded-md text-xs">
+                            <SelectTrigger className="h-7 w-[4.0625rem] rounded-md text-xs">
                                 <SelectValue placeholder={table.getState().pagination.pageSize} />
                             </SelectTrigger>
                             <SelectContent side="top" className="rounded-lg">
@@ -474,8 +477,8 @@ export function GenericDataTable<TData, TValue>({
                             </SelectContent>
                         </Select>
                     </div>
-                    <div className="flex w-[90px] items-center justify-center text-xs text-muted-foreground text-center">
-                        Page {table.getState().pagination.pageIndex + 1} / {table.getPageCount() || 1}
+                    <div className="flex min-w-[7rem] items-center justify-center text-xs text-muted-foreground text-center">
+                        Σελίδα {table.getState().pagination.pageIndex + 1} / {table.getPageCount() || 1}
                     </div>
                     <div className="flex items-center gap-1">
                         <Button

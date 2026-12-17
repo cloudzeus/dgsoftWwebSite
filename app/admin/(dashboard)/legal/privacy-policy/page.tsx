@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Πολιτική Απορρήτου 
 export default async function AdminPrivacyPolicyPage() {
   const data = await getAdminLegalPage("privacy-policy");
   return (
-    <div className="flex flex-1 flex-col p-6">
+    <div className="flex flex-1 flex-col">
       <LegalPageEditor initial={data} pageLabel="Πολιτική Απορρήτου" />
     </div>
   );

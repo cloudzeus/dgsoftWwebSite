@@ -18,9 +18,9 @@ export default async function NewsletterCampaignsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Newsletter campaigns</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Εκστρατείες</h1>
         <p className="text-muted-foreground text-sm">
-          Create campaigns, build recipient lists by region/city/legal/KAD, and send via Mailgun.
+          Φτιάξτε, στείλτε και δείτε τα αποτελέσματα κάθε newsletter
         </p>
       </div>
       <NewsletterCampaignsClient

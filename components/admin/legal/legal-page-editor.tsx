@@ -102,16 +102,16 @@ export function LegalPageEditor({ initial, pageLabel }: Props) {
   const isTranslating = translating !== null;
 
   return (
-    <div className="bg-[#F3F2F1] p-5 min-h-screen">
+    <div className="p-0">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4 text-[#0078D4]" />
+          <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+            <FileText className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#201F1E]">{pageLabel}</h1>
-            <p className="text-[#A19F9D] text-[11px] mt-0.5">
+            <h1 className="text-xl font-bold tracking-tight text-foreground">{pageLabel}</h1>
+            <p className="text-muted-foreground text-xs mt-0.5">
               Δίγλωσσο περιεχόμενο rich-text που εμφανίζεται σε modal όταν ο χρήστης κάνει κλικ στον σύνδεσμο υποσέλιδου.
             </p>
           </div>
@@ -122,7 +122,7 @@ export function LegalPageEditor({ initial, pageLabel }: Props) {
             variant="outline"
             onClick={() => onTranslate("el→en")}
             disabled={isTranslating || saving}
-            className="gap-2 text-[#0078D4] border-[#C7E0F4] hover:bg-[#DEECF9] hover:border-[#0078D4] disabled:opacity-50"
+            className="gap-2 text-primary border-primary/30 hover:bg-primary/10 hover:border-primary disabled:opacity-50"
             title="Translate Greek content to English using AI"
           >
             {translating === "el→en" ? (
@@ -140,7 +140,7 @@ export function LegalPageEditor({ initial, pageLabel }: Props) {
             variant="outline"
             onClick={() => onTranslate("en→el")}
             disabled={isTranslating || saving}
-            className="gap-2 text-[#0078D4] border-[#C7E0F4] hover:bg-[#DEECF9] hover:border-[#0078D4] disabled:opacity-50"
+            className="gap-2 text-primary border-primary/30 hover:bg-primary/10 hover:border-primary disabled:opacity-50"
             title="Translate English content to Greek using AI"
           >
             {translating === "en→el" ? (
@@ -157,7 +157,7 @@ export function LegalPageEditor({ initial, pageLabel }: Props) {
           <Button
             onClick={onSave}
             disabled={saving || isTranslating}
-            className="bg-[#0078D4] hover:bg-[#106EBE] text-white"
+            className="bg-primary hover:bg-primary/90 text-white"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -177,22 +177,22 @@ export function LegalPageEditor({ initial, pageLabel }: Props) {
 
         <TabsContent value="el" className="space-y-4 mt-0">
           {/* Title */}
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] flex items-center gap-1.5">
+          <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground flex items-center gap-1.5">
               <AlignLeft className="w-3 h-3" />ΤΙΤΛΟΣ
             </p>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold text-[#605E5C]">Τίτλος</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Τίτλος</Label>
               <Input value={titleEl} onChange={(e) => setTitleEl(e.target.value)} />
             </div>
           </div>
           {/* Content */}
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] flex items-center gap-1.5">
+          <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground flex items-center gap-1.5">
               <FileText className="w-3 h-3" />ΠΕΡΙΕΧΟΜΕΝΟ
             </p>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold text-[#605E5C]">Περιεχόμενο</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Περιεχόμενο</Label>
               <TiptapEditor
                 value={contentEl}
                 onChange={setContentEl}
@@ -204,22 +204,22 @@ export function LegalPageEditor({ initial, pageLabel }: Props) {
 
         <TabsContent value="en" className="space-y-4 mt-0">
           {/* Title */}
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] flex items-center gap-1.5">
+          <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground flex items-center gap-1.5">
               <AlignLeft className="w-3 h-3" />ΤΙΤΛΟΣ
             </p>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold text-[#605E5C]">Τίτλος</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Τίτλος</Label>
               <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
             </div>
           </div>
           {/* Content */}
-          <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] flex items-center gap-1.5">
+          <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground flex items-center gap-1.5">
               <FileText className="w-3 h-3" />ΠΕΡΙΕΧΟΜΕΝΟ
             </p>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold text-[#605E5C]">Περιεχόμενο</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Περιεχόμενο</Label>
               <TiptapEditor
                 value={contentEn}
                 onChange={setContentEn}

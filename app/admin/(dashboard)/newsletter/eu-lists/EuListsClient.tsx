@@ -68,31 +68,30 @@ function formatEuListDate(value: Date | string): string {
 
 function CriteriaPanel({ criteria }: { criteria: EuListCriteriaSummary }) {
   return (
-    <div className="rounded-2xl overflow-hidden border border-primary/15 bg-gradient-to-br from-slate-50 via-white to-violet-50/80 dark:from-slate-950 dark:via-card dark:to-violet-950/40 shadow-md shadow-primary/5">
+    <div className="rounded-lg overflow-hidden border border-primary/15 shadow-sm bg-card">
       <div className="flex flex-col divide-y divide-border/60">
         <div className="relative p-4 sm:p-5">
-          <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-amber-400 to-orange-500" />
           <div className="flex items-center gap-2 mb-3 pl-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 ring-1 ring-amber-500/30">
               <FileCode2 className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700/90 dark:text-amber-400/90">
+              <p className="text-[length:var(--text-2xs)] font-bold text-amber-700/90">
                 Επιλέξιμοι ΚΑΔ
               </p>
-              <p className="text-[10px] text-muted-foreground">Αντιστοίχιση προθέματος με πρόγραμμα</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground">Αντιστοίχιση προθέματος με πρόγραμμα</p>
             </div>
           </div>
           {criteria.programKadLabels.length === 0 ? (
-            <p className="text-[11px] leading-relaxed text-muted-foreground pl-2 pr-1">
-              Κανένας συνδεδεμένος — <span className="text-sky-700 dark:text-sky-300 font-medium">όλοι</span> οι ΚΑΔ πελατών είναι επιλέξιμοι.
+            <p className="text-xs leading-relaxed text-muted-foreground pl-2 pr-1">
+              Κανένας συνδεδεμένος — <span className="text-sky-700 font-medium">όλοι</span> οι ΚΑΔ πελατών είναι επιλέξιμοι.
             </p>
           ) : (
             <div className="flex flex-wrap gap-1.5 pl-2">
               {criteria.programKadLabels.map((k) => (
                 <Badge
                   key={k}
-                  className="font-mono text-[10px] px-2 py-0.5 font-medium border-0 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-950 dark:from-amber-950/50 dark:to-orange-950/50 dark:text-amber-100 shadow-sm ring-1 ring-amber-500/25"
+                  className="font-mono text-[length:var(--text-2xs)] px-2 py-0.5 font-medium border-0 text-amber-950 shadow-sm ring-1 ring-amber-500/25 bg-emerald-50"
                 >
                   {k}
                 </Badge>
@@ -102,33 +101,32 @@ function CriteriaPanel({ criteria }: { criteria: EuListCriteriaSummary }) {
         </div>
 
         <div className="relative p-4 sm:p-5">
-          <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-sky-400 to-emerald-500" />
           <div className="flex items-center gap-2 mb-3 pl-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/30">
               <MapPin className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700/90 dark:text-emerald-400/90">
+              <p className="text-[length:var(--text-2xs)] font-bold text-emerald-700/90">
                 Περιοχές Προγράμματος
               </p>
-              <p className="text-[10px] text-muted-foreground">Διεύθυνση → Περιφέρεια</p>
+              <p className="text-[length:var(--text-2xs)] text-muted-foreground">Διεύθυνση → Περιφέρεια</p>
             </div>
           </div>
           {!criteria.regionFilterActive ? (
-            <p className="text-[11px] leading-relaxed text-muted-foreground pl-2 pr-1">
-              <span className="inline-flex items-center rounded-md bg-slate-200/80 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-800 dark:text-slate-200 mr-1">
-                Open
+            <p className="text-xs leading-relaxed text-muted-foreground pl-2 pr-1">
+              <span className="inline-flex items-center rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[length:var(--text-2xs)] font-medium text-slate-800 mr-1">
+                Άνοιγμα
               </span>
               Χωρίς περιφερειακό φίλτρο — όλες οι διευθύνσεις επιτρέπονται (ισχύουν οι κανόνες ΚΑΔ).
             </p>
           ) : criteria.programRegionLabels.length === 0 ? (
-            <p className="text-[11px] text-amber-800/80 dark:text-amber-200/80 pl-2">Περιοχές συνδεδεμένες αλλά τα ονόματα λείπουν.</p>
+            <p className="text-xs text-amber-800/80 pl-2">Περιοχές συνδεδεμένες αλλά τα ονόματα λείπουν.</p>
           ) : (
             <div className="flex flex-wrap gap-1.5 pl-2">
               {criteria.programRegionLabels.map((r) => (
                 <Badge
                   key={r}
-                  className="text-[10px] px-2 py-0.5 font-normal border-0 bg-gradient-to-r from-sky-100 to-emerald-100 text-emerald-950 dark:from-sky-950/40 dark:to-emerald-950/40 dark:text-emerald-100 shadow-sm ring-1 ring-emerald-500/20 max-w-[200px] truncate"
+                  className="text-[length:var(--text-2xs)] px-2 py-0.5 font-normal border-0 text-emerald-950 shadow-sm ring-1 ring-emerald-500/20 max-w-[12.5rem] truncate bg-emerald-50"
                   title={r}
                 >
                   {r}
@@ -138,10 +136,10 @@ function CriteriaPanel({ criteria }: { criteria: EuListCriteriaSummary }) {
           )}
         </div>
       </div>
-      <div className="border-t border-violet-200/50 dark:border-violet-900/40 bg-gradient-to-r from-violet-500/8 via-transparent to-sky-500/8 px-4 py-2.5">
-        <p className="text-[10px] leading-snug text-muted-foreground text-center sm:text-left">
-          <span className="text-violet-700 dark:text-violet-300 font-semibold">Αντιστοίχιση ΚΑΔ</span> στήλη = κωδικός εταιρείας vs πρόθεμα προγράμματος ·{" "}
-          <span className="text-emerald-700 dark:text-emerald-300 font-semibold">Περιοχή</span> = αντιστοιχισμένη διεύθυνση όταν ισχύει περιφερειακό φίλτρο
+      <div className="border-t border-primary/25 px-4 py-2.5 bg-card">
+        <p className="text-[length:var(--text-2xs)] leading-snug text-muted-foreground text-center sm:text-left">
+          <span className="text-primary font-semibold">Αντιστοίχιση ΚΑΔ</span> στήλη = κωδικός εταιρείας vs πρόθεμα προγράμματος ·{" "}
+          <span className="text-emerald-700 font-semibold">Περιοχή</span> = αντιστοιχισμένη διεύθυνση όταν ισχύει περιφερειακό φίλτρο
         </p>
       </div>
     </div>
@@ -153,7 +151,7 @@ function SortableHeader({ column, label }: { column: { getIsSorted: () => false 
   return (
     <Button
       variant="ghost"
-      className="-ml-2.5 h-7 px-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+      className="-ml-2.5 h-7 px-1.5 text-[length:var(--text-2xs)] font-bold text-muted-foreground hover:text-foreground"
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {label}
@@ -175,10 +173,10 @@ function KadMatchCell({ text }: { text: string }) {
     <span
       className={
         dash
-          ? "inline-block max-w-[min(200px,28vw)] text-[10px] leading-tight text-muted-foreground"
+          ? "inline-block max-w-[min(200px,28vw)] text-[length:var(--text-2xs)] leading-tight text-muted-foreground"
           : open
-            ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-slate-100 dark:bg-slate-800/80 px-1.5 py-1 text-[10px] leading-tight text-slate-700 dark:text-slate-300 ring-1 ring-slate-200/80 dark:ring-slate-700"
-            : "inline-flex max-w-[min(220px,30vw)] rounded-md bg-violet-500/10 dark:bg-violet-500/15 px-1.5 py-1 text-[10px] leading-tight text-violet-900 dark:text-violet-200 ring-1 ring-violet-400/25"
+            ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-slate-100 px-1.5 py-1 text-[length:var(--text-2xs)] leading-tight text-slate-700 ring-1 ring-slate-200/80"
+            : "inline-flex max-w-[min(220px,30vw)] rounded-md bg-primary/10 px-1.5 py-1 text-[length:var(--text-2xs)] leading-tight text-primary ring-1 ring-primary/25"
       }
     >
       {text}
@@ -194,12 +192,12 @@ function RegionMatchCell({ text }: { text: string }) {
     <span
       className={
         open
-          ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-slate-100 dark:bg-slate-800/80 px-1.5 py-1 text-[10px] leading-tight text-slate-600 dark:text-slate-400 ring-1 ring-slate-200/70 dark:ring-slate-700"
+          ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-slate-100 px-1.5 py-1 text-[length:var(--text-2xs)] leading-tight text-slate-600 ring-1 ring-slate-200/70"
           : mapped
-            ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-emerald-500/12 dark:bg-emerald-500/18 px-1.5 py-1 text-[10px] leading-tight text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/25"
+            ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-emerald-500/12 px-1.5 py-1 text-[length:var(--text-2xs)] leading-tight text-emerald-900 ring-1 ring-emerald-500/25"
             : noMap
-              ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-amber-500/12 dark:bg-amber-500/15 px-1.5 py-1 text-[10px] leading-tight text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/30"
-              : "inline-block max-w-[min(200px,28vw)] text-[10px] leading-tight text-muted-foreground"
+              ? "inline-flex max-w-[min(200px,28vw)] rounded-md bg-amber-500/12 px-1.5 py-1 text-[length:var(--text-2xs)] leading-tight text-amber-950 ring-1 ring-amber-500/30"
+              : "inline-block max-w-[min(200px,28vw)] text-[length:var(--text-2xs)] leading-tight text-muted-foreground"
       }
     >
       {text}
@@ -212,21 +210,21 @@ const columns: ColumnDef<EuListRecipientTableRow>[] = [
     accessorKey: "customerName",
     header: ({ column }) => <SortableHeader column={column} label="Εταιρεία" />,
     cell: ({ row }) => (
-      <span className="font-medium text-[11px] leading-tight text-foreground">{row.original.customerName}</span>
+      <span className="font-medium text-xs leading-tight text-foreground">{row.original.customerName}</span>
     ),
   },
   {
     accessorKey: "customerCode",
     header: ({ column }) => <SortableHeader column={column} label="Κωδικός" />,
     cell: ({ row }) => (
-      <span className="font-mono text-[10px] leading-tight text-muted-foreground tabular-nums">{row.original.customerCode}</span>
+      <span className="font-mono text-[length:var(--text-2xs)] leading-tight text-muted-foreground tabular-nums">{row.original.customerCode}</span>
     ),
   },
   {
     accessorKey: "email",
     header: ({ column }) => <SortableHeader column={column} label="Email" />, // Email is the same in Greek
     cell: ({ row }) => (
-      <span className="text-[10px] leading-tight text-sky-700 dark:text-sky-300 break-all">{row.original.email}</span>
+      <span className="text-[length:var(--text-2xs)] leading-tight text-sky-700 break-all">{row.original.email}</span>
     ),
   },
   {
@@ -272,13 +270,13 @@ function RecipientsModalTable({ data }: { data: EuListRecipientTableRow[] }) {
         placeholder="Φίλτρο…"
         value={globalFilter}
         onChange={(e) => setGlobalFilter(e.target.value)}
-        className="max-w-sm h-8 text-[11px] rounded-lg border-slate-200/80 bg-white/80 dark:bg-background/80 shadow-sm"
+        className="max-w-sm h-8 text-xs rounded-lg border-slate-200/80 bg-white/80 shadow-sm"
       />
-      <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-sm bg-white/60 dark:bg-card/40 max-h-[min(52vh,520px)] overflow-y-auto">
+      <div className="rounded-xl border border-slate-200/90 shadow-sm bg-white/60 max-h-[min(52vh,520px)] overflow-y-auto">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id} className="hover:bg-transparent border-b border-slate-200/70 dark:border-slate-800 bg-gradient-to-r from-slate-50/95 to-violet-50/40 dark:from-slate-900/90 dark:to-violet-950/30">
+              <TableRow key={hg.id} className="hover:bg-transparent border-b border-slate-200/70 bg-muted/50">
                 {hg.headers.map((h) => (
                   <TableHead key={h.id} className="whitespace-nowrap py-2 px-2.5">
                     {h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext())}
@@ -294,8 +292,8 @@ function RecipientsModalTable({ data }: { data: EuListRecipientTableRow[] }) {
                   key={row.id}
                   className={
                     i % 2 === 0
-                      ? "border-b border-slate-100/90 dark:border-slate-800/50 bg-transparent"
-                      : "border-b border-slate-100/90 dark:border-slate-800/50 bg-slate-50/40 dark:bg-slate-900/20"
+                      ? "border-b border-slate-100/90 bg-transparent"
+                      : "border-b border-slate-100/90 bg-slate-50/40"
                   }
                 >
                   {row.getVisibleCells().map((cell) => (
@@ -307,7 +305,7 @@ function RecipientsModalTable({ data }: { data: EuListRecipientTableRow[] }) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-20 text-center text-muted-foreground text-[11px]">
+                <TableCell colSpan={columns.length} className="h-20 text-center text-muted-foreground text-xs">
                   Δεν υπάρχουν εγγραφές.
                 </TableCell>
               </TableRow>
@@ -315,7 +313,7 @@ function RecipientsModalTable({ data }: { data: EuListRecipientTableRow[] }) {
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 text-[length:var(--text-2xs)] text-muted-foreground">
         <span>
           {table.getFilteredRowModel().rows.length} εγγραφ{table.getFilteredRowModel().rows.length === 1 ? "ή" : "ές"}
           {globalFilter ? ` (φιλτράρισμα)` : ""}
@@ -397,16 +395,15 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
   return (
     <>
       {initialLists.length === 0 ? (
-        <Card className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-slate-50/90 via-card to-violet-50/30 dark:from-slate-950 dark:via-card dark:to-violet-950/20 shadow-md">
-          <div className="h-1 bg-gradient-to-r from-amber-400 via-violet-500 to-emerald-500" aria-hidden />
+        <Card className="overflow-hidden rounded-lg border border-primary/15 shadow-md bg-card">
           <CardHeader className="p-5">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-violet-500/15 text-primary ring-1 ring-primary/20">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary ring-1 ring-primary/20 bg-primary/10">
                 <Mail className="h-5 w-5" />
               </span>
               <div className="space-y-1">
                 <CardTitle className="text-sm font-semibold tracking-tight">Δεν υπάρχουν λίστες ακόμη</CardTitle>
-                <CardDescription className="text-[11px] leading-relaxed">
+                <CardDescription className="text-xs leading-relaxed">
                   Ανοίξτε{" "}
                   <Link href="/admin/eu-programs" className="text-primary font-medium underline underline-offset-2">
                     Ευρωπαϊκά Προγράμματα
@@ -422,28 +419,27 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
           {initialLists.map((list) => (
             <Card
               key={list.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-slate-50/90 via-card to-violet-50/35 dark:from-slate-950 dark:via-card dark:to-violet-950/25 shadow-md shadow-primary/5 transition-all hover:border-primary/25 hover:shadow-lg hover:shadow-primary/10"
+              className="group flex flex-col overflow-hidden rounded-lg border border-primary/15 shadow-sm transition-all hover:border-primary/25 hover:shadow-lg hover:shadow-primary/10 bg-card"
             >
-              <div className="h-1 w-full shrink-0 bg-gradient-to-r from-amber-400 via-violet-500 to-emerald-500" aria-hidden />
               <CardHeader className="space-y-3 p-4 pb-3">
                 <div className="flex gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/18 to-violet-500/18 text-primary ring-1 ring-primary/20 transition-transform group-hover:scale-[1.02]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-primary ring-1 ring-primary/20 transition-transform group-hover:scale-[1.02] bg-primary/10">
                     <Sparkles className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1 space-y-2">
-                    <CardTitle className="text-[13px] font-semibold leading-snug tracking-tight text-foreground line-clamp-3">
+                    <CardTitle className="text-sm font-semibold leading-snug tracking-tight text-foreground line-clamp-3">
                       {list.programNameSnapshot}
                     </CardTitle>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge
-                        className="h-6 gap-1 border-0 px-2 text-[10px] font-medium tabular-nums bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm ring-1 ring-emerald-700/30"
+                        className="h-6 gap-1 border-0 px-2 text-[length:var(--text-2xs)] font-medium tabular-nums text-white shadow-sm bg-emerald-700 hover:bg-emerald-700"
                       >
                         <Users className="h-3 w-3 text-white/90" />
                         {list.recipientCount} παραλήπτες
                       </Badge>
                       <Badge
                         variant="outline"
-                        className="h-6 border-slate-200/80 bg-white/50 px-2 text-[10px] font-normal text-muted-foreground dark:border-slate-700 dark:bg-slate-900/40"
+                        className="h-6 border-slate-200/80 bg-white/50 px-2 text-[length:var(--text-2xs)] font-normal text-muted-foreground"
                       >
                         {formatEuListDate(list.createdAt)}
                       </Badge>
@@ -455,7 +451,7 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 w-full text-[11px] border-primary/20 bg-primary/[0.04] hover:bg-primary/[0.08] text-primary"
+                  className="h-8 w-full text-xs border-primary/20 bg-primary/[0.04] hover:bg-primary/[0.08] text-primary"
                   asChild
                 >
                   <Link href={`/admin/eu-programs/${list.euProgramId}`}>
@@ -469,7 +465,7 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="h-8 flex-1 text-[11px] bg-violet-500/12 text-violet-950 hover:bg-violet-500/18 dark:text-violet-100 dark:bg-violet-500/15 dark:hover:bg-violet-500/22 border border-violet-500/20"
+                  className="h-8 flex-1 text-xs bg-primary/10 text-primary hover:bg-primary/10 hover:bg-primary/10 border border-primary/25"
                   onClick={() => openView(list.id)}
                 >
                   <Mail className="h-3.5 w-3.5 mr-1.5" />
@@ -479,7 +475,7 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
                   type="button"
                   variant="destructive"
                   size="sm"
-                  className="h-8 text-[11px]"
+                  className="h-8 text-xs"
                   disabled={deletingId === list.id}
                   onClick={() => handleDelete(list.id)}
                 >
@@ -508,25 +504,25 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
         }}
       >
         <DialogContent className="max-w-5xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col gap-0 p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-          <DialogHeader className="px-5 py-4 shrink-0 border-b border-[#EDEBE9] bg-white">
+          <DialogHeader className="px-5 py-4 shrink-0 border-b border-border bg-white">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <Users className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 text-primary" />
               </div>
               <div className="min-w-0 flex-1">
-                <DialogTitle className="text-sm font-bold text-[#201F1E]">
+                <DialogTitle className="text-sm font-bold text-foreground">
                   Εταιρείες &amp; κριτήρια αντιστοίχισης
                 </DialogTitle>
                 <DialogDescription asChild>
                   <div className="flex items-center gap-3 mt-0.5">
-                    <p className="text-[11px] text-[#A19F9D] line-clamp-1">
+                    <p className="text-xs text-muted-foreground line-clamp-1">
                       {viewDetail?.programNameSnapshot ?? "…"}
                     </p>
                     {viewDetail ? (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 px-2 text-[10px] gap-1 text-[#0078D4] hover:bg-[#EFF6FC] shrink-0"
+                        className="h-6 px-2 text-[length:var(--text-2xs)] gap-1 text-primary hover:bg-primary/10 shrink-0"
                         asChild
                       >
                         <Link href={`/admin/eu-programs/${viewDetail.euProgramId}`}>
@@ -541,11 +537,11 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#F3F2F1] px-5 py-4 space-y-3 min-h-0">
+          <div className="flex-1 overflow-y-auto bg-muted px-5 py-4 space-y-3 min-h-0">
             {viewLoading ? (
-              <div className="flex flex-col items-center justify-center py-14 text-[#A19F9D] gap-2">
-                <Loader2 className="h-6 w-6 animate-spin text-[#0078D4]" />
-                <span className="text-[11px] font-semibold">Φόρτωση εταιρειών…</span>
+              <div className="flex flex-col items-center justify-center py-14 text-muted-foreground gap-2">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                <span className="text-xs font-semibold">Φόρτωση εταιρειών…</span>
               </div>
             ) : viewDetail ? (
               <>
@@ -553,7 +549,7 @@ export function EuListsClient({ initialLists }: { initialLists: EuProgramRecipie
                 <RecipientsModalTable data={viewDetail.rows} />
               </>
             ) : (
-              <p className="text-center text-[#A19F9D] py-8 text-[11px]">Δεν υπάρχουν δεδομένα.</p>
+              <p className="text-center text-muted-foreground py-8 text-xs">Δεν υπάρχουν δεδομένα.</p>
             )}
           </div>
         </DialogContent>

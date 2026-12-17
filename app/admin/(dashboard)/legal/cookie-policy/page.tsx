@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Πολιτική Cookies | Admin" };
 export default async function AdminCookiePolicyPage() {
   const data = await getAdminLegalPage("cookie-policy");
   return (
-    <div className="flex flex-1 flex-col p-6">
+    <div className="flex flex-1 flex-col">
       <LegalPageEditor initial={data} pageLabel="Πολιτική Cookies" />
     </div>
   );

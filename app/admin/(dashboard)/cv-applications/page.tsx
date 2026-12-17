@@ -8,7 +8,7 @@ export default async function CvApplicationsPage() {
   const applications = await getCvApplications()
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6">
+    <div className="flex flex-1 flex-col">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Αιτήσεις CV</h1>
         <p className="text-muted-foreground text-sm mt-1">

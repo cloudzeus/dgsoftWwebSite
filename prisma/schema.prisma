@@ -326,6 +326,7 @@ model AiSkillsRequest {
   people    Int?
   hours     Int?
   registry  Json? // GEMI data for the file and the score, see RegistryFacts
+  score     Json? // what we typed and what the AI read, see SavedScore
   details   Json // { answers: [question, answer][], points: string[], facts: [label, value][] }
   status    String   @default("new") @db.VarChar(20) // see AI_SKILLS_STATUSES
   notes     String?  @db.Text

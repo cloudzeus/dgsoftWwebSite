@@ -58,16 +58,16 @@ export function HomePageEditor({ initialEL, initialEN }: Props) {
   }
 
   return (
-    <div className="bg-[#F3F2F1] p-5 min-h-screen">
+    <div className="p-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#201F1E]">Αρχική Σελίδα</h1>
-          <p className="text-[#605E5C] text-sm mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Αρχική Σελίδα</h1>
+          <p className="text-muted-foreground text-sm mt-1">
             Δίγλωσσο περιεχόμενο για{" "}
             <Link
               href="/"
-              className="text-[#0078D4] underline-offset-4 hover:underline"
+              className="text-primary underline-offset-4 hover:underline"
               target="_blank"
             >
               /
@@ -75,7 +75,7 @@ export function HomePageEditor({ initialEL, initialEN }: Props) {
             . Οι άλλες ενότητες (Υπηρεσίες, Έργα, Πελάτες, Τοποθεσίες, Τελευταίες Ειδήσεις) διαχειρίζονται από τις αντίστοιχες σελίδες.
           </p>
         </div>
-        <Button onClick={onSave} disabled={pending} className="bg-[#0078D4] hover:bg-[#106EBE] text-white">
+        <Button onClick={onSave} disabled={pending} className="bg-primary hover:bg-primary/90 text-white">
           {pending ? (
             <Loader2 className="w-4 h-4 animate-spin mr-2" />
           ) : (
@@ -100,7 +100,7 @@ export function HomePageEditor({ initialEL, initialEN }: Props) {
       </Tabs>
 
       <div className="mt-6">
-        <Button onClick={onSave} disabled={pending} className="w-full sm:w-auto bg-[#0078D4] hover:bg-[#106EBE] text-white">
+        <Button onClick={onSave} disabled={pending} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white">
           {pending ? (
             <Loader2 className="w-4 h-4 animate-spin mr-2" />
           ) : (
@@ -150,8 +150,8 @@ function HeroFields({
   return (
     <>
       {/* Basic Info */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <Star className="w-3 h-3" />ΒΑΣΙΚΕΣ ΠΛΗΡΟΦΟΡΙΕΣ
         </p>
         <Field label="Eyebrow (γραμμή πάνω από τον τίτλο)">
@@ -167,7 +167,7 @@ function HeroFields({
               onChange={(e) => onChange({ titlePrefix: e.target.value })}
               placeholder="Business "
             />
-            <p className="text-xs text-[#A19F9D] mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Συμπεριλάβετε κενό στο τέλος αν θέλετε διάστημα πριν το gradient.
             </p>
           </Field>
@@ -182,8 +182,8 @@ function HeroFields({
       </div>
 
       {/* Body */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <AlignLeft className="w-3 h-3" />ΚΕΙΜΕΝΟ
         </p>
         <Field label="Παράγραφοι κειμένου (χωρίστε με κενή γραμμή)">
@@ -196,11 +196,11 @@ function HeroFields({
       </div>
 
       {/* CTAs */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <MousePointerClick className="w-3 h-3" />ΚΟΥΜΠΙΑ ΔΡΑΣΗΣ
         </p>
-        <p className="text-[11px] font-semibold text-[#605E5C]">Κύριο CTA (γεμιστό κουμπί)</p>
+        <p className="text-xs font-semibold text-muted-foreground">Κύριο CTA (γεμιστό κουμπί)</p>
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Ετικέτα">
             <Input
@@ -220,8 +220,8 @@ function HeroFields({
             />
           </Field>
         </div>
-        <div className="border-t border-[#EDEBE9] pt-3 mt-3">
-          <p className="text-[11px] font-semibold text-[#605E5C] mb-3">Δευτερεύον CTA (outline κουμπί)</p>
+        <div className="border-t border-border pt-3 mt-3">
+          <p className="text-xs font-semibold text-muted-foreground mb-3">Δευτερεύον CTA (outline κουμπί)</p>
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Ετικέτα">
               <Input
@@ -245,8 +245,8 @@ function HeroFields({
       </div>
 
       {/* Stats */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <BarChart2 className="w-3 h-3" />ΣΤΑΤΙΣΤΙΚΑ (ΑΚΡΙΒΩΣ 4)
         </p>
         {c.stats.map((stat, i) => (
@@ -323,8 +323,8 @@ function AboutFields({
   return (
     <>
       {/* Heading */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <Star className="w-3 h-3" />ΕΠΙΚΕΦΑΛΙΔΑ ΕΝΟΤΗΤΑΣ
         </p>
         <Field label="Ετικέτα ενότητας (μικρά κεφαλαία πάνω από την επικεφαλίδα)">
@@ -360,8 +360,8 @@ function AboutFields({
       </div>
 
       {/* Body + CTA */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <AlignLeft className="w-3 h-3" />ΚΕΙΜΕΝΟ & CTA
         </p>
         <Field label="Παράγραφοι (χωρίστε με κενή γραμμή — 1η αριστερά, οι υπόλοιπες δεξιά πάνω από το CTA)">
@@ -371,8 +371,8 @@ function AboutFields({
             rows={10}
           />
         </Field>
-        <div className="border-t border-[#EDEBE9] pt-3 mt-3">
-          <p className="text-[11px] font-semibold text-[#605E5C] mb-3">CTA «Ένταξη στην Ομάδα»</p>
+        <div className="border-t border-border pt-3 mt-3">
+          <p className="text-xs font-semibold text-muted-foreground mb-3">CTA «Ένταξη στην Ομάδα»</p>
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Ετικέτα">
               <Input
@@ -392,8 +392,8 @@ function AboutFields({
       </div>
 
       {/* Awards */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <Award className="w-3 h-3" />ΔΙΑΚΡΙΣΕΙΣ
         </p>
         <Field label="Επικεφαλίδα διακρίσεων">
@@ -430,8 +430,8 @@ function AboutFields({
       </div>
 
       {/* Values */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <Layers className="w-3 h-3" />ΚΑΡΤΕΣ ΑΞΙΩΝ (ΑΚΡΙΒΩΣ 4)
         </p>
         <Field label="Επικεφαλίδα προσέγγισης">
@@ -442,11 +442,11 @@ function AboutFields({
           />
         </Field>
         {a.values.map((v, i) => (
-          <div key={i} className="space-y-3 border-t border-[#EDEBE9] pt-3 first:border-t-0 first:pt-0">
+          <div key={i} className="space-y-3 border-t border-border pt-3 first:border-t-0 first:pt-0">
             <div className="grid sm:grid-cols-[10rem_1fr] gap-3">
               <Field label={`#${i + 1} Εικονίδιο`}>
                 <select
-                  className="h-9 rounded-md border border-[#C8C6C4] bg-transparent px-3 text-sm w-full"
+                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm w-full"
                   value={v.icon}
                   onChange={(e) => {
                     const next = [...a.values];
@@ -488,8 +488,8 @@ function AboutFields({
       </div>
 
       {/* Bottom stats */}
-      <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3 flex items-center gap-1.5">
+      <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3 flex items-center gap-1.5">
           <BarChart2 className="w-3 h-3" />ΣΤΑΤΙΣΤΙΚΑ ΚΑΤΩ ΜΠΑΡΑΣ (ΑΚΡΙΒΩΣ 4)
         </p>
         {a.stats.map((s, i) => (
@@ -532,7 +532,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] font-semibold text-[#605E5C]">{label}</Label>
+      <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
       {children}
     </div>
   );

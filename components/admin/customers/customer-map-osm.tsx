@@ -94,7 +94,7 @@ export function CustomerMapOSM({ lat, lng, name, address }: CustomerMapOSMProps)
       <div className="bg-white dark:bg-zinc-900 rounded-xl border shadow-sm p-6 text-center">
         <MapPin className="w-8 h-8 mx-auto text-zinc-400 mb-2" />
         <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Map could not be loaded</p>
-        <p className="text-[10px] text-zinc-400 mt-1">{error}</p>
+        <p className="text-[length:var(--text-2xs)] text-zinc-400 mt-1">{error}</p>
         <a
           href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}&zoom=15`}
           target="_blank"
@@ -111,11 +111,11 @@ export function CustomerMapOSM({ lat, lng, name, address }: CustomerMapOSMProps)
     <div className="bg-white dark:bg-zinc-900 rounded-xl border overflow-hidden shadow-sm">
       <div
         ref={containerRef}
-        className="w-full h-[250px] bg-zinc-100 dark:bg-zinc-800 [&_.leaflet-container]:rounded-b-xl [&_.leaflet-container]:!h-full"
+        className="w-full h-[15.625rem] bg-zinc-100 dark:bg-zinc-800 [&_.leaflet-container]:rounded-b-xl [&_.leaflet-container]:!h-full"
         style={{ opacity: ready ? 1 : 0.6 }}
       />
       {(address ?? name) && (
-        <p className="px-3 py-2 text-[10px] text-zinc-500 border-t bg-zinc-50 dark:bg-zinc-900/50">
+        <p className="px-3 py-2 text-[length:var(--text-2xs)] text-zinc-500 border-t bg-zinc-50 dark:bg-zinc-900/50">
           {[address, name].filter(Boolean).join(" · ")}
         </p>
       )}

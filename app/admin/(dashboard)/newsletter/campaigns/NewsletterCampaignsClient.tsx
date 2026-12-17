@@ -311,7 +311,7 @@ export function NewsletterCampaignsClient({
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/admin/newsletter/wizard"
-          className="inline-flex items-center gap-2 h-9 px-4 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] transition-colors"
+          className="inline-flex items-center gap-2 h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] transition-colors"
         >
           <Wand2Icon className="h-4 w-4" />
           Οδηγός Δημιουργίας
@@ -324,11 +324,11 @@ export function NewsletterCampaignsClient({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {campaigns.map((c) => (
-          <Card key={c.id}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <Card key={c.id} className="min-w-0 break-words">
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
               <CardTitle className="text-base">{c.name}</CardTitle>
               <Badge variant={c.status === "sent" ? "default" : c.status === "failed" ? "destructive" : "secondary"}>
-                {c.status}
+                {({ sent: "Στάλθηκε", failed: "Απέτυχε", draft: "Πρόχειρο", sending: "Στέλνεται", scheduled: "Προγραμματισμένη" } as Record<string, string>)[c.status] ?? c.status}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -348,7 +348,7 @@ export function NewsletterCampaignsClient({
                 </p>
               )}
               {c.lastError && (
-                <div className="rounded border border-red-200 bg-red-50 p-2 text-[11px] leading-snug text-red-700">
+                <div className="rounded border border-red-200 bg-red-50 p-2 text-xs leading-snug text-red-700">
                   <p className="font-semibold">Σφάλματα αποστολής{(c.failedCount ?? 0) > 0 ? ` (${c.failedCount})` : ""}</p>
                   <p className="mt-0.5 max-h-16 overflow-y-auto break-words font-mono">{c.lastError}</p>
                 </div>
@@ -408,50 +408,50 @@ export function NewsletterCampaignsClient({
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
-          <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+          <DialogHeader className="px-5 py-4 border-b border-border bg-white">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded bg-[#EFF6FC] border border-[#C7E0F4] flex items-center justify-center shrink-0">
-                <MailIcon className="w-4 h-4 text-[#0078D4]" />
+              <div className="w-8 h-8 rounded bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <MailIcon className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <DialogTitle className="text-sm font-bold text-[#201F1E]">
+                <DialogTitle className="text-sm font-bold text-foreground">
                   {editingId ? "Επεξεργασία εκστρατείας" : "Νέα εκστρατεία"}
                 </DialogTitle>
                 <DialogDescription className="sr-only">Ρύθμιση παραληπτών και προτύπου για την εκστρατεία.</DialogDescription>
-                <p className="text-[11px] text-[#A19F9D]">Ρύθμιση παραληπτών και προτύπου</p>
+                <p className="text-xs text-muted-foreground">Ρύθμιση παραληπτών και προτύπου</p>
               </div>
             </div>
           </DialogHeader>
-          <div className="bg-[#F3F2F1] max-h-[75vh] overflow-y-auto px-5 py-4 space-y-3">
+          <div className="bg-muted max-h-[75vh] overflow-y-auto px-5 py-4 space-y-3">
             {/* Basic details */}
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Στοιχεία Εκστρατείας</p>
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Στοιχεία Εκστρατείας</p>
               <div className="grid gap-3">
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-[#605E5C]">Όνομα εκστρατείας</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Όνομα εκστρατείας</Label>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="π.χ. Ενημερωτικό Δελτίο Q1 2025"
-                    className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm"
+                    className="h-9 rounded border-input focus-visible:ring-primary text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-[#605E5C]">Θέμα email</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Θέμα email</Label>
                   <Input
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Γραμμή θέματος"
-                    className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm"
+                    className="h-9 rounded border-input focus-visible:ring-primary text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-[#605E5C]">Πρότυπο</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Πρότυπο</Label>
                   <Select value={templateId} onValueChange={setTemplateId}>
-                    <SelectTrigger className="h-9 rounded border-[#C8C6C4] focus:ring-[#0078D4] text-sm">
+                    <SelectTrigger className="h-9 rounded border-input focus:ring-primary text-sm">
                       <SelectValue placeholder="Επιλογή προτύπου" />
                     </SelectTrigger>
-                    <SelectContent className="max-h-[240px] overflow-y-scroll">
+                    <SelectContent className="max-h-[15rem] overflow-y-scroll">
                       {templates.map((t) => (
                         <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
                       ))}
@@ -462,8 +462,8 @@ export function NewsletterCampaignsClient({
             </div>
 
             {/* Manual customers */}
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Χειροκίνητοι Παραλήπτες</p>
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Χειροκίνητοι Παραλήπτες</p>
               <CustomerMultiSelect
                 selected={selectedCustomers}
                 onChange={(next) => {
@@ -475,17 +475,17 @@ export function NewsletterCampaignsClient({
             </div>
 
             {/* Test send */}
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Δοκιμαστικό Email</p>
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Δοκιμαστικό Email</p>
               <div className="flex flex-wrap items-end gap-2">
-                <div className="min-w-[200px] flex-1 space-y-1">
-                  <Label className="text-[11px] font-semibold text-[#605E5C]">Αποστολή προεπισκόπησης σε</Label>
+                <div className="min-w-[12.5rem] flex-1 space-y-1">
+                  <Label className="text-xs font-semibold text-muted-foreground">Αποστολή προεπισκόπησης σε</Label>
                   <Input
                     type="email"
                     value={testEmail}
                     onChange={(e) => setTestEmail(e.target.value)}
                     placeholder="email@example.com"
-                    className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm"
+                    className="h-9 rounded border-input focus-visible:ring-primary text-sm"
                   />
                 </div>
                 <Button
@@ -493,7 +493,7 @@ export function NewsletterCampaignsClient({
                   size="sm"
                   onClick={handleTestCampaign}
                   disabled={testSending || !testEmail.trim()}
-                  className="h-9 px-4 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded gap-1.5"
+                  className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded gap-1.5"
                 >
                   {testSending ? <Loader2Icon className="h-3.5 w-3.5 animate-spin" /> : <MailIcon className="h-3.5 w-3.5" />}
                   Αποστολή δοκιμής
@@ -502,16 +502,16 @@ export function NewsletterCampaignsClient({
             </div>
 
             {/* Email fields */}
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Πεδία Email</p>
-              <p className="text-[11px] text-[#A19F9D]">
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Πεδία Email</p>
+              <p className="text-xs text-muted-foreground">
                 Επιλέξτε ποια πεδία email πελάτη να χρησιμοποιηθούν. Πολλαπλές διευθύνσεις σε ένα πεδίο (διαχωριστής ;) χρησιμοποιούνται όλες.
               </p>
               <div className="flex flex-wrap gap-4">
                 {(["EMAIL", "EMAILACC", "CCCEMAILMAR"] as EmailFieldKey[]).map((field) => {
                   const selected = (filters.emailFields?.length ? filters.emailFields : ["EMAIL", "EMAILACC", "CCCEMAILMAR"]).includes(field);
                   return (
-                    <label key={field} className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-[#605E5C]">
+                    <label key={field} className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-muted-foreground">
                       <Checkbox
                         checked={selected}
                         onCheckedChange={(checked) => {
@@ -528,9 +528,9 @@ export function NewsletterCampaignsClient({
             </div>
 
             {/* Recipient filters */}
-            <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Φίλτρα Παραληπτών</p>
-              <p className="text-[11px] text-[#A19F9D]">
+            <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+              <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Φίλτρα Παραληπτών</p>
+              <p className="text-xs text-muted-foreground">
                 Επιλέξτε περιοχές, πόλεις, νομική μορφή, ΚΑΔ, TRDPGROUP, TRDBUSINESS για δημιουργία λίστας. Στη συνέχεια πατήστε «Δημιουργία λίστας» στην κάρτα εκστρατείας.
               </p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -585,9 +585,9 @@ export function NewsletterCampaignsClient({
               </div>
             </div>
           </div>
-          <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">Ακύρωση</Button>
-            <Button onClick={handleSave} disabled={saving} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+          <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border rounded">Ακύρωση</Button>
+            <Button onClick={handleSave} disabled={saving} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
               {saving ? "Αποθήκευση…" : editingId ? "Ενημέρωση" : "Δημιουργία"}
             </Button>
           </div>

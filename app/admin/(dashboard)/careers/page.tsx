@@ -8,7 +8,7 @@ export default async function CareersPage() {
   const positions = await getPositions()
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6">
+    <div className="flex flex-1 flex-col">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Ανοιχτές Θέσεις</h1>
         <p className="text-muted-foreground text-sm mt-1">Διαχείριση αγγελιών εργασίας. Σύρετε για αναδιάταξη.</p>

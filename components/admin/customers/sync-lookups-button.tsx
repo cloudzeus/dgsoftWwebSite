@@ -22,10 +22,10 @@ export function SyncLookupsButton() {
           )
           router.refresh()
         } else {
-          toast.error(result.message ?? "Sync lookups failed")
+          toast.error(result.message ?? "Οι λίστες δεν ενημερώθηκαν")
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Sync lookups failed")
+        toast.error(e instanceof Error ? e.message : "Οι λίστες δεν ενημερώθηκαν")
       }
     })
   }
@@ -44,8 +44,7 @@ export function SyncLookupsButton() {
         <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
       ) : (
         <Database className="mr-1.5 h-3.5 w-3.5" />
-      )}
-      Sync lookups
+      )}      Ενημέρωση λιστών
     </Button>
   )
 }

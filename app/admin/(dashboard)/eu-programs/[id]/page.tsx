@@ -16,7 +16,7 @@ export default async function EuProgramDetailsRoute({ params }: Props) {
   if (!program) notFound()
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6">
+    <div className="flex flex-1 flex-col">
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/admin/eu-programs" className="gap-2">

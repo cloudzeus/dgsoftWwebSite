@@ -15,6 +15,10 @@ import { registryFacts } from "@/lib/ai-skills-registry";
 import { AI_SKILLS_MAIL_TAG } from "@/lib/ai-skills-mail-status";
 import { AI_SKILLS } from "@/lib/ai-skills-content";
 import { customerEmail, teamEmail } from "@/lib/ai-skills-emails";
+import { loadDossier } from "@/lib/ai-skills-dossier";
+import { GOAL_KEYS, GRADES, SCORE_FIELDS, type GoalGrades, type SavedScore, type ScoreInputs } from "@/lib/ai-skills-score";
+import { readForScore } from "@/lib/ai-skills-score-read";
+import { isAiConfigured } from "@/lib/openrouter";
 import { AI_SKILLS_STATUSES, readRequest, type AiSkillsInput } from "@/lib/ai-skills-request";
 
 const ADMIN_PATH = "/admin/eu-programs/ai-skills";
@@ -98,4 +102,30 @@ export async function deleteAiSkillsRequest(id: string) {
   for (const file of files) await removePrivate(file.path);
   await prisma.aiSkillsRequest.delete({ where: { id } });
   revalidatePath(ADMIN_PATH);
+}
+
+/** Keeps what was typed in the score window. Only known fields and grades pass. */
+export async function saveAiSkillsScore(id: string, inputs: ScoreInputs, goal: GoalGrades): Promise<{ error?: string }> {
+  if (!isSuperAdmin((await auth())?.user)) throw new Error("Unauthorized");
+  const { score } = await prisma.aiSkillsRequest.findUniqueOrThrow({ where: { id }, select: { score: true } });
+  const next: SavedScore = {
+    ...(score as SavedScore | null),
+    inputs: Object.fromEntries(SCORE_FIELDS.map((k) => [k, String(inputs?.[k] ?? "").trim().slice(0, 20)])),
+    goal: Object.fromEntries(GOAL_KEYS.flatMap((k) => { const g = goal?.[k]; return g && GRADES.includes(g.grade) ? [[k, { grade: g.grade, why: String(g.why ?? "").slice(0, 400), by: g.by === "ai" ? "ai" : "person" }]] : []; })),
+  };
+  await prisma.aiSkillsRequest.update({ where: { id }, data: { score: next } });
+  revalidatePath(ADMIN_PATH, "layout");
+  return {};
+}
+
+/** The AI grades the goal form and finds the two amounts of the accounts. Nothing is stored until the window is saved. */
+export async function readAiSkillsScore(id: string): Promise<{ error?: string; goal?: GoalGrades; ebit?: string; interest?: string }> {
+  if (!isSuperAdmin((await auth())?.user)) throw new Error("Unauthorized");
+  if (!isAiConfigured()) return { error: "Δεν έχει ρυθμιστεί το κλειδί του OpenRouter." };
+  const dossier = await loadDossier({ requestId: id });
+  const read = dossier && await readForScore(dossier).catch((e) => { console.error("[ai-skills] score:", e instanceof Error ? e.message.slice(0, 200) : e); return "failed" as const; });
+  if (read === "failed") return { error: "Τα έγγραφα δεν διαβάστηκαν. Δοκιμάστε ξανά." };
+  if (!read || (!read.goal && !read.accounts)) return { error: "Δεν έχει ανέβει ακόμη το έντυπο στόχου ούτε οι οικονομικές καταστάσεις 2025." };
+  const text = (v?: number | null) => (v === null || v === undefined ? undefined : String(v).replace(".", ","));
+  return { goal: read.goal ?? undefined, ebit: text(read.accounts?.ebit), interest: text(read.accounts?.interest) };
 }

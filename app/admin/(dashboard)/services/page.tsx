@@ -12,8 +12,8 @@ export default async function ServicesPage() {
   ])
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6 space-y-4">
-      <div className="flex items-center justify-between mb-4">
+    <div className="flex flex-1 flex-col space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Διαχείριση Υπηρεσιών</h1>
       </div>
       <ServicesTableClient initialServices={services} categories={categories} />

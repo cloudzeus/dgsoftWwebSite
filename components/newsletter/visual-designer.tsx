@@ -224,12 +224,12 @@ function BodyStyleEditor({ bodyOptions, onChange }: BodyStyleEditorProps) {
               key={t}
               type="button"
               onClick={() => onChange({ theme: t })}
-              className={`flex-1 h-8 rounded border text-[11px] font-semibold transition-colors ${
+              className={`flex-1 h-8 rounded border text-[length:var(--text-2xs)] font-semibold transition-colors ${
                 theme === t
                   ? t === "dark"
                     ? "bg-[#1a1a2e] border-[#374151] text-white"
-                    : "bg-white border-[#0078D4] text-[#0078D4]"
-                  : "bg-[#F3F2F1] border-[#EDEBE9] text-[#605E5C] hover:border-[#C8C6C4]"
+                    : "bg-white border-primary text-primary"
+                  : "bg-muted border-border text-muted-foreground hover:border-input"
               }`}
             >
               {t === "light" ? "☀️ Light" : "🌙 Dark"}
@@ -313,7 +313,7 @@ function MediaLibraryDialog({ open, onOpenChange, items, onSelect }: MediaLibrar
               onClick={() => onSelect(m.url)}
             >
               <img src={m.url} alt={m.name ?? ""} className="h-24 w-full object-cover" />
-              <span className="w-full truncate p-1 text-center text-[10px]">{m.name ?? "Image"}</span>
+              <span className="w-full truncate p-1 text-center text-[length:var(--text-2xs)]">{m.name ?? "Image"}</span>
             </button>
           ))}
         </div>
@@ -367,7 +367,7 @@ function BlockEditor({
       >
         <ChevronDownIcon className="h-4 w-4" />
       </button>
-      <span className="text-[10px] font-medium uppercase text-muted-foreground">{block.type}</span>
+      <span className="text-[length:var(--text-2xs)] font-medium uppercase text-muted-foreground">{block.type}</span>
       <button
         type="button"
         onClick={() => setCollapsed((c) => !c)}
@@ -442,7 +442,7 @@ function TextColorControl({
       {theme === "dark" ? (
         <div className="mt-1 flex items-center gap-2">
           <span className="h-8 w-12 rounded border" style={{ backgroundColor: "#ffffff" }} aria-hidden />
-          <p className="text-[11px] text-muted-foreground">Πάντα άσπρο (dark theme)</p>
+          <p className="text-[length:var(--text-2xs)] text-muted-foreground">Πάντα άσπρο (dark theme)</p>
         </div>
       ) : (
         <div className="mt-1 flex gap-2">

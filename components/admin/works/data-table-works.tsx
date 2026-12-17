@@ -84,11 +84,11 @@ const MediaSortableItem = ({ item, isFeatured, onSetFeatured, onDelete }: {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id || item.url })
     const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }
     return (
-        <div ref={setNodeRef} style={style} className="flex items-center gap-3 p-3 border border-[#EDEBE9] rounded-lg bg-white mb-2 group hover:border-[#C7E0F4] transition-all">
-            <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-1.5 hover:bg-[#F3F2F1] rounded">
-                <GripVertical className="h-4 w-4 text-[#A19F9D]" />
+        <div ref={setNodeRef} style={style} className="flex items-center gap-3 p-3 border border-border rounded-lg bg-white mb-2 group hover:border-primary/30 transition-all">
+            <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-1.5 hover:bg-muted rounded">
+                <GripVertical className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-[#F3F2F1] border border-[#EDEBE9] shrink-0">
+            <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-muted border border-border shrink-0">
                 {item.type === "IMAGE" ? (
                     <img src={item.url} alt="media" className="w-full h-full object-cover" />
                 ) : (
@@ -96,11 +96,11 @@ const MediaSortableItem = ({ item, isFeatured, onSetFeatured, onDelete }: {
                 )}
             </div>
             <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-mono text-[#A19F9D] truncate">{item.url.split('/').pop()}</p>
+                <p className="text-[length:var(--text-2xs)] font-mono text-muted-foreground truncate">{item.url.split('/').pop()}</p>
                 <div className="mt-1.5 flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px] uppercase font-semibold text-[#605E5C] border-[#C8C6C4]">{item.type}</Badge>
+                    <Badge variant="outline" className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground border-input">{item.type}</Badge>
                     {isFeatured && (
-                        <Badge className="bg-amber-500/10 text-amber-600 border-none text-[10px] font-semibold px-2">
+                        <Badge className="bg-amber-500/10 text-amber-600 border-none text-[length:var(--text-2xs)] font-semibold px-2">
                             <Star className="w-3 h-3 mr-1 fill-amber-500" /> Κύρια
                         </Badge>
                     )}
@@ -108,11 +108,11 @@ const MediaSortableItem = ({ item, isFeatured, onSetFeatured, onDelete }: {
             </div>
             <div className="flex items-center gap-2">
                 {!isFeatured && (
-                    <Button size="sm" variant="ghost" onClick={onSetFeatured} className="h-8 px-3 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] rounded">
+                    <Button size="sm" variant="ghost" onClick={onSetFeatured} className="h-8 px-3 text-xs font-semibold text-muted-foreground hover:bg-border rounded">
                         Ορισμός Κύριας
                     </Button>
                 )}
-                <Button size="icon" variant="ghost" onClick={() => onDelete(item.id || item.url)} className="text-[#A19F9D] hover:text-red-500 h-8 w-8 hover:bg-red-50 rounded">
+                <Button size="icon" variant="ghost" onClick={() => onDelete(item.id || item.url)} className="text-muted-foreground hover:text-red-500 h-8 w-8 hover:bg-red-50 rounded">
                     <Trash2 className="h-4 w-4" />
                 </Button>
             </div>
@@ -255,17 +255,17 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
         {
             id: "drag",
             header: "",
-            cell: () => <GripVertical className="h-4 w-4 text-[#C8C6C4] opacity-0 group-hover:opacity-100 transition-opacity" />,
+            cell: () => <GripVertical className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />,
             size: 40
         },
         {
             id: "hero",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Μέσα</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Μέσα</span>,
             cell: ({ row }) => {
                 const media = row.original.media || []
                 const hero = media.find((m: WorkMedia) => m.featured) || media[0]
                 return (
-                    <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-[#EDEBE9] bg-[#F3F2F1] shrink-0 flex items-center justify-center">
+                    <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-border bg-muted shrink-0 flex items-center justify-center">
                         {hero ? (
                             (hero.type || "IMAGE").toUpperCase() === "VIDEO" ? (
                                 <video src={hero.url} className="w-full h-full object-cover" muted playsInline />
@@ -273,10 +273,10 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                                 <img src={hero.url} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                             )
                         ) : (
-                            <ImageIcon className="w-4 h-4 text-[#C8C6C4]" />
+                            <ImageIcon className="w-4 h-4 text-muted-foreground" />
                         )}
                         {media.length > 0 && (
-                            <span className="absolute -top-1 -right-1 bg-[#605E5C] text-white text-[9px] font-bold h-4 min-w-4 rounded-full flex items-center justify-center px-1">
+                            <span className="absolute -top-1 -right-1 bg-muted-foreground text-white text-[length:var(--text-2xs)] font-bold h-4 min-w-4 rounded-full flex items-center justify-center px-1">
                                 {media.length}
                             </span>
                         )}
@@ -287,12 +287,12 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
         },
         {
             accessorKey: "titleEL",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Μελέτη Περίπτωσης</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Μελέτη Περίπτωσης</span>,
             cell: ({ row }) => (
                 <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-[#201F1E]">{row.original.titleEL}</span>
-                    {row.original.titleEN && <span className="text-[11px] text-[#A19F9D] italic">{row.original.titleEN}</span>}
-                    <span className="text-[11px] text-[#A19F9D] mt-0.5">
+                    <span className="text-sm font-semibold text-foreground">{row.original.titleEL}</span>
+                    {row.original.titleEN && <span className="text-xs text-muted-foreground italic">{row.original.titleEN}</span>}
+                    <span className="text-xs text-muted-foreground mt-0.5">
                         {row.original.customer?.NAME || "Ανεξάρτητο Έργο"}
                     </span>
                 </div>
@@ -300,15 +300,15 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
         },
         {
             accessorKey: "published",
-            header: () => <span className="text-[11px] font-semibold text-[#605E5C] uppercase tracking-wide">Κατάσταση</span>,
+            header: () => <span className="text-xs font-semibold text-muted-foreground">Κατάσταση</span>,
             cell: ({ row }) => row.original.published ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     Δημοσιευμένο
                 </span>
             ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#F3F2F1] text-[#A19F9D] border border-[#EDEBE9]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C8C6C4] shrink-0" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground border border-border">
+                    <span className="w-1.5 h-1.5 rounded-full bg-input shrink-0" />
                     Πρόχειρο
                 </span>
             )
@@ -318,13 +318,13 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
             cell: ({ row }) => (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
-                        <Button variant="outline" size="sm" className="h-8 px-3 text-[12px] font-semibold text-[#201F1E] border-[#C8C6C4] hover:bg-[#EDEBE9] hover:border-[#A19F9D] rounded gap-1">
-                            Ενέργειες <ChevronDown className="w-3.5 h-3.5 text-[#A19F9D]" />
+                        <Button variant="outline" size="sm" className="h-8 px-3 text-xs font-semibold text-foreground border-input hover:bg-border hover:border-muted-foreground rounded gap-1">
+                            Ενέργειες <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-44">
                         <DropdownMenuItem onClick={() => openEdit(row.original)} className="text-sm">
-                            <Layout className="w-3.5 h-3.5 mr-2 text-[#0078D4]" /> Επεξεργασία
+                            <Layout className="w-3.5 h-3.5 mr-2 text-primary" /> Επεξεργασία
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => window.open(`/works/${row.original.slug}`, "_blank")} className="text-sm">
                             <ExternalLink className="w-3.5 h-3.5 mr-2" /> Προεπισκόπηση
@@ -345,14 +345,14 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
     ]
 
     const renderExpandedRow = (work: Work) => (
-        <div className="mx-4 mb-3 mt-1 rounded-lg border border-[#EDEBE9] bg-[#F3F2F1] overflow-hidden">
+        <div className="mx-4 mb-3 mt-1 rounded-lg border border-border bg-muted overflow-hidden">
             <Tabs defaultValue="highlights">
                 <div className="px-4 pt-3 pb-0">
-                    <TabsList className="mb-0 bg-white border border-[#EDEBE9] p-0.5 h-8 rounded gap-0.5 w-fit">
-                        <TabsTrigger value="highlights" className="data-[state=active]:bg-[#F3F2F1] data-[state=active]:text-[#201F1E] text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7 transition-all">
+                    <TabsList className="mb-0 bg-white border border-border p-0.5 h-8 rounded gap-0.5 w-fit">
+                        <TabsTrigger value="highlights" className="data-[state=active]:bg-muted data-[state=active]:text-foreground text-xs font-semibold px-4 rounded h-7 transition-all">
                             Επισημάνσεις
                         </TabsTrigger>
-                        <TabsTrigger value="media" className="data-[state=active]:bg-[#F3F2F1] data-[state=active]:text-[#201F1E] text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7 transition-all">
+                        <TabsTrigger value="media" className="data-[state=active]:bg-muted data-[state=active]:text-foreground text-xs font-semibold px-4 rounded h-7 transition-all">
                             Μέσα ({(work.media || []).length})
                         </TabsTrigger>
                     </TabsList>
@@ -360,54 +360,54 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
 
                 <TabsContent value="highlights" className="animate-in fade-in duration-300 p-4 space-y-4">
                     {work.stats && work.stats.length > 0 && (
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#EDEBE9] rounded-lg overflow-hidden">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border rounded-lg overflow-hidden">
                             {work.stats.map((stat, i) => {
                                 const Icon = ICON_MAP[stat.icon] || TrendingUp
                                 return (
                                     <div key={i} className="bg-white px-3 py-3 flex flex-col items-center text-center">
-                                        <div className="w-8 h-8 bg-[#EFF6FC] border border-[#C7E0F4] rounded flex items-center justify-center mb-2">
-                                            <Icon className="w-4 h-4 text-[#0078D4]" />
+                                        <div className="w-8 h-8 bg-primary/10 border border-primary/30 rounded flex items-center justify-center mb-2">
+                                            <Icon className="w-4 h-4 text-primary" />
                                         </div>
-                                        <span className="text-sm font-bold text-[#201F1E]">{stat.value}</span>
-                                        <span className="text-[10px] font-semibold uppercase text-[#605E5C] tracking-wide">{stat.textEL || "—"}</span>
-                                        {stat.textEN && <span className="text-[10px] text-[#A19F9D] italic">({stat.textEN})</span>}
+                                        <span className="text-sm font-bold text-foreground">{stat.value}</span>
+                                        <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">{stat.textEL || "—"}</span>
+                                        {stat.textEN && <span className="text-[length:var(--text-2xs)] text-muted-foreground italic">({stat.textEN})</span>}
                                     </div>
                                 )
                             })}
                         </div>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#EDEBE9] rounded-lg overflow-hidden">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border rounded-lg overflow-hidden">
                         <div className="bg-white p-4 space-y-2">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Στρατηγική Πρόκληση</p>
-                            <p className="text-sm leading-relaxed text-[#605E5C] italic">
+                            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Στρατηγική Πρόκληση</p>
+                            <p className="text-sm leading-relaxed text-muted-foreground italic">
                                 &quot;{work.challengeEL || "Η πρόκληση δεν έχει οριστεί ακόμα."}&quot;
                             </p>
-                            {work.challengeEN && <p className="text-[11px] text-[#A19F9D] italic">EN: &quot;{work.challengeEN}&quot;</p>}
+                            {work.challengeEN && <p className="text-xs text-muted-foreground italic">EN: &quot;{work.challengeEN}&quot;</p>}
                         </div>
                         <div className="bg-white p-4 space-y-2">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Υπηρεσίες που Χρησιμοποιήθηκαν</p>
+                            <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Υπηρεσίες που Χρησιμοποιήθηκαν</p>
                             <div className="flex flex-wrap gap-1.5">
                                 {work.servicesUsed?.map(sid => {
                                     const s = allServices.find(x => x.id === sid)
                                     return s ? (
-                                        <Badge key={sid} variant="secondary" className="bg-[#F3F2F1] text-[#605E5C] border-none rounded text-xs font-semibold">
+                                        <Badge key={sid} variant="secondary" className="bg-muted text-muted-foreground border-none rounded text-xs font-semibold">
                                             {s.nameEL}{s.nameEN ? ` / ${s.nameEN}` : ""}
                                         </Badge>
                                     ) : null
                                 })}
                             </div>
-                            <div className="pt-3 border-t border-[#EDEBE9] flex items-center gap-3">
+                            <div className="pt-3 border-t border-border flex items-center gap-3">
                                 <div className="flex -space-x-2">
                                     {(work.media || []).slice(0, 3).map((m, i) => (
-                                        <div key={m.id || m.url || i} className="w-8 h-8 rounded-lg border border-[#EDEBE9] overflow-hidden bg-[#F3F2F1]">
+                                        <div key={m.id || m.url || i} className="w-8 h-8 rounded-lg border border-border overflow-hidden bg-muted">
                                             {m.type === "VIDEO"
                                                 ? <video src={m.url} className="w-full h-full object-cover" muted />
                                                 : <img src={m.url} alt="" className="w-full h-full object-cover" />}
                                         </div>
                                     ))}
                                 </div>
-                                <span className="text-[10px] font-semibold uppercase text-[#A19F9D]">{(work.media || []).length} αρχεία μέσων</span>
+                                <span className="text-[length:var(--text-2xs)] font-semibold text-muted-foreground">{(work.media || []).length} αρχεία μέσων</span>
                             </div>
                         </div>
                     </div>
@@ -415,17 +415,17 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
 
                 <TabsContent value="media" className="animate-in fade-in duration-300 p-4">
                     <div className="flex justify-between items-center mb-3">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Αρχεία Μέσων ({(work.media || []).length})</p>
-                        <Label className="cursor-pointer h-8 px-4 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+                        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Αρχεία Μέσων ({(work.media || []).length})</p>
+                        <Label className="cursor-pointer h-8 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
                             <Plus className="w-3.5 h-3.5" /> Προσθήκη Μέσων
                             <input type="file" className="hidden" multiple accept="image/*,video/*" onChange={e => handleMediaUpload(e.target.files, work.id)} />
                         </Label>
                     </div>
                     <div className="space-y-1">
                         {(work.media || []).length === 0 ? (
-                            <div className="py-8 text-center rounded-lg border border-dashed border-[#EDEBE9] bg-white">
-                                <ImageIcon className="w-8 h-8 mx-auto text-[#C8C6C4] mb-2" />
-                                <p className="text-sm font-medium text-[#A19F9D]">Δεν υπάρχουν αρχεία ακόμα. Ανεβάστε εικόνες ή βίντεο.</p>
+                            <div className="py-8 text-center rounded-lg border border-dashed border-border bg-white">
+                                <ImageIcon className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                                <p className="text-sm font-medium text-muted-foreground">Δεν υπάρχουν αρχεία ακόμα. Ανεβάστε εικόνες ή βίντεο.</p>
                             </div>
                         ) : (
                             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={e => {
@@ -480,22 +480,22 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="max-w-6xl p-0 overflow-hidden rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)]">
                     {/* Dialog Header */}
-                    <DialogHeader className="px-5 py-4 border-b border-[#EDEBE9] bg-white">
+                    <DialogHeader className="px-5 py-4 border-b border-border bg-white">
                         <div className="flex justify-between items-center">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-lg bg-[#EFF6FC] border border-[#C7E0F4] p-1 flex items-center justify-center shrink-0">
-                                    <Layout className="w-4 h-4 text-[#0078D4]" />
+                                <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/30 p-1 flex items-center justify-center shrink-0">
+                                    <Layout className="w-4 h-4 text-primary" />
                                 </div>
                                 <div>
-                                    <DialogTitle className="text-sm font-bold text-[#201F1E]">
+                                    <DialogTitle className="text-sm font-bold text-foreground">
                                         {editingWork ? 'Ενημέρωση Μελέτης' : 'Νέα Μελέτη Περίπτωσης'}
                                     </DialogTitle>
-                                    <DialogDescription className="text-[11px] text-[#A19F9D]">
+                                    <DialogDescription className="text-xs text-muted-foreground">
                                         Δημιουργία μελετών αντικτύπου με μετρήσεις απόδοσης.
                                     </DialogDescription>
                                 </div>
                             </div>
-                            <Button size="sm" onClick={handleGenerate} disabled={isGenerating} className="h-8 px-4 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] active:scale-95">
+                            <Button size="sm" onClick={handleGenerate} disabled={isGenerating} className="h-8 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] active:scale-95">
                                 {isGenerating ? <RefreshCcw className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Sparkles className="w-3.5 h-3.5 mr-1.5" />}
                                 Δημιουργία με AI
                             </Button>
@@ -503,49 +503,49 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                     </DialogHeader>
 
                     {/* Dialog Body */}
-                    <div className="bg-[#F3F2F1] max-h-[75vh] overflow-y-auto">
+                    <div className="bg-muted max-h-[75vh] overflow-y-auto">
                         <Tabs defaultValue="base">
-                            <div className="px-5 pt-4 pb-0 bg-white border-b border-[#EDEBE9]">
-                                <TabsList className="bg-[#F3F2F1] p-0.5 h-8 rounded gap-0.5 w-fit border border-[#EDEBE9]">
-                                    <TabsTrigger value="base" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">Βάση</TabsTrigger>
-                                    <TabsTrigger value="impact" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">Βήματα</TabsTrigger>
-                                    <TabsTrigger value="metrics" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">Μετρικές</TabsTrigger>
-                                    <TabsTrigger value="media" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-[11px] font-semibold uppercase tracking-wide px-4 rounded h-7">Μέσα</TabsTrigger>
+                            <div className="px-5 pt-4 pb-0 bg-white border-b border-border">
+                                <TabsList className="bg-muted p-0.5 h-8 rounded gap-0.5 w-fit border border-border">
+                                    <TabsTrigger value="base" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold px-4 rounded h-7">Βάση</TabsTrigger>
+                                    <TabsTrigger value="impact" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold px-4 rounded h-7">Βήματα</TabsTrigger>
+                                    <TabsTrigger value="metrics" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold px-4 rounded h-7">Μετρικές</TabsTrigger>
+                                    <TabsTrigger value="media" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold px-4 rounded h-7">Μέσα</TabsTrigger>
                                 </TabsList>
                             </div>
 
                             <TabsContent value="base" className="animate-in fade-in duration-300 p-4 space-y-3">
                                 {/* Identity */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Ταυτότητα</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Ταυτότητα</p>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Τίτλος (Ελληνικά)</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" placeholder="Περιγραφή έργου..." value={formData.titleEL} onChange={e => setFormData({ ...formData, titleEL: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Τίτλος (Ελληνικά)</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" placeholder="Περιγραφή έργου..." value={formData.titleEL} onChange={e => setFormData({ ...formData, titleEL: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Τίτλος (English)</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" placeholder="Project name in English..." value={formData.titleEN} onChange={e => setFormData({ ...formData, titleEN: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Τίτλος (English)</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" placeholder="Project name in English..." value={formData.titleEN} onChange={e => setFormData({ ...formData, titleEN: e.target.value })} />
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Slug</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] font-mono text-xs text-[#0078D4]" value={formData.slug} onChange={e => setFormData({ ...formData, slug: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Slug</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary font-mono text-xs text-primary" value={formData.slug} onChange={e => setFormData({ ...formData, slug: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Έτος Ολοκλήρωσης</Label>
-                                            <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" placeholder="2024" value={formData.completionDate} onChange={e => setFormData({ ...formData, completionDate: e.target.value })} maxLength={10} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Έτος Ολοκλήρωσης</Label>
+                                            <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" placeholder="2024" value={formData.completionDate} onChange={e => setFormData({ ...formData, completionDate: e.target.value })} maxLength={10} />
                                         </div>
                                     </div>
                                 </div>
                                 {/* Connection */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Σύνδεση</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Σύνδεση</p>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">Συνεργάτης (Customer)</Label>
+                                        <Label className="text-xs font-semibold text-muted-foreground">Συνεργάτης (Customer)</Label>
                                         <Select value={formData.customerId} onValueChange={v => setFormData({ ...formData, customerId: v })}>
-                                            <SelectTrigger className="h-9 rounded border-[#C8C6C4] text-sm">
+                                            <SelectTrigger className="h-9 rounded border-input text-sm">
                                                 <SelectValue placeholder="Επιλέξτε οργανισμό..." />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -554,70 +554,70 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                                         </Select>
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-semibold text-[#605E5C]">Υπηρεσίες</Label>
+                                        <Label className="text-xs font-semibold text-muted-foreground">Υπηρεσίες</Label>
                                         <MultiSelectCombobox
                                             options={allServices.map(s => ({ value: s.id, label: s.nameEL }))}
                                             selectedValues={formData.servicesUsed}
                                             onSelect={(values) => setFormData(prev => ({ ...prev, servicesUsed: values }))}
                                             placeholder="Επιλέξτε υπηρεσίες..."
                                             searchPlaceholder="Αναζήτηση..."
-                                            className="rounded border border-[#C8C6C4]"
+                                            className="rounded border border-input"
                                         />
                                     </div>
                                 </div>
                                 {/* Challenge */}
-                                <div className="bg-white border border-[#EDEBE9] rounded-lg p-4 space-y-3">
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D] mb-3">Πρόκληση</p>
+                                <div className="bg-white border border-border rounded-lg p-4 space-y-3">
+                                    <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground mb-3">Πρόκληση</p>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Πρόκληση (Ελληνικά)</Label>
-                                            <Textarea className="rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm p-2 min-h-[100px]" placeholder="Περιγράψτε το πρόβλημα που λύθηκε..." value={formData.challengeEL} onChange={e => setFormData({ ...formData, challengeEL: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Πρόκληση (Ελληνικά)</Label>
+                                            <Textarea className="rounded border-input focus-visible:ring-primary text-sm p-2 min-h-[6.25rem]" placeholder="Περιγράψτε το πρόβλημα που λύθηκε..." value={formData.challengeEL} onChange={e => setFormData({ ...formData, challengeEL: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-[11px] font-semibold text-[#605E5C]">Πρόκληση (English)</Label>
-                                            <Textarea className="rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm p-2 min-h-[100px]" placeholder="Outline the complex problems solved..." value={formData.challengeEN || ""} onChange={e => setFormData({ ...formData, challengeEN: e.target.value })} />
+                                            <Label className="text-xs font-semibold text-muted-foreground">Πρόκληση (English)</Label>
+                                            <Textarea className="rounded border-input focus-visible:ring-primary text-sm p-2 min-h-[6.25rem]" placeholder="Outline the complex problems solved..." value={formData.challengeEN || ""} onChange={e => setFormData({ ...formData, challengeEN: e.target.value })} />
                                         </div>
                                     </div>
                                 </div>
                             </TabsContent>
 
                             <TabsContent value="impact" className="animate-in fade-in duration-300 p-4 space-y-4">
-                                <div className="bg-white p-4 rounded-lg border border-[#EDEBE9] space-y-3">
+                                <div className="bg-white p-4 rounded-lg border border-border space-y-3">
                                     <div className="flex justify-between items-center">
-                                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Βήματα (Ελληνικά)</p>
-                                        <Button variant="outline" size="sm" className="h-8 px-3 text-[12px] font-semibold text-[#201F1E] border-[#C8C6C4] hover:bg-[#EDEBE9] rounded gap-1" onClick={() => setFormData(prev => ({ ...prev, stepsEL: [...prev.stepsEL, ""] }))}>
+                                        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Βήματα (Ελληνικά)</p>
+                                        <Button variant="outline" size="sm" className="h-8 px-3 text-xs font-semibold text-foreground border-input hover:bg-border rounded gap-1" onClick={() => setFormData(prev => ({ ...prev, stepsEL: [...prev.stepsEL, ""] }))}>
                                             <Plus className="w-3 h-3" /> Προσθήκη
                                         </Button>
                                     </div>
                                     <div className="space-y-2">
                                         {formData.stepsEL.map((s, i) => (
-                                            <div key={i} className="flex gap-3 items-center group bg-[#F3F2F1] px-3 py-2 rounded border border-[#EDEBE9]">
-                                                <div className="w-6 h-6 rounded bg-[#EFF6FC] border border-[#C7E0F4] text-[#0078D4] flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</div>
+                                            <div key={i} className="flex gap-3 items-center group bg-muted px-3 py-2 rounded border border-border">
+                                                <div className="w-6 h-6 rounded bg-primary/10 border border-primary/30 text-primary flex items-center justify-center text-[length:var(--text-2xs)] font-bold shrink-0">{i + 1}</div>
                                                 <Input className="flex-1 border-none bg-transparent shadow-none text-sm h-8 focus-visible:ring-0" placeholder="Στρατηγικό ορόσημο..." value={s} onChange={e => {
                                                     const arr = [...formData.stepsEL]; arr[i] = e.target.value; setFormData({ ...formData, stepsEL: arr })
                                                 }} />
-                                                <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 text-[#A19F9D] hover:text-red-500 h-7 w-7 transition-all" onClick={() => setFormData(prev => ({ ...prev, stepsEL: prev.stepsEL.filter((_, idx) => idx !== i) }))}>
+                                                <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-500 h-7 w-7 transition-all" onClick={() => setFormData(prev => ({ ...prev, stepsEL: prev.stepsEL.filter((_, idx) => idx !== i) }))}>
                                                     <X className="w-3.5 h-3.5" />
                                                 </Button>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
-                                <div className="bg-white p-4 rounded-lg border border-[#EDEBE9] space-y-3">
+                                <div className="bg-white p-4 rounded-lg border border-border space-y-3">
                                     <div className="flex justify-between items-center">
-                                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#A19F9D]">Βήματα (English)</p>
-                                        <Button variant="outline" size="sm" className="h-8 px-3 text-[12px] font-semibold text-[#201F1E] border-[#C8C6C4] hover:bg-[#EDEBE9] rounded gap-1" onClick={() => setFormData(prev => ({ ...prev, stepsEN: [...prev.stepsEN, ""] }))}>
+                                        <p className="text-[length:var(--text-2xs)] font-bold text-muted-foreground">Βήματα (English)</p>
+                                        <Button variant="outline" size="sm" className="h-8 px-3 text-xs font-semibold text-foreground border-input hover:bg-border rounded gap-1" onClick={() => setFormData(prev => ({ ...prev, stepsEN: [...prev.stepsEN, ""] }))}>
                                             <Plus className="w-3 h-3" /> Προσθήκη
                                         </Button>
                                     </div>
                                     <div className="space-y-2">
                                         {formData.stepsEN.map((s, i) => (
-                                            <div key={i} className="flex gap-3 items-center group bg-[#F3F2F1] px-3 py-2 rounded border border-[#EDEBE9]">
-                                                <div className="w-6 h-6 rounded bg-[#F3F2F1] border border-[#EDEBE9] text-[#605E5C] flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</div>
+                                            <div key={i} className="flex gap-3 items-center group bg-muted px-3 py-2 rounded border border-border">
+                                                <div className="w-6 h-6 rounded bg-muted border border-border text-muted-foreground flex items-center justify-center text-[length:var(--text-2xs)] font-bold shrink-0">{i + 1}</div>
                                                 <Input className="flex-1 border-none bg-transparent shadow-none text-sm h-8 focus-visible:ring-0" placeholder="Strategic milestone in English..." value={s} onChange={e => {
                                                     const arr = [...formData.stepsEN]; arr[i] = e.target.value; setFormData({ ...formData, stepsEN: arr })
                                                 }} />
-                                                <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 text-[#A19F9D] hover:text-red-500 h-7 w-7 transition-all" onClick={() => setFormData(prev => ({ ...prev, stepsEN: prev.stepsEN.filter((_, idx) => idx !== i) }))}>
+                                                <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-500 h-7 w-7 transition-all" onClick={() => setFormData(prev => ({ ...prev, stepsEN: prev.stepsEN.filter((_, idx) => idx !== i) }))}>
                                                     <X className="w-3.5 h-3.5" />
                                                 </Button>
                                             </div>
@@ -629,10 +629,10 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                             <TabsContent value="metrics" className="animate-in fade-in duration-300 p-4">
                                 <div className="grid grid-cols-2 gap-3">
                                     {formData.stats.map((stat, i) => (
-                                        <div key={i} className="bg-white px-3 py-3 rounded-lg border border-[#EDEBE9] space-y-3">
+                                        <div key={i} className="bg-white px-3 py-3 rounded-lg border border-border space-y-3">
                                             <div className="flex justify-between items-center">
                                                 <Select value={stat.icon} onValueChange={v => { const arr = [...formData.stats]; arr[i].icon = v; setFormData({ ...formData, stats: arr }) }}>
-                                                    <SelectTrigger className="w-[160px] h-8 rounded border-[#C8C6C4] text-[11px] font-semibold">
+                                                    <SelectTrigger className="w-[10rem] h-8 rounded border-input text-xs font-semibold">
                                                         <div className="flex items-center gap-2">
                                                             {React.createElement(ICON_MAP[stat.icon] || TrendingUp, { className: "w-3.5 h-3.5" })}
                                                             <SelectValue />
@@ -642,53 +642,53 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                                                         {Object.keys(ICON_MAP).map(k => <SelectItem key={k} value={k} className="text-xs font-semibold">{k}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
-                                                <Button variant="ghost" size="icon" className="h-7 w-7 text-[#C8C6C4] hover:text-red-500 hover:bg-red-50" onClick={() => setFormData(prev => ({ ...prev, stats: prev.stats.filter((_, idx) => idx !== i) }))}>
+                                                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-50" onClick={() => setFormData(prev => ({ ...prev, stats: prev.stats.filter((_, idx) => idx !== i) }))}>
                                                     <Trash2 className="w-3.5 h-3.5" />
                                                 </Button>
                                             </div>
                                             <div className="grid grid-cols-2 gap-2">
                                                 <div className="space-y-1">
-                                                    <Label className="text-[11px] font-semibold text-[#605E5C]">Τιμή KPI</Label>
-                                                    <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm font-bold text-[#0078D4]" value={stat.value} onChange={e => { const arr = [...formData.stats]; arr[i].value = e.target.value; setFormData({ ...formData, stats: arr }) }} placeholder="π.χ. +45%" />
+                                                    <Label className="text-xs font-semibold text-muted-foreground">Τιμή KPI</Label>
+                                                    <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm font-bold text-primary" value={stat.value} onChange={e => { const arr = [...formData.stats]; arr[i].value = e.target.value; setFormData({ ...formData, stats: arr }) }} placeholder="π.χ. +45%" />
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <Label className="text-[11px] font-semibold text-[#605E5C]">Ετικέτα (ΕΛ)</Label>
-                                                    <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={stat.textEL} onChange={e => { const arr = [...formData.stats]; arr[i].textEL = e.target.value; setFormData({ ...formData, stats: arr }) }} placeholder="Αύξηση ROI" />
+                                                    <Label className="text-xs font-semibold text-muted-foreground">Ετικέτα (ΕΛ)</Label>
+                                                    <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={stat.textEL} onChange={e => { const arr = [...formData.stats]; arr[i].textEL = e.target.value; setFormData({ ...formData, stats: arr }) }} placeholder="Αύξηση ROI" />
                                                 </div>
                                                 <div className="space-y-1 col-span-2">
-                                                    <Label className="text-[11px] font-semibold text-[#605E5C]">Ετικέτα (EN)</Label>
-                                                    <Input className="h-9 rounded border-[#C8C6C4] focus-visible:ring-[#0078D4] text-sm" value={stat.textEN || ""} onChange={e => { const arr = [...formData.stats]; arr[i].textEN = e.target.value; setFormData({ ...formData, stats: arr }) }} placeholder="ROI Growth" />
+                                                    <Label className="text-xs font-semibold text-muted-foreground">Ετικέτα (EN)</Label>
+                                                    <Input className="h-9 rounded border-input focus-visible:ring-primary text-sm" value={stat.textEN || ""} onChange={e => { const arr = [...formData.stats]; arr[i].textEN = e.target.value; setFormData({ ...formData, stats: arr }) }} placeholder="ROI Growth" />
                                                 </div>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
-                                <Button variant="outline" className="w-full mt-3 h-9 rounded border-dashed border-[#C8C6C4] hover:bg-[#F3F2F1] text-[12px] font-semibold text-[#605E5C]" onClick={() => setFormData(prev => ({ ...prev, stats: [...prev.stats, { icon: "TrendingUp", value: "", textEL: "", textEN: "" }] }))}>
+                                <Button variant="outline" className="w-full mt-3 h-9 rounded border-dashed border-input hover:bg-muted text-xs font-semibold text-muted-foreground" onClick={() => setFormData(prev => ({ ...prev, stats: [...prev.stats, { icon: "TrendingUp", value: "", textEL: "", textEN: "" }] }))}>
                                     <Plus className="w-3.5 h-3.5 mr-1.5" /> Προσθήκη Μετρικής
                                 </Button>
                             </TabsContent>
 
                             <TabsContent value="media" className="animate-in fade-in duration-300 p-4">
-                                <div className="bg-white p-4 rounded-lg border border-[#EDEBE9] text-center space-y-3">
-                                    <div className="w-9 h-9 bg-[#EFF6FC] border border-[#C7E0F4] rounded-lg flex items-center justify-center mx-auto">
-                                        <ImageIcon className="w-4 h-4 text-[#0078D4]" />
+                                <div className="bg-white p-4 rounded-lg border border-border text-center space-y-3">
+                                    <div className="w-9 h-9 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-center mx-auto">
+                                        <ImageIcon className="w-4 h-4 text-primary" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-semibold text-[#201F1E]">Βιβλιοθήκη Μέσων</p>
-                                        <p className="text-[11px] text-[#A19F9D]">Επισυνάψτε εικόνες ή βίντεο και ορίστε κύρια εικόνα.</p>
+                                        <p className="text-sm font-semibold text-foreground">Βιβλιοθήκη Μέσων</p>
+                                        <p className="text-xs text-muted-foreground">Επισυνάψτε εικόνες ή βίντεο και ορίστε κύρια εικόνα.</p>
                                     </div>
-                                    <Label className="inline-flex h-8 items-center justify-center rounded bg-[#0078D4] hover:bg-[#106EBE] px-4 text-[12px] font-semibold text-white cursor-pointer active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
+                                    <Label className="inline-flex h-8 items-center justify-center rounded bg-primary hover:bg-primary/90 px-4 text-xs font-semibold text-white cursor-pointer active:scale-95 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)]">
                                         Μεταφόρτωση
                                         <input type="file" className="hidden" multiple accept="image/*,video/*" onChange={e => handleMediaUpload(e.target.files)} />
                                     </Label>
                                     {formData.media.length > 0 && (
                                         <div className="mt-3 grid grid-cols-4 gap-3 text-left">
                                             {formData.media.map((m, i) => (
-                                                <div key={i} className={`relative aspect-square rounded-lg overflow-hidden border ${m.featured ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-[#EDEBE9]'}`}>
+                                                <div key={i} className={`relative aspect-square rounded-lg overflow-hidden border ${m.featured ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-border'}`}>
                                                     {m.type === "VIDEO"
                                                         ? <video src={m.url} className="w-full h-full object-cover" muted />
                                                         : <img src={m.url} alt="" className="w-full h-full object-cover" />}
-                                                    <button onClick={() => setFormData(prev => ({ ...prev, media: prev.media.map((x, idx) => ({ ...x, featured: idx === i })) }))} className={`absolute top-1.5 right-1.5 w-6 h-6 rounded flex items-center justify-center shadow transition-all ${m.featured ? 'bg-amber-400 text-white' : 'bg-white/90 text-[#A19F9D] hover:text-amber-400'}`}>
+                                                    <button onClick={() => setFormData(prev => ({ ...prev, media: prev.media.map((x, idx) => ({ ...x, featured: idx === i })) }))} className={`absolute top-1.5 right-1.5 w-6 h-6 rounded flex items-center justify-center shadow transition-all ${m.featured ? 'bg-amber-400 text-white' : 'bg-white/90 text-muted-foreground hover:text-amber-400'}`}>
                                                         <Star className="w-3 h-3 fill-current" />
                                                     </button>
                                                     <button onClick={() => setFormData(prev => ({ ...prev, media: prev.media.filter((_, idx) => idx !== i) }))} className="absolute bottom-1.5 right-1.5 w-6 h-6 bg-black/50 rounded flex items-center justify-center text-white hover:bg-red-500 transition-all">
@@ -703,13 +703,13 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                         </Tabs>
 
                         {/* Visibility toggle */}
-                        <div className="mx-4 mb-4 mt-3 bg-white rounded-lg border border-[#EDEBE9] px-4 py-3 flex items-center justify-between">
+                        <div className="mx-4 mb-4 mt-3 bg-white rounded-lg border border-border px-4 py-3 flex items-center justify-between">
                             <div>
-                                <p className="text-[11px] font-semibold text-[#201F1E]">Ορατότητα</p>
-                                <p className="text-[10px] text-[#A19F9D]">Εμφάνιση σε δημόσιο ιστότοπο.</p>
+                                <p className="text-xs font-semibold text-foreground">Ορατότητα</p>
+                                <p className="text-[length:var(--text-2xs)] text-muted-foreground">Εμφάνιση σε δημόσιο ιστότοπο.</p>
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className={`text-[11px] font-semibold ${formData.published ? 'text-emerald-600' : 'text-[#A19F9D]'}`}>
+                                <span className={`text-xs font-semibold ${formData.published ? 'text-emerald-600' : 'text-muted-foreground'}`}>
                                     {formData.published ? 'Δημοσίο' : 'Πρόχειρο'}
                                 </span>
                                 <Switch checked={formData.published} onCheckedChange={v => setFormData({ ...formData, published: v })} className="data-[state=checked]:bg-emerald-500" />
@@ -718,11 +718,11 @@ export function DataTableWorks({ data: initialData, allCustomers, allServices }:
                     </div>
 
                     {/* Dialog Footer */}
-                    <div className="px-5 py-3 border-t border-[#EDEBE9] bg-white flex justify-end gap-2">
-                        <Button variant="ghost" onClick={() => setIsDialogOpen(false)} className="h-8 px-4 text-[12px] font-semibold text-[#605E5C] hover:bg-[#EDEBE9] hover:text-[#201F1E] rounded">
+                    <div className="px-5 py-3 border-t border-border bg-white flex justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setIsDialogOpen(false)} className="h-8 px-4 text-xs font-semibold text-muted-foreground hover:bg-border hover:text-foreground rounded">
                             Ακύρωση
                         </Button>
-                        <Button disabled={isSaving} onClick={handleSave} className="h-8 px-5 text-[12px] font-semibold bg-[#0078D4] hover:bg-[#106EBE] text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] transition-colors active:scale-95">
+                        <Button disabled={isSaving} onClick={handleSave} className="h-8 px-5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded shadow-[0_1px_2px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,120,212,0.25)] transition-colors active:scale-95">
                             {isSaving ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" /> : "Αποθήκευση"}
                         </Button>
                     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { docState, type DocKey } from "@/lib/ai-skills-documents";
-import { companyOf, currentVisitor } from "@/lib/ai-skills-dossier";
+import { companyOf, currentVisitor, govText } from "@/lib/ai-skills-dossier";
 import DocumentsWizard, { type WizardDoc } from "./DocumentsWizard";
 
 export const metadata: Metadata = { title: "Δικαιολογητικά AI SKILLS", robots: { index: false, follow: false }, alternates: { canonical: null }, referrer: "no-referrer" };
@@ -24,8 +24,8 @@ export default async function DocumentsPage() {
   const docs: WizardDoc[] = mine.map((key: DocKey) => {
     const files = d.files.filter((f) => f.docKey === key);
     return {
-      key, state: docState(files), byAccountant: who === "customer" && d.docs.some((x) => x.key === key && x.by === "accountant"),
-      files: files.map(({ id, name, state, note, by }) => ({ id, name, state, note, removable: state !== "accepted" && state !== "checking" && (who === "customer" || by === who) })),
+      key, text: govText(d, key), state: docState(files), byAccountant: who === "customer" && d.docs.some((x) => x.key === key && x.by === "accountant"),
+      files: files.map(({ id, name, state, note, by }) => ({ id, name, state, note, removable: state !== "accepted" && state !== "checking" && by !== "dgsoft" && (who === "customer" || by === who) })),
     };
   });
   return (

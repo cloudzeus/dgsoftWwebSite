@@ -92,12 +92,12 @@ export function TiptapEditor({ value, onChange, placeholder, editorClassName }: 
   }
 
   const btn =
-    "h-8 w-8 p-0 rounded text-[#605E5C] hover:bg-[#EDEBE9] hover:text-[#201F1E] data-[active=true]:bg-[#DEECF9] data-[active=true]:text-[#0078D4] transition-colors duration-100";
+    "h-8 w-8 p-0 rounded text-muted-foreground hover:bg-border hover:text-foreground data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-colors duration-100";
 
   return (
-    <div className="rounded-lg overflow-hidden border border-[#C8C6C4] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_3px_8px_rgba(0,0,0,0.05)] focus-within:border-[#0078D4] focus-within:shadow-[0_0_0_1px_#0078D4,0_2px_8px_rgba(0,120,212,0.12)] transition-shadow duration-150">
+    <div className="rounded-lg overflow-hidden border border-input shadow-[0_1px_2px_rgba(0,0,0,0.08),0_3px_8px_rgba(0,0,0,0.05)] focus-within:border-primary focus-within:shadow-[0_0_0_1px_#0078D4,0_2px_8px_rgba(0,120,212,0.12)] transition-shadow duration-150">
       {/* Toolbar */}
-      <div className="flex flex-wrap gap-0.5 p-2 border-b border-[#EDEBE9] bg-[#F3F2F1]">
+      <div className="flex flex-wrap gap-0.5 p-2 border-b border-border bg-muted">
         <Button
           type="button"
           variant="ghost"
@@ -323,20 +323,20 @@ export function TiptapEditor({ value, onChange, placeholder, editorClassName }: 
 
       {/* Inline link input bar */}
       {linkInputOpen && (
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-[#EDEBE9] bg-[#EFF6FC]">
-          <LinkIcon className="w-3.5 h-3.5 text-[#0078D4] shrink-0" />
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-primary/10">
+          <LinkIcon className="w-3.5 h-3.5 text-primary shrink-0" />
           <Input
             ref={linkInputRef}
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyLink(); } if (e.key === "Escape") cancelLink(); }}
             placeholder="https://…"
-            className="h-7 text-sm flex-1 border-[#C7E0F4] focus-visible:ring-[#0078D4]"
+            className="h-7 text-sm flex-1 border-primary/30 focus-visible:ring-primary"
           />
-          <button type="button" onClick={applyLink} className="h-7 w-7 flex items-center justify-center rounded bg-[#0078D4] hover:bg-[#106EBE] text-white shrink-0">
+          <button type="button" onClick={applyLink} className="h-7 w-7 flex items-center justify-center rounded bg-primary hover:bg-primary/90 text-white shrink-0">
             <Check className="w-3.5 h-3.5" />
           </button>
-          <button type="button" onClick={cancelLink} className="h-7 w-7 flex items-center justify-center rounded border border-[#EDEBE9] bg-white hover:bg-[#F3F2F1] text-[#605E5C] shrink-0">
+          <button type="button" onClick={cancelLink} className="h-7 w-7 flex items-center justify-center rounded border border-border bg-white hover:bg-muted text-muted-foreground shrink-0">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -345,7 +345,7 @@ export function TiptapEditor({ value, onChange, placeholder, editorClassName }: 
       {/* Editor area */}
       <EditorContent
         editor={editor}
-        className={editorClassName ?? "bg-white prose prose-sm max-w-none p-5 min-h-[320px] focus-within:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[300px] [&_.ProseMirror]:text-[#201F1E] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-[#A19F9D] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"}
+        className={editorClassName ?? "bg-white prose prose-sm max-w-none p-5 min-h-[20rem] focus-within:outline-none [&_.ProseMirror]:outline-none [&_.ProseMirror]:min-h-[18.75rem] [&_.ProseMirror]:text-foreground [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0"}
       />
     </div>
   );

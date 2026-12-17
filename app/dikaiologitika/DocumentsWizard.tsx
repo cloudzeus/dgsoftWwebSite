@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Check, Clock, Download, Loader2, Trash2, Upload, X } from "lucide-react";
+import { Check, Clock, Copy, ExternalLink, Loader2, Trash2, Upload, X } from "lucide-react";
 import { assignDocument, finishDocuments, keepMyFile, removeMyFile, sendMyAccountant } from "@/app/lib/actions/ai-skills-documents";
-import { DOC_STEPS, docOf, MAX_FILE, MAX_FILES, type DocKey, type DocState, type DocStep } from "@/lib/ai-skills-documents";
+import { GOV_RECIPIENT, GOV_URL } from "@/lib/ai-skills-declarations";
+import { DOC_STEPS, docOf, isGov, isOurs, MAX_FILE, MAX_FILES, type DocKey, type DocState, type DocStep } from "@/lib/ai-skills-documents";
 
-export type WizardDoc = { key: DocKey; state: DocState; byAccountant: boolean; files: { id: string; name: string; state: string; note: string | null; removable: boolean }[] };
+export type WizardDoc = { key: DocKey; text: string | null; state: DocState; byAccountant: boolean; files: { id: string; name: string; state: string; note: string | null; removable: boolean }[] };
 type Accountant = { name: string; email: string; phone: string; sent: boolean };
 
 const focus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-monks-black";
@@ -54,11 +55,11 @@ export default function DocumentsWizard({ company, who, docs, accountant, receip
         </ol></nav>
 
         <h1 ref={heading} tabIndex={-1} className="mt-8 text-[length:var(--fs-28)] font-bold leading-tight focus:outline-none">
-          {last ? (done === docs.length ? "Έχουμε ό,τι χρειαζόμαστε" : "Δείτε τι λείπει") : { company: "Εταιρικά έγγραφα", finance: "Οικονομικά στοιχεία", declarations: "Δηλώσεις και έντυπα" }[steps[step]]}
+          {last ? (done === docs.length ? "Έχουμε ό,τι χρειαζόμαστε" : "Δείτε τι λείπει") : { company: "Εταιρικά έγγραφα", finance: "Οικονομικά στοιχεία", declarations: "Έγγραφα για υπογραφή", gov: "Δηλώσεις στο gov.gr" }[steps[step]]}
         </h1>
         {last ? <Finish docs={docs} receipt={receipt} /> : (
           <>
-            <p className="mt-2 max-w-[62ch] leading-relaxed text-neutral-300">PDF, JPG ή PNG έως 10 MB, έως {MAX_FILES} αρχεία σε κάθε έγγραφο. Τα διαβάζει αυτόματο σύστημα τεχνητής νοημοσύνης και σας λέει αμέσως αν είναι σωστά.</p>
+            <p className="mt-2 max-w-[62ch] leading-relaxed text-neutral-300">PDF, JPG ή PNG έως 10 MB, έως {MAX_FILES} αρχεία σε κάθε έγγραφο. Τα διαβάζει αυτόματο σύστημα τεχνητής νοημοσύνης και σας λέει αμέσως αν είναι σωστά.{!docs.some((d) => isOurs(d.key)) && " Τη μελέτη και τις δηλώσεις τις ετοιμάζουμε εμείς."}</p>
             <ul className="mt-5 space-y-4">{here.map((d) => <DocCard key={d.key} doc={d} accountant={accountant} />)}</ul>
             {accountant && docs.some((d) => d.byAccountant) && <AccountantForm accountant={accountant} docs={docs.filter((d) => d.byAccountant)} />}
           </>
@@ -109,28 +110,31 @@ function DocCard({ doc, accountant }: { doc: WizardDoc; accountant: Accountant |
     } finally { setReading(""); }
   });
 
+  const steps = doc.text && !ready(doc);
+  const uploadButton = doc.files.length < MAX_FILES || doc.state === "wrong" ? (
+    <button type="button" disabled={busy} className={ready(doc) || doc.byAccountant ? secondary : primary} onClick={() => input.current?.click()}>
+      <Upload className="h-5 w-5" aria-hidden="true" />{doc.state === "wrong" ? "Ανεβάστε άλλο" : doc.files.length ? "Προσθέστε αρχείο" : doc.byAccountant ? "Το ανεβάζω εγώ" : "Ανεβάστε"}<span className="sr-only">: {info.title}</span>
+    </button>
+  ) : null;
+
   return (
     <li className={`rounded-xl border bg-monks-dark p-4 sm:p-5 ${doc.state === "wrong" ? "border-monks-red-light" : "border-white/20"}`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1 basis-64">
           <h2 className="text-[length:var(--fs-22)] font-semibold leading-snug">{info.title}</h2>
           <p className={`mt-1 text-neutral-300 ${small}`}>{info.hint}</p>
-          {info.form && <a href={`/ai-skills/entypa/${info.form}.pdf`} download className={`mt-1 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 ${small} ${focus}`}><Download className="h-4 w-4" aria-hidden="true" />Κατεβάστε το επίσημο έντυπο</a>}
         </div>
         <div className="flex flex-wrap gap-2 max-sm:w-full">
           <input ref={input} type="file" multiple accept=".pdf,.jpg,.jpeg,.png" className="sr-only" tabIndex={-1} aria-label={`Αρχείο για: ${info.title}`}
             onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; if (files.length) upload(files); }} />
-          {doc.files.length < MAX_FILES || doc.state === "wrong" ? (
-            <button type="button" disabled={busy} className={ready(doc) || doc.byAccountant ? secondary : primary} onClick={() => input.current?.click()}>
-              <Upload className="h-5 w-5" aria-hidden="true" />{doc.state === "wrong" ? "Ανεβάστε άλλο" : doc.files.length ? "Προσθέστε αρχείο" : doc.byAccountant ? "Το ανεβάζω εγώ" : "Ανεβάστε"}<span className="sr-only">: {info.title}</span>
-            </button>
-          ) : null}
-          {accountant && !ready(doc) && (
+          {!steps && uploadButton}
+          {accountant && !ready(doc) && !isGov(doc.key) && (
             <button type="button" disabled={busy} className={secondary} aria-pressed={doc.byAccountant} onClick={() => act(() => assignDocument(doc.key, !doc.byAccountant))}>{doc.byAccountant ? "Δεν το έχει ο λογιστής" : "Το έχει ο λογιστής μου"}</button>
           )}
         </div>
       </div>
 
+      {steps && <GovSteps text={doc.text!} title={info.title}>{uploadButton}</GovSteps>}
       {doc.byAccountant && !doc.files.length && !reading && <p className={`mt-4 flex items-center gap-2 border-t border-white/15 pt-3 ${small}`}><Clock className="h-5 w-5 shrink-0" aria-hidden="true" />{accountant?.sent ? `Το περιμένουμε από: ${accountant.name}` : "Συμπληρώστε πιο κάτω τα στοιχεία του λογιστή"}</p>}
       <ul aria-live="polite">
         {doc.files.map((f) => {
@@ -153,6 +157,34 @@ function DocCard({ doc, accountant }: { doc: WizardDoc; accountant: Accountant |
       </ul>
       <Problem text={error} />
     </li>
+  );
+}
+
+/** The customer takes our text to gov.gr and comes back with the PDF. */
+function GovSteps({ text, title, children }: { text: string; title: string; children: ReactNode }) {
+  const [copied, setCopied] = useState<"yes" | "no" | "">("");
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied("yes"); } catch { setCopied("no"); } };
+  const number = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-monks-black";
+  return (
+    <ol className="mt-5 space-y-5 border-t border-white/15 pt-5">
+      <li className="flex gap-4"><span className={number} aria-hidden="true">1</span><div className="min-w-0 flex-1">
+        <p className="font-semibold">Αντιγράψτε το κείμενο</p>
+        <p className={`mt-1 text-neutral-300 ${small}`}>Διαβάστε το πρώτα. Είναι υπεύθυνη δήλωση και την υπογράφετε εσείς.</p>
+        <textarea readOnly rows={8} value={text} aria-label={`Κείμενο για: ${title}`} onFocus={(e) => e.currentTarget.select()} className={`mt-3 block w-full resize-y rounded-lg bg-white p-4 text-base leading-relaxed text-monks-black ${focus}`} />
+        <button type="button" className={`mt-3 ${copied === "yes" ? secondary : primary}`} onClick={copy}>{copied === "yes" ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}{copied === "yes" ? "Αντιγράφηκε" : "Αντιγραφή κειμένου"}<span className="sr-only">: {title}</span></button>
+        <p role="status" className={copied === "no" ? `mt-2 font-semibold text-monks-red-light ${small}` : "sr-only"}>{copied === "no" ? "Δεν αντιγράφηκε. Πατήστε μέσα στο πλαίσιο, επιλέγεται όλο, και αντιγράψτε το." : copied ? "Το κείμενο αντιγράφηκε" : ""}</p>
+      </div></li>
+      <li className="flex gap-4"><span className={number} aria-hidden="true">2</span><div className="min-w-0 flex-1">
+        <p className="font-semibold">Εκδώστε τη δήλωση στο gov.gr</p>
+        <p className={`mt-1 max-w-[62ch] text-neutral-300 ${small}`}>Συνδεθείτε με τους κωδικούς Taxisnet του νόμιμου εκπροσώπου. Επικολλήστε το κείμενο, γράψτε αποδέκτη <strong className="text-white">{GOV_RECIPIENT}</strong> και αποθηκεύστε το PDF. Τους κωδικούς τους γράφετε μόνο στο gov.gr, εμείς δεν τους ζητάμε ποτέ.</p>
+        <a href={GOV_URL} target="_blank" rel="noopener noreferrer" className={`mt-3 ${secondary}`}><ExternalLink className="h-5 w-5" aria-hidden="true" />Ανοίξτε το gov.gr<span className="sr-only"> σε νέα καρτέλα</span></a>
+        <p className={`mt-2 text-neutral-400 ${small}`}>Αν δεν χωράει όλο το κείμενο, μην το κόψετε. Καλέστε μας στο 210 5711581.</p>
+      </div></li>
+      <li className="flex gap-4"><span className={number} aria-hidden="true">3</span><div className="min-w-0 flex-1">
+        <p className="font-semibold">Ανεβάστε εδώ το PDF</p>
+        <div className="mt-3">{children}</div>
+      </div></li>
+    </ol>
   );
 }
 
@@ -188,7 +220,7 @@ function Finish({ docs, receipt }: { docs: WizardDoc[]; receipt: boolean }) {
   const some = docs.some((d) => d.files.length);
   return (
     <>
-      <p className="mt-2 max-w-[62ch] leading-relaxed text-neutral-300">{missing.length ? "Μπορείτε να μας ενημερώσετε τώρα και να στείλετε τα υπόλοιπα αργότερα, από τον ίδιο σύνδεσμο." : "Σύμβουλός μας θα δει τον φάκελο και θα επικοινωνήσει μαζί σας."}</p>
+      <p className="mt-2 max-w-[62ch] leading-relaxed text-neutral-300">{missing.length ? "Μπορείτε να μας ενημερώσετε τώρα και να στείλετε τα υπόλοιπα αργότερα, από τον ίδιο σύνδεσμο." : docs.some((d) => isOurs(d.key)) ? "Σύμβουλός μας θα δει τον φάκελο και θα επικοινωνήσει μαζί σας." : "Τώρα ετοιμάζουμε εμείς τη μελέτη και τις δηλώσεις. Θα σας τις στείλουμε για έγκριση και υπογραφή."}</p>
       <ul className="mt-5 divide-y divide-white/15 border-y border-white/15">
         {docs.map((d) => {
           const [text, Icon, color] = d.state === "ok" ? ["Έτοιμο", Check, "bg-white text-monks-black"] as const : d.state === "review" ? ["Το λάβαμε, θα το δούμε", Clock, "border border-white/60"] as const : d.state === "wrong" ? ["Χρειάζεται αλλαγή", X, "bg-monks-accent"] as const : d.state === "checking" ? ["Το διαβάζουμε", Clock, "border border-white/60"] as const : [d.byAccountant ? "Το περιμένουμε από τον λογιστή" : "Λείπει", X, "border border-white/60"] as const;

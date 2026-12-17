@@ -49,7 +49,7 @@ export function SyncKadLegalButton() {
         setStep("checking")
         const statusRes = await getCustomersKadSyncStatus()
         if (!statusRes.success) {
-          toast.error(statusRes.message ?? "Failed to get sync status")
+          toast.error(statusRes.message ?? "Η κατάσταση δεν διαβάστηκε")
           setOpen(false)
           return
         }
@@ -91,7 +91,7 @@ export function SyncKadLegalButton() {
         }
         router.refresh()
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Sync failed")
+        toast.error(e instanceof Error ? e.message : "Η ενημέρωση δεν ολοκληρώθηκε")
         setOpen(false)
       }
     })
@@ -114,12 +114,12 @@ export function SyncKadLegalButton() {
         className="text-xs"
       >
         <BadgeCheck className="mr-1.5 h-3.5 w-3.5" />
-        Sync KAD & legal
+        ΚΑΔ και νομική μορφή
       </Button>
       <Dialog open={open} onOpenChange={(v) => !isLoading && setOpen(v)}>
         <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => isLoading && e.preventDefault()}>
           <DialogHeader>
-            <DialogTitle>Sync KAD & legal for customers</DialogTitle>
+            <DialogTitle>Ενημέρωση ΚΑΔ και νομικής μορφής</DialogTitle>
             <DialogDescription>
               Fetches KADs, legal status and establishment date from vat.wwa.gr for customers with Greek AFM that
               don&apos;t have this data yet.
@@ -135,14 +135,14 @@ export function SyncKadLegalButton() {
                   {isPending ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : null}
-                  Start
+                  Έναρξη
                 </Button>
               </>
             )}
             {step === "checking" && (
               <div className="flex items-center gap-3 text-sm">
                 <Loader2 className="h-5 w-5 shrink-0 animate-spin text-muted-foreground" />
-                <span>Checking which customers already have KAD & legal data…</span>
+                <span>Ελέγχουμε ποιοι πελάτες έχουν ήδη στοιχεία</span>
               </div>
             )}
             {step === "syncing" && (
@@ -155,7 +155,7 @@ export function SyncKadLegalButton() {
             )}
             {step === "done" && result && (
               <div className="space-y-2 text-sm">
-                <p className="font-medium">Completed</p>
+                <p className="font-medium">Ολοκληρώθηκε</p>
                 <ul className="list-inside list-disc space-y-1 text-muted-foreground">
                   <li>{result.alreadyComplete} already had data</li>
                   <li>{result.synced} synced</li>
@@ -175,7 +175,7 @@ export function SyncKadLegalButton() {
                   </pre>
                 )}
                 <Button onClick={() => setOpen(false)} className="mt-2">
-                  Close
+                  Κλείσιμο
                 </Button>
               </div>
             )}
