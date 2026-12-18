@@ -172,6 +172,8 @@ export async function fetchCampaignDeliveryEvents(opts: {
   recipients: Set<string>; // lowercased emails; empty = keep all
   tag?: string;
   maxPages?: number;
+  /** Stop paging past this Date.now() and return what was collected (ascending order makes a cut resumable). */
+  deadlineMs?: number;
 }): Promise<{ ok: true; items: MailgunEventItem[] } | { ok: false; error: string }> {
   const { domain } = getConfig();
   if (!domain) return { ok: false, error: "MAILGUN_DOMAIN is not set" };
@@ -195,6 +197,7 @@ export async function fetchCampaignDeliveryEvents(opts: {
     pages++;
     const next = page.data.paging?.next;
     if (!next || items.length === 0 || pages >= maxPages) break;
+    if (opts.deadlineMs && Date.now() > opts.deadlineMs) break;
     const np = await mailgunGetAbsolute<MailgunEventsResponse>(next);
     if (!np.ok) return { ok: false, error: np.error };
     page = { ok: true, data: np.data };

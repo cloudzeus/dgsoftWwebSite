@@ -764,11 +764,15 @@ export async function getCampaignMailgunStats(campaignId: string): Promise<Campa
   if (!campaign) return null;
 
   const recs = campaign.recipients;
+  // Incremental: events come ascending, so start after the newest stored one. A big campaign's
+  // backlog is picked up ~20 pages per view instead of blocking (and 504ing) on all 60 at once.
+  const lastSeen = Math.max(0, ...recs.flatMap((r) => [r.deliveredAt, r.openedAt, r.clickedAt].filter((d): d is Date => Boolean(d)).map((d) => d.getTime())));
   const ev = await fetchCampaignDeliveryEvents({
-    beginEpoch: Math.floor(campaign.createdAt.getTime() / 1000) - 3600,
+    beginEpoch: lastSeen ? Math.floor(lastSeen / 1000) - 1800 : Math.floor(campaign.createdAt.getTime() / 1000) - 3600,
     recipients: new Set(recs.map((r) => r.email.toLowerCase())),
     tag: `campaign-${campaignId}`,
-    maxPages: 60,
+    maxPages: 20,
+    deadlineMs: Date.now() + 15_000,
   });
   const progress = ev.ok ? mailProgress(ev.items, (it) => it.recipient?.toLowerCase()) : new Map<string, MailProgress>();
 
