@@ -1,10 +1,16 @@
-/** Parse EMAIL/EMAILACC: multiple addresses may be separated by ";". Returns trimmed non-empty list. */
-function parseEmailList(value: string | null | undefined): string[] {
+/** Loose shape check: one token, one "@", a dot in the domain. Keeps Mailgun from 400-ing the batch. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Parse an ERP email field: companies separate multiple addresses with ";", "," or spaces.
+ * Splits on all of them and drops tokens that are not a plausible address.
+ */
+export function parseEmailList(value: string | null | undefined): string[] {
   if (value == null || typeof value !== "string") return [];
   return value
-    .split(";")
+    .split(/[;,\s]+/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+    .filter((s) => EMAIL_RE.test(s));
 }
 
 export type EmailFieldKey = "EMAIL" | "EMAILACC" | "CCCEMAILMAR";

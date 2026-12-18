@@ -10,7 +10,7 @@ import { sendMailgun } from "@/lib/mailgun";
 import { fetchCampaignDeliveryEvents, mailProgress, type MailProgress } from "@/lib/mailgun-reporting";
 import { normalizeAddressKey } from "@/lib/address-region-utils";
 import { renderBlocksToHtml, type EmailBlock, type NewsletterContent } from "@/lib/newsletter-blocks";
-import { getEmailsForCustomer, type EmailFieldKey } from "@/lib/customer-emails";
+import { getEmailsForCustomer, parseEmailList, type EmailFieldKey } from "@/lib/customer-emails";
 import { applyBaseTemplateFields, mergeBaseTemplateWithDynamicContent } from "@/lib/newsletter-dynamic-placeholder";
 
 export type { EmailFieldKey } from "@/lib/customer-emails";
@@ -893,10 +893,12 @@ export async function buildCampaignRecipients(campaignId: string): Promise<{ cou
   const directRows: { campaignId: string; email: string; trdrId: null; status: string }[] = [];
   if (filters.directEmails?.length) {
     for (const raw of filters.directEmails) {
-      const email = raw.trim().toLowerCase();
-      if (!email || seen.has(email)) continue;
-      seen.add(email);
-      directRows.push({ campaignId, email, trdrId: null, status: "pending" });
+      for (const parsed of parseEmailList(raw)) {
+        const email = parsed.toLowerCase();
+        if (seen.has(email)) continue;
+        seen.add(email);
+        directRows.push({ campaignId, email, trdrId: null, status: "pending" });
+      }
     }
   }
 
