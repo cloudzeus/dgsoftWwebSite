@@ -782,7 +782,8 @@ export async function getCampaignMailgunStats(campaignId: string): Promise<Campa
     if (!fresh) continue;
     const data: Prisma.NewsletterCampaignRecipientUpdateInput = {};
     for (const key of ["deliveredAt", "openedAt", "clickedAt"] as const) if (!r[key] && fresh[key]) data[key] = r[key] = fresh[key];
-    if (fresh.bounce && !r.deliveredAt && r.status !== "failed") { data.status = r.status = "failed"; data.error = r.error = fresh.bounce; }
+    // "pending" means re-queued for retry: an old bounce event must not knock it out of the queue.
+    if (fresh.bounce && !r.deliveredAt && r.status !== "failed" && r.status !== "pending") { data.status = r.status = "failed"; data.error = r.error = fresh.bounce; }
     if (Object.keys(data).length) changes.push(prisma.newsletterCampaignRecipient.update({ where: { id: r.id }, data }));
   }
   for (let i = 0; i < changes.length; i += 100) await prisma.$transaction(changes.slice(i, i + 100));
