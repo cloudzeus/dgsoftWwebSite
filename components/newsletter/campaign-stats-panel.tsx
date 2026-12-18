@@ -44,6 +44,52 @@ function Kpi({ label, value, sub, tone }: { label: string; value: React.ReactNod
   );
 }
 
+/** Plain-Greek reason for a raw Mailgun/SMTP failure, with what to do about it. */
+const FAIL_KINDS = [
+  { re: /no mx|no such host|name or service not known/i, label: "Ανύπαρκτο domain", hint: "Η εταιρεία άλλαξε/έκλεισε διεύθυνση — διορθώστε την στο πελατολόγιο.", retry: false },
+  { re: /previously bounced/i, label: "Σε λίστα αποτυχιών Mailgun", hint: "Παλιότερο bounce — δεν ξαναστέλνεται αν δεν καθαριστεί η διεύθυνση.", retry: false },
+  { re: /not a valid address/i, label: "Άκυρη διεύθυνση", hint: "Το πεδίο δεν περιέχει σωστό email — διορθώστε το στο πελατολόγιο.", retry: false },
+  { re: /spamcop|rbl|dnsbl|blacklist|junkmail/i, label: "Μπλοκαρισμένο από φίλτρο spam", hint: "Προσωρινό μπλόκο της IP αποστολής — συνήθως περνάει σε επανάληψη.", retry: true },
+  { re: /i\/o timeout|unable to connect|connection failed/i, label: "Ο server τους δεν απαντούσε", hint: "Προσωρινό πρόβλημα στον παραλήπτη — δοκιμάστε ξανά αργότερα.", retry: true },
+  { re: /storage|quota|mailbox.*full|full.*mailbox/i, label: "Γεμάτο γραμματοκιβώτιο", hint: "Μπορεί να αδειάσει — δοκιμάστε ξανά σε λίγες μέρες.", retry: true },
+  { re: /suspended|doesn'?t exist|does not exist|user unknown|undeliverable|access denied|rejected/i, label: "Ανενεργός ή ανύπαρκτος λογαριασμός", hint: "Ζητήστε νέα διεύθυνση από την εταιρεία.", retry: false },
+] as const;
+const failKind = (error: string | null) => FAIL_KINDS.find((k) => error && k.re.test(error)) ?? { label: "Άλλο σφάλμα", hint: "Δείτε το πλήρες μήνυμα στη λίστα παραληπτών.", retry: false };
+
+/** The failures grouped by reason, so the picture is readable without going mail by mail. */
+function FailureBreakdown({ people }: { people: CampaignPerson[] }) {
+  const failed = people.filter((x) => x.state === "failed");
+  if (!failed.length) return null;
+  const groups = new Map<string, { hint: string; retry: boolean; count: number }>();
+  for (const x of failed) {
+    const k = failKind(x.error);
+    const g = groups.get(k.label) ?? { hint: k.hint, retry: k.retry, count: 0 };
+    g.count++;
+    groups.set(k.label, g);
+  }
+  const rows = [...groups.entries()].sort((a, b) => b[1].count - a[1].count);
+  const most = rows[0][1].count;
+  return (
+    <section aria-label="Αιτίες αποτυχίας" className="rounded-lg border p-3">
+      <p className="text-xs font-semibold text-muted-foreground">Γιατί δεν έφτασαν ({failed.length})</p>
+      <ul className="mt-2 space-y-2">
+        {rows.map(([label, g]) => (
+          <li key={label} className="grid items-center gap-x-4 gap-y-0.5 text-sm sm:grid-cols-[15rem_1fr]">
+            <span className="flex items-baseline justify-between gap-2 sm:justify-start">
+              <span className="font-semibold">{label}</span>
+              <span className="font-semibold tabular-nums">{g.count}</span>
+            </span>
+            <span className="min-w-0">
+              <span className="block h-2 rounded-r bg-red-300" style={{ width: `${Math.max(2, (g.count / most) * 100)}%` }} aria-hidden="true" />
+              <span className="block text-[length:var(--text-2xs)] text-neutral-600">{g.hint}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const STATES: Record<CampaignPerson["state"], { label: string; color: string }> = {
   clicked: { label: "Έκανε κλικ", color: "border-emerald-300 bg-emerald-50 text-emerald-800" },
   opened: { label: "Το άνοιξε", color: "border-emerald-300 bg-emerald-50 text-emerald-800" },
@@ -81,7 +127,7 @@ function People({ people }: { people: CampaignPerson[] }) {
         <ul className="mt-3 border-t">
           {rows.slice(0, shown).map((x) => (
             <li key={x.id} className="grid gap-x-4 gap-y-1 border-b py-2.5 text-sm sm:grid-cols-[1fr_11rem_12rem] sm:items-center">
-              <span className="min-w-0"><span className="block break-words font-semibold">{x.name ?? x.email}</span>{x.name && <span className="block break-all text-neutral-600">{x.email}</span>}{x.state === "failed" && x.error && <span className="block break-words text-red-800">{x.error}</span>}</span>
+              <span className="min-w-0"><span className="block break-words font-semibold">{x.name ?? x.email}</span>{x.name && <span className="block break-all text-neutral-600">{x.email}</span>}{x.state === "failed" && x.error && <><span className="block text-red-800">{failKind(x.error).label}</span><span className="block break-words text-[length:var(--text-2xs)] text-neutral-500">{x.error}</span></>}</span>
               <span><span className={`inline-block rounded-md border px-2 py-0.5 font-semibold ${STATES[x.state].color}`}>{STATES[x.state].label}</span></span>
               <span className="tabular-nums text-neutral-600">{when(x.clickedAt ?? x.openedAt ?? x.deliveredAt)}</span>
             </li>
@@ -216,6 +262,8 @@ export function CampaignStatsPanel({
             </ResponsiveContainer>
           </div>
         )}
+
+        {stats && stats.people.length > 0 && <FailureBreakdown people={stats.people} />}
 
         {stats && stats.people.length > 0 && <People people={stats.people} />}
       </CardContent>
