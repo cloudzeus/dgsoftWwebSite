@@ -141,6 +141,14 @@ export async function fetchMailgunEvents(options: {
   return { ok: true, body: res.data };
 }
 
+/** Follow an events paging.next URL; refuses URLs outside the configured Mailgun endpoint. */
+export async function fetchMailgunEventsPage(nextUrl: string): Promise<{ ok: true; body: MailgunEventsResponse } | { ok: false; error: string }> {
+  const { endpoint } = getConfig();
+  if (!nextUrl.startsWith(`${endpoint}/`)) return { ok: false, error: "Μη έγκυρος σύνδεσμος σελίδας" };
+  const res = await mailgunGetAbsolute<MailgunEventsResponse>(nextUrl);
+  return res.ok ? { ok: true, body: res.data } : res;
+}
+
 /** Follow a Mailgun paging.next URL (already absolute) with auth. */
 async function mailgunGetAbsolute<T>(fullUrl: string): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   const { apiKey } = getConfig();

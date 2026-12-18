@@ -115,6 +115,11 @@ export function NewsletterCampaignsClient({
   } | null>(null);
   const [campaignStats, setCampaignStats] = React.useState<CampaignStats | null>(null);
   const [statsLoading, setStatsLoading] = React.useState(false);
+  const statsRef = React.useRef<HTMLDivElement>(null);
+  // The panel renders below all campaign cards; without this the click looks like it did nothing.
+  React.useEffect(() => {
+    if (campaignDetail) statsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [campaignDetail?.id]);
 
   const updateFilter = <K extends keyof NewsletterFilters>(key: K, value: NewsletterFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -395,6 +400,7 @@ export function NewsletterCampaignsClient({
       </div>
 
       {campaignDetail && (
+        <div ref={statsRef} className="scroll-mt-4">
         <CampaignStatsPanel
           recipients={campaignDetail.recipients}
           stats={campaignStats}
@@ -404,6 +410,7 @@ export function NewsletterCampaignsClient({
             setCampaignStats(null);
           }}
         />
+        </div>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>

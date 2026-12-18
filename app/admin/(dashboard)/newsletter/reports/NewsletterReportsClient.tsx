@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getMailgunNewsletterReports, type MailgunReportsPayload } from "@/app/lib/actions/mailgun-reports";
+import { getMailgunEventsPage, getMailgunNewsletterReports, type MailgunReportsPayload } from "@/app/lib/actions/mailgun-reports";
 import type { MailgunStatsBucket } from "@/lib/mailgun-reporting";
 
 const EVENT_TIME_FMT = new Intl.DateTimeFormat("el-GR", {
@@ -93,6 +93,18 @@ export function NewsletterReportsClient({ initial }: { initial?: MailgunReportsP
     loadedOnce.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const [loadingMore, setLoadingMore] = React.useState(false);
+  const loadMore = async () => {
+    if (!data?.eventsNext || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await getMailgunEventsPage(data.eventsNext);
+      setData((d) => (d ? { ...d, events: [...d.events, ...page.events], eventsNext: page.next, eventsError: page.error ?? d.eventsError } : d));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const { accepted, delivered, failed, opened, clicked, unsubscribed, complained } =
     data?.totals ?? { accepted: 0, delivered: 0, failed: 0, opened: 0, clicked: 0, unsubscribed: 0, complained: 0 };
@@ -162,7 +174,7 @@ export function NewsletterReportsClient({ initial }: { initial?: MailgunReportsP
                     return (
                       <TableRow key={ev.id ?? `${ev.timestamp}-${i}`}>
                         <TableCell className="whitespace-nowrap pl-4">{formatEventTime(ev.timestamp)}</TableCell>
-                        <TableCell><Badge variant="secondary">{EVENTS[ev.event ?? ""] ?? ev.event ?? "—"}</Badge></TableCell>
+                        <TableCell><Badge variant="outline" className={`border-transparent ${EVENT_COLORS[ev.event ?? ""] ?? "bg-secondary text-secondary-foreground"}`}>{EVENTS[ev.event ?? ""] ?? ev.event ?? "—"}</Badge></TableCell>
                         <TableCell className="max-w-[18rem] truncate" title={to}>{to}</TableCell>
                         <TableCell className="max-w-[min(32rem,40vw)] truncate pr-4" title={subject}>{subject}</TableCell>
                       </TableRow>
@@ -171,12 +183,33 @@ export function NewsletterReportsClient({ initial }: { initial?: MailgunReportsP
                 </TableBody>
               </Table>
             </div>
+            {data.eventsNext && (
+              <div className="border-t p-3 text-center">
+                <button type="button" onClick={loadMore} disabled={loadingMore} className="inline-flex items-center gap-2 rounded-md border px-4 py-1.5 text-sm hover:bg-muted disabled:opacity-50">
+                  {loadingMore && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  Φόρτωσε άλλες 50 κινήσεις
+                </button>
+              </div>
+            )}
           </section>
         </>
       )}
     </div>
   );
 }
+
+/* One color per outcome so «Άνοιξε» and «Κλικ» stop looking alike. */
+const EVENT_COLORS: Record<string, string> = {
+  accepted: "bg-sky-100 text-sky-800",
+  delivered: "bg-emerald-100 text-emerald-800",
+  opened: "bg-blue-100 text-blue-800",
+  clicked: "bg-violet-100 text-violet-800",
+  failed: "bg-red-100 text-red-700",
+  rejected: "bg-red-100 text-red-700",
+  unsubscribed: "bg-amber-100 text-amber-800",
+  complained: "bg-orange-100 text-orange-800",
+  stored: "bg-slate-100 text-slate-700",
+};
 
 const EVENTS: Record<string, string> = { accepted: "Στάλθηκε", delivered: "Παραδόθηκε", failed: "Δεν παραδόθηκε", rejected: "Απορρίφθηκε", opened: "Άνοιξε", clicked: "Κλικ", unsubscribed: "Διαγραφή", complained: "Αναφορά spam", stored: "Αποθηκεύτηκε" };
 

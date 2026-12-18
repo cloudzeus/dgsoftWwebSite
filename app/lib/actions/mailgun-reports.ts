@@ -5,6 +5,7 @@ import {
   aggregateStatsTotals,
   fetchMailgunDomain,
   fetchMailgunEvents,
+  fetchMailgunEventsPage,
   fetchMailgunStatsTotal,
   type MailgunEventItem,
   type MailgunStatsBucket,
@@ -22,6 +23,7 @@ export type MailgunReportsPayload = {
   statsRows: MailgunStatsBucket[];
   statsError: string | null;
   events: MailgunEventItem[];
+  eventsNext: string | null;
   eventsError: string | null;
 };
 
@@ -49,6 +51,7 @@ export async function getMailgunNewsletterReports(duration: string): Promise<Mai
       statsRows: [],
       statsError: "Unauthorized",
       events: [],
+      eventsNext: null,
       eventsError: null,
     };
   }
@@ -68,6 +71,7 @@ export async function getMailgunNewsletterReports(duration: string): Promise<Mai
       statsRows: [],
       statsError: null,
       events: [],
+      eventsNext: null,
       eventsError: null,
     };
   }
@@ -95,6 +99,17 @@ export async function getMailgunNewsletterReports(duration: string): Promise<Mai
     statsRows,
     statsError: statsRes.ok ? null : statsRes.error,
     events: eventsRes.ok ? eventsRes.body.items ?? [] : [],
+    eventsNext: eventsRes.ok && (eventsRes.body.items?.length ?? 0) > 0 ? eventsRes.body.paging?.next ?? null : null,
     eventsError: eventsRes.ok ? null : eventsRes.error,
   };
+}
+
+/** Next page of the events log (Mailgun returns a `next` URL; an empty page means the end). */
+export async function getMailgunEventsPage(nextUrl: string): Promise<{ events: MailgunEventItem[]; next: string | null; error: string | null }> {
+  const session = await auth();
+  if (!session || session.user?.role !== "ADMIN") return { events: [], next: null, error: "Unauthorized" };
+  const res = await fetchMailgunEventsPage(nextUrl);
+  if (!res.ok) return { events: [], next: null, error: res.error };
+  const items = res.body.items ?? [];
+  return { events: items, next: items.length > 0 ? res.body.paging?.next ?? null : null, error: null };
 }
