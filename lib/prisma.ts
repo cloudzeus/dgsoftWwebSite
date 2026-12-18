@@ -2,8 +2,8 @@ import { PrismaClient } from "@prisma/client";
 import { getPrismaDatabaseUrl } from "@/lib/database-url";
 
 /**
- * MySQL: same `DATABASE_URL` as `prisma db push` / CI. Pool size defaults to 1 per process — see
- * `lib/database-url.ts` (set `DATABASE_CONNECTION_LIMIT` higher only if the server allows it).
+ * MySQL: same `DATABASE_URL` as `prisma db push` / CI. Pool size defaults to 10 per process — see
+ * `lib/database-url.ts` (override with `DATABASE_CONNECTION_LIMIT`; server allows 50 per user).
  *
  * Retry policy: if MySQL rejects a connection due to `max_user_connections` (error 1203),
  * each query automatically retries up to 3 times with exponential back-off (600ms, 1200ms, 2400ms).

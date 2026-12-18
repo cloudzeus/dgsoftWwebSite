@@ -2,8 +2,9 @@
  * Single source of truth: `process.env.DATABASE_URL`. Prisma MySQL pool size is controlled via the
  * `connection_limit` query param (see Prisma docs).
  *
- * We **always set** `connection_limit` on the URL (default `1`) so hosting panels that inject
- * `connection_limit=5` or higher cannot exhaust MySQL `max_user_connections` for user `root`.
+ * We **always set** `connection_limit` on the URL (default `10`) so hosting panels cannot inject
+ * a value that exhausts MySQL `max_user_connections` (raised to 50 for `root` on 2026-12-17).
+ * A limit of 1 serializes every parallel `Promise.all` page query and causes P2024 pool timeouts.
  *
  * - Set `DATABASE_CONNECTION_LIMIT=0` to **stop modifying** the URL (you manage the full string).
  * - Raise `DATABASE_CONNECTION_LIMIT` only if MySQL allows it for this user.
@@ -16,7 +17,7 @@ function applyPrismaConnectionLimit(raw: string): string {
   if (process.env.DATABASE_CONNECTION_LIMIT === "0") {
     return raw
   }
-  const limit       = process.env.DATABASE_CONNECTION_LIMIT ?? "1"
+  const limit       = process.env.DATABASE_CONNECTION_LIMIT ?? "10"
   const poolTimeout = process.env.DATABASE_POOL_TIMEOUT      ?? "30"  // seconds to wait for a free connection
   const connectTimeout = process.env.DATABASE_CONNECT_TIMEOUT ?? "10"  // seconds for TCP handshake
   try {

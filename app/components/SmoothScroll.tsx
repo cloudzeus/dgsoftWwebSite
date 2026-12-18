@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 type IdleHandle = number;
 type IdleWindow = Window & {
@@ -13,7 +14,11 @@ type IdleWindow = Window & {
 // Loaded on `requestIdleCallback` (or a 2s timeout fallback) and skipped entirely
 // for users who prefer reduced motion.
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+    // The admin scrolls natively: Lenis swallows the wheel inside its dialogs and lists.
+    const isAdmin = usePathname()?.startsWith("/admin") ?? false;
+
     useEffect(() => {
+        if (isAdmin) return;
         if (typeof window === "undefined") return;
         if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -34,6 +39,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
                 smoothWheel: true,
                 wheelMultiplier: 1,
                 touchMultiplier: 2,
+                allowNestedScroll: true, // dialogs on the public pages keep their own scroll
             });
 
             let rafId = 0;
@@ -67,7 +73,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
             }
             cleanup?.();
         };
-    }, []);
+    }, [isAdmin]);
 
     return <>{children}</>;
 }
