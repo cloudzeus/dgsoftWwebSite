@@ -73,9 +73,10 @@ function formatBucketTime(iso: string): string {
   }
 }
 
-export function NewsletterReportsClient({ initial }: { initial: MailgunReportsPayload }) {
-  const [data, setData] = React.useState(initial);
-  const [duration, setDuration] = React.useState(initial.duration);
+export function NewsletterReportsClient({ initial }: { initial?: MailgunReportsPayload }) {
+  // No initial data: the page shell renders instantly and Mailgun loads here, off the SSR path.
+  const [data, setData] = React.useState<MailgunReportsPayload | null>(initial ?? null);
+  const [duration, setDuration] = React.useState(initial?.duration ?? "7d");
   const [pending, startTransition] = React.useTransition();
 
   const load = (d: string) => {
@@ -86,7 +87,15 @@ export function NewsletterReportsClient({ initial }: { initial: MailgunReportsPa
     });
   };
 
-  const { accepted, delivered, failed, opened, clicked, unsubscribed, complained } = data.totals;
+  const loadedOnce = React.useRef(false);
+  React.useEffect(() => {
+    if (!loadedOnce.current && !data) load(duration);
+    loadedOnce.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { accepted, delivered, failed, opened, clicked, unsubscribed, complained } =
+    data?.totals ?? { accepted: 0, delivered: 0, failed: 0, opened: 0, clicked: 0, unsubscribed: 0, complained: 0 };
   const share = (part: number, whole: number) => (whole ? Math.min(100, Math.round((part / whole) * 1000) / 10) : 0);
 
   return (
@@ -94,7 +103,7 @@ export function NewsletterReportsClient({ initial }: { initial: MailgunReportsPa
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Αναφορές αποστολών</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">Όλα τα email που έφυγαν από το {data.domainName || "Mailgun"}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Όλα τα email που έφυγαν από το {data?.domainName || "Mailgun"}</p>
         </div>
         <div className="flex items-center gap-2">
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-label="Φορτώνει" />}
@@ -110,7 +119,9 @@ export function NewsletterReportsClient({ initial }: { initial: MailgunReportsPa
         </div>
       </div>
 
-      {!data.configured ? (
+      {!data ? (
+        <p className="flex items-center gap-2 rounded-lg border bg-card p-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Φορτώνει τα στοιχεία αποστολών από το Mailgun…</p>
+      ) : !data.configured ? (
         <p className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"><AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />Το Mailgun δεν έχει ρυθμιστεί. Χρειάζονται οι μεταβλητές MAILGUN_API_KEY και MAILGUN_DOMAIN.</p>
       ) : (
         <>
