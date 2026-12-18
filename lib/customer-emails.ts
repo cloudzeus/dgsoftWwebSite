@@ -1,15 +1,16 @@
-/** Loose shape check: one token, one "@", a dot in the domain. Keeps Mailgun from 400-ing the batch. */
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Loose shape check: one token, one "@", letters-only TLD. Keeps Mailgun from 400-ing the batch. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
 /**
- * Parse an ERP email field: companies separate multiple addresses with ";", "," or spaces.
- * Splits on all of them and drops tokens that are not a plausible address.
+ * Parse an ERP email field: companies separate multiple addresses with ";", "," or spaces,
+ * and typists leave stray <>, quotes or trailing dots. Splits, strips the wrapping, and
+ * drops tokens that are not a plausible address (names, "-", phone numbers).
  */
 export function parseEmailList(value: string | null | undefined): string[] {
   if (value == null || typeof value !== "string") return [];
   return value
     .split(/[;,\s]+/)
-    .map((s) => s.trim())
+    .map((s) => s.replace(/^[<("'[]+|[>)"'\].]+$/g, ""))
     .filter((s) => EMAIL_RE.test(s));
 }
 

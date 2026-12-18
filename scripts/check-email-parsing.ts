@@ -8,6 +8,13 @@ assert.deepStrictEqual(parseEmailList("a@x.gr, b@x.gr"), ["a@x.gr", "b@x.gr"]);
 assert.deepStrictEqual(parseEmailList("a@x.gr b@x.gr"), ["a@x.gr", "b@x.gr"]);
 assert.deepStrictEqual(parseEmailList(" a@x.gr ,; b@x.gr "), ["a@x.gr", "b@x.gr"]);
 
+// shapes of the real failures from the 17/12 campaign (addresses anonymized)
+assert.deepStrictEqual(parseEmailList("someone.x@gmail.com>"), ["someone.x@gmail.com"]);
+assert.deepStrictEqual(parseEmailList("Γιώργος Παππάς"), []);
+assert.deepStrictEqual(parseEmailList("-"), []);
+assert.deepStrictEqual(parseEmailList('"Mr X" <a@x.gr>'), ["a@x.gr"]);
+assert.deepStrictEqual(parseEmailList("a@x.gr."), ["a@x.gr"]);
+
 // invalid tokens dropped
 assert.deepStrictEqual(parseEmailList("info@foo"), []);
 assert.deepStrictEqual(parseEmailList("---"), []);

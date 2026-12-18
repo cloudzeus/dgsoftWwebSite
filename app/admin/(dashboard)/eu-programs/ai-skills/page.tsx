@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
@@ -46,7 +47,8 @@ export default async function AiSkillsRequestsPage({ searchParams }: { searchPar
   const page = Math.max(1, Math.floor(Number(params.page)) || 1);
   const search: Prisma.AiSkillsRequestWhereInput = q ? { OR: (["name", "company", "email", "phone", "afm"] as const).map((field) => ({ [field]: { contains: q } })) } : {};
 
-  await syncAiSkillsMail();
+  // Mailgun can take up to ~80s (8 pages x 10s): run after the response so the page never 504s.
+  after(() => syncAiSkillsMail().catch((e) => console.error("[ai-skills] mail sync:", e)));
   const [groups, open, rows, total] = await Promise.all([
     prisma.aiSkillsRequest.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.aiSkillsRequest.aggregate({ where: { status: { not: "closed" } }, _sum: { budget: true } }),
